@@ -49,6 +49,12 @@
   ol.steps li.arrive::before{background:var(--dest);color:#fff}
   .info{background:#fff8e6;border:1px solid #f0dfae;border-radius:10px;padding:9px 11px;font-size:14px;margin-top:10px}
   .mapwrap{position:relative}
+  .mapbox{position:relative;border-radius:10px;overflow:hidden}
+  #map{touch-action:pan-y}
+  #map.zoomed{touch-action:none}
+  .zoomctl{position:absolute;bottom:8px;right:8px;display:flex;gap:6px}
+  .zoomctl button{min-width:40px;height:40px;padding:0 8px;border-radius:10px;border:1px solid #cfc8b8;background:rgba(255,255,255,.92);font-size:22px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);font-family:inherit;line-height:1}
+  .zoomctl .zr{font-size:13px}
   svg{width:100%;height:auto;display:block;border-radius:10px;background:#cfe3b8}
   .bl{cursor:pointer}
   .bl:hover rect,.bl:hover polygon{filter:brightness(1.15)}
@@ -178,7 +184,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 2:45 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 2:48 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -242,9 +248,16 @@
   <div class="card" id="result"><div class="empty">Choose a start and a destination to get directions.</div></div>
 
   <div class="card mapwrap">
-    <div id="map"></div>
+    <div class="mapbox">
+      <div id="map"></div>
+      <div class="zoomctl" aria-label="Map zoom">
+        <button type="button" id="zIn" aria-label="Zoom in">+</button>
+        <button type="button" id="zOut" aria-label="Zoom out">−</button>
+        <button type="button" id="zReset" aria-label="Show whole campus" class="zr">Reset</button>
+      </div>
+    </div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
-    <div class="hint">Tap a building to choose where you're at, where you want to go, or both. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
+    <div class="hint">Tap a building to choose where you're at, where you want to go, or both. Pinch or use + and − to zoom the map; drag to move around. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
   </div>
 
   <template id="appsTpl"><div class="appsbox">
@@ -633,8 +646,14 @@ function svgText(x,y,txt,size,fill,weight){
     lines.map((l,i)=>`<tspan x="${x}" dy="${i?size*1.1:0}">${l}</tspan>`).join("")+`</text>`;
 }
 
+/* Map view (zoom/pan): the visible part of the map, in map units */
+const VB0={x:0,y:-150,w:1000,h:1345};
+let V={...VB0};
+let lastDraw=[null,null,null];
 function drawMap(route, from, to){
-  let s=`<svg viewBox="0 -150 1000 1345" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laney College campus map"><defs><pattern id="chk" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fff"/><rect width="6" height="6" fill="#1f2328"/><rect x="6" y="6" width="6" height="6" fill="#1f2328"/></pattern><filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="chk2" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#1f2328"/><rect x="4" y="4" width="4" height="4" fill="#1f2328"/></pattern></defs>`;
+  lastDraw=[route,from,to];
+  const k=V.w/VB0.w;   // keeps tags and the route line the same size on screen while zoomed
+  let s=`<svg viewBox="${V.x} ${V.y} ${V.w} ${V.h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laney College campus map"><defs><pattern id="chk" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fff"/><rect width="6" height="6" fill="#1f2328"/><rect x="6" y="6" width="6" height="6" fill="#1f2328"/></pattern><filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="chk2" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#1f2328"/><rect x="4" y="4" width="4" height="4" fill="#1f2328"/></pattern></defs>`;
   // grounds
   s+=`<rect x="170" y="48" width="790" height="970" fill="#cfe3b8"/>`;
   s+=`<rect x="170" y="48" width="790" height="790" fill="var(--walk)"/>`;
@@ -671,11 +690,11 @@ function drawMap(route, from, to){
   // route
   if (route){
     const pts=route.map(id=>pos[id].join(",")).join(" ");
-    s+=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`;
-    s+=`<polyline points="${pts}" fill="none" stroke="var(--route)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s+=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${18*k}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s+=`<polyline points="${pts}" fill="none" stroke="var(--route)" stroke-width="${10*k}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const a=pos[route[0]], b=pos[route[route.length-1]];
-    s+=`<circle cx="${a[0]}" cy="${a[1]}" r="17" fill="#1f9d55" stroke="#fff" stroke-width="5"/>`;
-    s+=`<circle cx="${b[0]}" cy="${b[1]}" r="17" fill="#ff2bd6" stroke="#fff" stroke-width="5" filter="url(#neon)"/>`;
+    s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${17*k}" fill="#1f9d55" stroke="#fff" stroke-width="${5*k}"/>`;
+    s+=`<circle cx="${b[0]}" cy="${b[1]}" r="${17*k}" fill="#ff2bd6" stroke="#fff" stroke-width="${5*k}" filter="url(#neon)"/>`;
   }
   // "Start" / "Destination" tags, shown as soon as either is chosen
   const tag=(id,txt,col,flag)=>{
@@ -683,12 +702,16 @@ function drawMap(route, from, to){
     const b=BLD.find(r=>r[0]===id); let x=PL[id].c[0], top=PL[id].c[1]-10;
     if(id==="BART") x=617;
     if(b){ const sh=b[2]; if(b[1]==="r"){ x=sh[0]+sh[2]/2; top=sh[1]; } else { const ys=[sh[1],sh[3],sh[5]], xs=[sh[0],sh[2],sh[4]]; top=Math.min(...ys); x=xs[ys.indexOf(top)]; } }
-    const w=txt.length*13+34+(flag?30:0), h=40;
-    const tx=Math.max(8,Math.min(992-w,x-w/2)), ty=id==="BART"?52:Math.max(-148,top-h-14);
-    return `<g pointer-events="none"><rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="20" fill="${col}" stroke="#fff" stroke-width="4"/>`+
+    const w=txt.length*13+34+(flag?30:0), h=40, below=id==="BART";
+    // local coordinates: anchor at (0,0); tag above the building (below for the bus stop)
+    const ty=below?52-(top):-h-14;
+    const half=w*k/2+8*k; const ax=Math.max(V.x+half,Math.min(V.x+V.w-half,x));
+    const sh=(ax-x)/k;    // horizontal shift of the bubble (local units) when clamped at the edge
+    const tx=-w/2+sh;
+    return `<g pointer-events="none" transform="translate(${x} ${top}) scale(${k})"><rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="20" fill="${col}" stroke="#fff" stroke-width="4"/>`+
       (flag?`<rect x="${tx+16}" y="${ty+11}" width="20" height="16" fill="url(#chk2)" stroke="#fff" stroke-width="1.5"/><line x1="${tx+16}" y1="${ty+10}" x2="${tx+16}" y2="${ty+32}" stroke="#fff" stroke-width="2.5"/>`:"")+
       `<text x="${tx+w/2+(flag?15:0)}" y="${ty+h/2+1}" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="800" fill="#fff">${txt}</text>`+
-      (id==="BART"?`<path d="M${x-9} ${ty} L${x} ${ty-12} L${x+9} ${ty} Z" fill="${col}"/>`:`<path d="M${x-9} ${ty+h} L${x} ${ty+h+14} L${x+9} ${ty+h} Z" fill="${col}"/>`)+`</g>`;
+      (below?`<path d="M-9 ${ty} L0 ${ty-12} L9 ${ty} Z" fill="${col}"/>`:`<path d="M-9 ${ty+h} L0 ${ty+h+14} L9 ${ty+h} Z" fill="${col}"/>`)+`</g>`;
   };
   if(from && from===to) s+=tag(from,"Start","#1f9d55");
   else { s+=tag(from,"Start","#1f9d55"); s+=tag(to,"Destination","#d6008f",true); }
@@ -696,6 +719,58 @@ function drawMap(route, from, to){
   const m=document.getElementById("map"); m.innerHTML=s;
   m.querySelectorAll(".bl").forEach(g=>g.addEventListener("click",()=>openPick(g.dataset.id)));
 }
+
+/* ---------- Map zoom: pinch, drag, buttons (zooms only the map) ---------- */
+const ZMAX=4;
+function clampV(){
+  V.w=Math.max(VB0.w/ZMAX,Math.min(VB0.w,V.w)); V.h=V.w*VB0.h/VB0.w;
+  V.x=Math.max(VB0.x,Math.min(VB0.x+VB0.w-V.w,V.x)); V.y=Math.max(VB0.y,Math.min(VB0.y+VB0.h-V.h,V.y));
+}
+function setVB(){ const svg=document.querySelector("#map svg"); if(svg) svg.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`); document.getElementById("map").classList.toggle("zoomed",V.w<VB0.w-1); }
+function redraw(){ setVB(); drawMap(...lastDraw); }
+function zoomAt(f,px,py){   // f>1 zooms in; (px,py) = point on screen, 0..1 across the map
+  const nx=V.x+V.w*px, ny=V.y+V.h*py;
+  V.w/=f; V.h=V.w*VB0.h/VB0.w; V.x=nx-V.w*px; V.y=ny-V.h*py; clampV();
+}
+function focusPoint(){   // zoom toward the route (or the chosen building) when there is one
+  const [route,from,to]=lastDraw; let pts=[];
+  if(route) pts=route.map(id=>pos[id]); else [from,to].forEach(id=>{ if(id&&PL[id]) pts.push(PL[id].c); });
+  if(!pts.length) return [.5,.5];
+  const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length, cy=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+  return [Math.min(1,Math.max(0,(cx-V.x)/V.w)),Math.min(1,Math.max(0,(cy-V.y)/V.h))];
+}
+document.getElementById("zIn").addEventListener("click",()=>{ const [px,py]=focusPoint(); zoomAt(1.6,px,py); const [qx,qy]=focusPoint(); V.x+=(qx-.5)*V.w; V.y+=(qy-.5)*V.h; clampV(); redraw(); });
+document.getElementById("zOut").addEventListener("click",()=>{ zoomAt(1/1.6,.5,.5); redraw(); });
+document.getElementById("zReset").addEventListener("click",()=>{ V={...VB0}; redraw(); });
+(function(){
+  const el=document.getElementById("map"); const pts=new Map(); let moved=false, lastDist=0, lastMid=null, redrawT=null;
+  const rel=e=>{ const r=el.getBoundingClientRect(); return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]; };
+  const later=()=>{ clearTimeout(redrawT); redrawT=setTimeout(redraw,120); };
+  el.addEventListener("pointerdown",e=>{ pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY}); if(pts.size===1) moved=false; if(pts.size===2){ const [a,b]=[...pts.values()]; lastDist=Math.hypot(a.x-b.x,a.y-b.y); lastMid=null; } });
+  el.addEventListener("pointermove",e=>{
+    const p=pts.get(e.pointerId); if(!p) return;
+    const r=el.getBoundingClientRect();
+    if(pts.size===1 && V.w<VB0.w-1){
+      const dx=e.clientX-p.x, dy=e.clientY-p.y;
+      if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>6) moved=true;
+      if(moved){ V.x-=dx*V.w/r.width; V.y-=dy*V.h/r.height; clampV(); setVB(); later(); }
+    }
+    p.x=e.clientX; p.y=e.clientY;
+    if(pts.size===2){
+      moved=true;
+      const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y);
+      const mx=((a.x+b.x)/2-r.left)/r.width, my=((a.y+b.y)/2-r.top)/r.height;
+      if(lastDist>0){ zoomAt(d/lastDist,mx,my); }
+      if(lastMid){ V.x-=(mx-lastMid[0])*V.w; V.y-=(my-lastMid[1])*V.h; clampV(); }
+      lastDist=d; lastMid=[mx,my]; setVB(); later();
+    }
+  });
+  const up=e=>{ pts.delete(e.pointerId); if(pts.size<2){ lastDist=0; lastMid=null; } };
+  el.addEventListener("pointerup",up); el.addEventListener("pointercancel",up); el.addEventListener("pointerleave",up);
+  // a drag or pinch should not count as tapping a building
+  el.addEventListener("click",e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved=false; } },true);
+  el.addEventListener("wheel",e=>{ if(!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const [px,py]=rel(e); zoomAt(e.deltaY<0?1.15:1/1.15,px,py); setVB(); later(); },{passive:false});
+})();
 
 /* ---------- UI ---------- */
 const fromSel=document.getElementById("from"), toSel=document.getElementById("to");
@@ -1036,7 +1111,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMaps(); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-maps]"); if(b) openMaps(b.dataset.maps,b.dataset.label||"your destination"); });
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T14:45:25";
+const PAGE_VERSION="2026-12-16T14:48:42";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
