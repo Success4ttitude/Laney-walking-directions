@@ -167,6 +167,10 @@
   .homebtn small{display:block;font-size:13px;color:var(--muted)}
   .hsteps{margin:4px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}
   .hsteps li{margin-bottom:8px}
+  .newver{display:block;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border:2px solid #e0b33a;border-radius:14px;background:#fff8e6;color:var(--ink);font-family:inherit;cursor:pointer}
+  .newver[hidden]{display:none}
+  .newver b{display:block;font-size:16px}
+  .newver span{display:block;font-size:14px;color:var(--green);font-weight:700;margin-top:2px}
   .report{display:inline-block;margin-top:10px;font-size:14px;color:var(--green2)}
 </style>
 </head>
@@ -174,9 +178,12 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 2:41 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 2:45 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
+  <button type="button" class="newver" id="newVer" hidden>
+    <b>A newer version of this page is ready.</b><span>Tap here to update.</span>
+  </button>
   <button type="button" class="welcome" id="welcomeBtn">
     <span class="wt">New to Laney? Start at the Welcome Center</span>
     <span class="ws">Admissions, Photo ID and campus info · Room A-101 · Tap for directions</span>
@@ -1027,6 +1034,22 @@ function openMaps(dest,label){
 function closeMaps(){ const o=document.getElementById("msheet"); if(o) o.remove(); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMaps(); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-maps]"); if(b) openMaps(b.dataset.maps,b.dataset.label||"your destination"); });
+/* ---------- Newer version check ---------- */
+// version.json is updated with every change; if it differs from this page's version, offer a reload.
+const PAGE_VERSION="2026-12-16T14:45:25";
+async function checkVersion(){
+  try{
+    const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok) return;
+    const v=(await r.json()).v;
+    if(v && v!==PAGE_VERSION) document.getElementById("newVer").hidden=false;
+  }catch(e){}
+}
+document.getElementById("newVer").addEventListener("click",()=>{ location.reload(); });
+checkVersion();
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") checkVersion(); });
+window.addEventListener("pageshow",e=>{ if(e.persisted) checkVersion(); });
+
 /* ---------- Add to Home Screen ---------- */
 (function(){
   const btn=document.getElementById("homeBtn");
