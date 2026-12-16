@@ -162,7 +162,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 10:30 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 12:01 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="welcome" id="welcomeBtn">
@@ -469,6 +469,9 @@ const PACES={
 };
 let pace="regular"; try{ const p=localStorage.getItem("laney_pace"); if(PACES[p]) pace=p; }catch(e){}
 const P=()=>PACES[pace];
+// Temporary safety margin until routes are timed on campus: +50% walking time, at least 1 extra minute
+const PAD=true;
+const walkMin=feet=>{ const base=Math.max(1,Math.round(feet/P().fpm)); return PAD?Math.max(base+1,Math.round(base*1.5)):base; };
 
 /* ---------- Graph ---------- */
 const pos = {};
@@ -854,7 +857,7 @@ function renderQuick(){
   }
   const items=(quick==="food"?FOOD:quick==="water"?WATER:quick==="restroom"?RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).map(r=>({...r,n:RTYPES.find(x=>x[0]===r.g)[1]+" restroom"})):STOPS).map(x=>({...x,dist:distFrom(x.id)}));
   if(f) items.sort((a,b)=>(a.dist??1e9)-(b.dist??1e9));
-  const dtxt=x=>x.dist==null?"":x.dist===0?"You're here":`${Math.max(1,Math.round(ft(x.dist)/P().fpm))} min · ${ft(x.dist)} ft`;
+  const dtxt=x=>x.dist==null?"":x.dist===0?"You're here":`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
   let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:PL[f].n}.</p>`
             : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
   h+=items.map((x,i)=>`<div class="qitem"><div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${PL[x.id].n}, ${x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}">Directions</button></div>`).join("");
@@ -1072,7 +1075,7 @@ function update(){
     if(/^main/.test(fl)) last.d=`Go inside. The ${office.replace(/^Library /,"")} is on the main floor, where you enter.`; }
   if(tr){ const last=steps[steps.length-1];
     last.d = tr.floor>1 ? `Go up to the ${ord(tr.floor)} floor (stairs or elevator) and look for room ${tr.label}.` : `Room ${tr.label} is on the ground floor.`; }
-  const feet=ft(r.len), mins=Math.max(1,Math.round(feet/P().fpm));
+  const feet=ft(r.len), mins=walkMin(feet);
   SCALE=1;
   // Floors to climb or descend at each end, counted from the building's entrance floor
   const floorNum=x=>{ if(!x) return null; if(/^lower/.test(x)) return 0; const n=parseInt(x); return isNaN(n)?null:n; };
@@ -1086,7 +1089,7 @@ function update(){
   const total = mins + floorMin + inside + outside;
   const buffer = Math.max(2, Math.ceil(total*0.25));
   const leave = total + buffer;
-  const parts=[]; if(outside) parts.push(`${outside} min to get out of the building`); parts.push(`${mins} min walking`); if(floors) parts.push(`${floorMin} min for ${floors===1?"1 floor":floors+" floors"} of stairs or elevator`); if(inside) parts.push(`${inside} min to find the room`);
+  const parts=[]; if(outside) parts.push(`${outside} min to get out of the building`); parts.push(PAD?`${mins} min walking (includes extra time while routes are being checked)`:`${mins} min walking`); if(floors) parts.push(`${floorMin} min for ${floors===1?"1 floor":floors+" floors"} of stairs or elevator`); if(inside) parts.push(`${inside} min to find the room`);
   let h=`<div class="pace" role="radiogroup" aria-label="Walking pace"><span>Walking pace:</span>${Object.entries(PACES).map(([k,v])=>`<button type="button" class="chip${k===pace?" on":""}" data-pace="${k}" aria-pressed="${k===pace}">${v.label}</button>`).join("")}</div>
     <div class="summary"><span class="big">${total} min</span><span class="small">about ${feet} ft · ${fromName} → ${office? office : PL[t].n}</span></div>
     <div class="leave"><b>Going to a class or meeting? Leave ${leave} minutes before.</b><span>${parts.join(" + ")}, plus ${buffer} min to spare so you arrive a little early.</span></div><ol class="steps">`;
