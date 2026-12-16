@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laney College Walking Directions</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#0f5b3a">
+<meta name="apple-mobile-web-app-title" content="Laney Walk">
 <meta name="description" content="A campus wayfinding tool for Laney College in Oakland. Pick your current spot and a destination building or office, and it draws the walking route on a simplified campus map and lists turn-by-turn steps with distance and time. Works like an indoor or campus navigation app.">
 <style>
   :root{color-scheme:light}
@@ -155,6 +160,13 @@
   .pace{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
   .pace span{font-size:13px;font-weight:700;color:var(--muted);margin-right:2px}
   .pace .chip{min-height:36px;padding:0 12px;font-size:13.5px}
+  .homebtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 12px;padding:10px 14px;border:1px solid #cfe2d6;border-radius:14px;background:#eef4f0;color:var(--ink);font-family:inherit;cursor:pointer}
+  .homebtn[hidden]{display:none}
+  .homebtn img{border-radius:9px;flex:0 0 auto}
+  .homebtn b{display:block;font-size:16px;color:var(--green)}
+  .homebtn small{display:block;font-size:13px;color:var(--muted)}
+  .hsteps{margin:4px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}
+  .hsteps li{margin-bottom:8px}
   .report{display:inline-block;margin-top:10px;font-size:14px;color:var(--green2)}
 </style>
 </head>
@@ -162,12 +174,17 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 12:01 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 12:34 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="welcome" id="welcomeBtn">
     <span class="wt">New to Laney? Start at the Welcome Center</span>
     <span class="ws">Admissions, Photo ID and campus info · Room A-101 · Tap for directions</span>
+  </button>
+
+  <button type="button" class="homebtn" id="homeBtn">
+    <img src="icon-192.png" alt="" width="40" height="40">
+    <span><b>Add to Home Screen</b><small>Open these directions like an app, with one tap</small></span>
   </button>
 
   <div class="gmaps">
@@ -1010,6 +1027,35 @@ function openMaps(dest,label){
 function closeMaps(){ const o=document.getElementById("msheet"); if(o) o.remove(); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMaps(); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-maps]"); if(b) openMaps(b.dataset.maps,b.dataset.label||"your destination"); });
+/* ---------- Add to Home Screen ---------- */
+(function(){
+  const btn=document.getElementById("homeBtn");
+  const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  if(standalone){ btn.hidden=true; }
+  let installEvt=null;
+  window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; });
+  window.addEventListener("appinstalled",()=>{ btn.hidden=true; });
+  if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js"); }catch(e){} }
+  const ua=navigator.userAgent;
+  function steps(){
+    if(IOS && /CriOS|FxiOS|EdgiOS/.test(ua)) return ["Tap the <b>Share</b> button (a square with an arrow) in the address bar or menu.","Tap <b>Add to Home Screen</b>. If you don't see it, open this page in <b>Safari</b> and try there.","Tap <b>Add</b>."];
+    if(IOS) return ["Tap the <b>Share</b> button: a square with an arrow. If you don't see it, tap <b>⋯</b> next to the address first.","Scroll down and tap <b>Add to Home Screen</b>.","Tap <b>Add</b>."];
+    if(/SamsungBrowser/.test(ua)) return ["Tap the <b>⋮</b> menu at the bottom right.","Tap <b>Add page to</b>, then <b>Home screen</b>.","Tap <b>Add</b>."];
+    if(ANDROID) return ["Tap the <b>⋮</b> menu (three dots).","Tap <b>Add to Home screen</b> or <b>Install app</b>.","Tap <b>Add</b> or <b>Install</b>."];
+    return ["Open your browser's menu.","Choose <b>Install</b>, <b>Add to Home Screen</b>, or <b>Create shortcut</b>.","Confirm."];
+  }
+  btn.addEventListener("click",()=>{
+    if(installEvt){ installEvt.prompt(); installEvt.userChoice.finally(()=>{ installEvt=null; }); return; }
+    closeMaps();
+    const ov=document.createElement("div"); ov.className="msheet-bg"; ov.id="msheet";
+    ov.innerHTML=`<div class="msheet" role="dialog" aria-modal="true" aria-label="Add to Home Screen">
+      <div class="mtitle">Add to Home Screen</div><div class="msub">Your phone needs you to do this part:</div>
+      <ol class="hsteps">${steps().map(x=>`<li>${x}</li>`).join("")}</ol>
+      <button type="button" class="mcancel">Got it</button></div>`;
+    document.body.appendChild(ov);
+    ov.addEventListener("click",e=>{ if(e.target===ov||e.target.classList.contains("mcancel")) closeMaps(); });
+  });
+})();
 document.getElementById("welcomeBtn").addEventListener("click",()=>{
   clearRoom("to");
   const o=[...toSel.options].find(x=>x.dataset.office==="Welcome Center & Photo ID");
