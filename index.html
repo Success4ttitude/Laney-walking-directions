@@ -184,7 +184,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 2:53 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 2:54 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1085,8 +1085,7 @@ function mapOptions(dest){
   const aweb=`https://maps.apple.com/?daddr=${e}&dirflg=w`;
   if(IOS) return [
     {t:"Apple Maps",s:"Built into your iPhone",h:aweb,nw:true},
-    {t:"Google Maps app",s:"If you have it installed",h:`comgooglemaps://?daddr=${e}&directionsmode=walking`,nw:false},
-    {t:"Google Maps on the web",s:"Opens in your browser",h:gweb,nw:true,web:true}];
+    {t:"Google Maps",s:"Opens the Google Maps app if you have it, or the website if you don't",h:gweb,nw:true}];
   if(ANDROID) return [
     {t:"Google Maps",s:"Your phone's maps app",h:gweb,nw:true},
     {t:"Another map app",s:"Choose from map apps on your phone, like Waze",h:`geo:0,0?q=${e}`,nw:false}];
@@ -1099,20 +1098,11 @@ function openMaps(dest,label){
   const ov=document.createElement("div"); ov.className="msheet-bg"; ov.id="msheet";
   ov.innerHTML=`<div class="msheet" role="dialog" aria-modal="true" aria-label="Choose a maps app">
     <div class="mtitle">Walking directions to ${label}</div><div class="msub">Open in:</div>
-    ${mapOptions(dest).map(o=>`<a class="mopt" href="${o.h}" ${o.web?'data-web="1"':""} ${o.nw?'target="_blank" rel="noopener"':""}><b>${o.t}</b><span>${o.s}</span></a>`).join("")}
+    ${mapOptions(dest).map(o=>`<a class="mopt" href="${o.h}" ${o.nw?'target="_blank" rel="noopener"':""}><b>${o.t}</b><span>${o.s}</span></a>`).join("")}
     <button type="button" class="mcancel">Cancel</button></div>`;
   document.body.appendChild(ov);
   ov.addEventListener("click",e=>{ if(e.target===ov||e.target.classList.contains("mcancel")) closeMaps(); });
   ov.querySelectorAll(".mopt").forEach(a=>a.addEventListener("click",()=>setTimeout(closeMaps,300)));
-  // Try to keep "on the web" in the browser: iPhones hand tapped Google links to the Google Maps app,
-  // but usually not a page that is opened first and then sent to Google by the page itself.
-  ov.querySelectorAll('.mopt[data-web]').forEach(a=>a.addEventListener("click",e=>{
-    e.preventDefault();
-    const url=a.getAttribute("href");
-    let w=null; try{ w=window.open("","_blank"); }catch(err){}
-    if(w){ try{ w.opener=null; w.location.href=url; }catch(err){ w.close(); location.href=url; } }
-    else location.href=url;
-  }));
   const f=ov.querySelector(".mopt"); if(f) f.focus();
 }
 function closeMaps(){ const o=document.getElementById("msheet"); if(o) o.remove(); }
@@ -1120,7 +1110,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMaps(); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-maps]"); if(b) openMaps(b.dataset.maps,b.dataset.label||"your destination"); });
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T14:53:06";
+const PAGE_VERSION="2026-12-16T14:54:55";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
