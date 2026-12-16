@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laney College Walking Directions</title>
+<meta name="description" content="A campus wayfinding tool for Laney College in Oakland. Pick your current spot and a destination building or office, and it draws the walking route on a simplified campus map and lists turn-by-turn steps with distance and time. Works like an indoor or campus navigation app.">
+<style>
+  :root{color-scheme:light}
+  :root{
+    --green:#0f5b3a; --green2:#1f7a50; --ink:#1b2430; --muted:#5b6672; --bg:#f6f4ee;
+    --card:#ffffff; --line:#e3ded2; --walk:#efe2a6; --bldg:#1d4f73; --route:#1a73e8; --dest:#d6008f;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{overflow-x:hidden;max-width:100%}
+  select,input,button,textarea{max-width:100%}
+  svg{max-width:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--green);color:#fff;padding:14px 16px 12px}
+  header h1{margin:0;font-size:19px;letter-spacing:.2px}
+  header p{margin:3px 0 0;font-size:13px;opacity:.85}
+  main{max-width:760px;margin:0 auto;padding:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:2px 0 5px}
+  .row{display:flex;gap:8px;align-items:flex-end}
+  .row .field{flex:1;min-width:0}
+  select{width:100%;font-size:16px;padding:11px 10px;border-radius:10px;border:1px solid #cfc8b8;background:#fff;color:var(--ink)}
+  .roompick{display:flex;gap:6px;margin-top:6px}.roompick select{flex:1;font-size:15px;padding:9px 8px}.roompick select:first-child{flex:1.4}
+  .room{width:100%;font-size:14px!important;font-size:16px;padding:10px;margin-top:6px;border-radius:10px;border:1px dashed #b9b19f;background:#fffdf7;color:var(--ink)}
+  .roomnote{font-size:13px;color:var(--green2);margin-top:4px;min-height:0}
+  .roomnote.bad{color:#b3261e}
+  .row{align-items:flex-start!important}
+  .swap{margin-top:22px}
+  .swap{flex:0 0 auto;height:46px;width:46px;border-radius:10px;border:1px solid #cfc8b8;background:#fff;font-size:20px;cursor:pointer}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  .summary{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+  .summary .big{font-size:24px;font-weight:800;color:var(--green)}
+  .summary .small{color:var(--muted);font-size:14px}
+  ol.steps{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:10px 0 10px 44px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.4}
+  ol.steps li:first-child{border-top:none}
+  ol.steps li::before{content:attr(data-icon);position:absolute;left:0;top:8px;width:32px;height:32px;border-radius:50%;background:#eef4f0;color:var(--green);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+  ol.steps li .d{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  ol.steps li.arrive::before{background:var(--dest);color:#fff}
+  .info{background:#fff8e6;border:1px solid #f0dfae;border-radius:10px;padding:9px 11px;font-size:14px;margin-top:10px}
+  .mapwrap{position:relative}
+  svg{width:100%;height:auto;display:block;border-radius:10px;background:#cfe3b8}
+  .bl{cursor:pointer}
+  .bl:hover rect,.bl:hover polygon{filter:brightness(1.15)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .foot{font-size:12px;color:var(--muted);line-height:1.5;padding:0 4px 20px}
+  .foot a{color:var(--green2)}
+  .empty{color:var(--muted);font-size:15px;padding:6px 0}
+  #feedback h2{margin:0 0 4px;font-size:17px}
+  #feedback p{margin:0 0 10px;font-size:14.5px;color:var(--muted);line-height:1.45}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--green);background:var(--green);color:#fff;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:#fff;color:var(--green)}
+  .addr{font-size:15px;font-weight:700;color:var(--ink)!important;margin:10px 0 0!important;user-select:all;word-break:break-all}
+  #share h2{margin:0 0 4px;font-size:17px}
+  #share p{margin:0 0 10px;font-size:14.5px;color:var(--muted);line-height:1.45}
+  #share .tip{font-size:13.5px;margin-top:12px}
+  .seg{display:flex;border:1px solid var(--green);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;min-height:44px;border:0;background:#fff;color:var(--green);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+  .seg button+button{border-left:1px solid var(--green)}
+  .seg button.on{background:var(--green);color:#fff}
+  .qrbox{display:flex;justify-content:center;padding:14px 0 6px}
+  #qr{background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line)}
+  #qr img,#qr canvas{display:block;width:220px;height:220px}
+  .qrwhat{text-align:center;font-size:14px;font-weight:700;color:var(--ink)}
+  #qrlink{text-align:center;font-size:12.5px!important;font-weight:400;color:var(--muted)!important}
+  .safety{font-size:13.5px;margin-top:10px;color:var(--ink)}
+  ul.fb{margin:0 0 10px;padding-left:20px;font-size:14.5px;line-height:1.55;color:var(--ink)}
+  .missing{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+  .missing a{color:var(--green2)}
+  .nav{margin-top:12px;padding:11px;border-radius:10px;background:#eef4f0;border:1px solid #cfe2d6}
+  .navt{font-size:14px;font-weight:700;margin-bottom:8px}
+  .navs{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .qb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .qb .qbtn:last-child:nth-child(odd){grid-column:1 / -1}
+  .qbtn{min-height:58px;border-radius:12px;border:1px solid #cfc8b8;background:#fff;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;line-height:1.15}
+  .qbtn span{font-size:18px}
+  .qbtn.on{background:var(--green);border-color:var(--green);color:#fff}
+  #qpanel:not(:empty){margin-top:12px}
+  .qhint{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+  .qitem{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:flex-start}
+  .qitem:first-of-type{border-top:0}
+  .qitem .qi{flex:1;min-width:0}
+  .qitem b{font-size:15.5px}
+  .qitem .qm{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .qitem .qd{font-size:13px;font-weight:700;color:var(--green);white-space:nowrap}
+  .qgo{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--green);background:#fff;color:var(--green);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+  .qmore{margin-top:10px;padding:10px;border-radius:10px;background:#eef4f0;font-size:14px}
+  .qmore .btns{margin-top:8px}
+  .app{margin-top:12px;padding:12px;border-radius:10px;background:#fff8e6;border:1px solid #f0dfae;font-size:14px;line-height:1.45}
+  .app .btn{margin-top:8px}
+  #suggest h2{margin:0 0 4px;font-size:17px}
+  #suggest p{margin:0 0 6px;font-size:14.5px;color:var(--muted);line-height:1.45}
+  #suggest label{margin-top:10px}
+  .sin{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid #cfc8b8;background:#fff;color:var(--ink);font-family:inherit}
+  #suggest .tip{font-size:13px;margin-top:10px}
+  .search{position:relative}
+  .q{width:100%;font-size:16px;padding:12px 12px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--ink);font-family:inherit}
+  .q:focus{outline:3px solid #b9dcc6;outline-offset:1px}
+  .sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid #cfc8b8;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:340px;overflow-y:auto;display:none}
+  .sugg.open{display:block}
+  .sopt{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:#fff;padding:10px 12px;font-family:inherit;cursor:pointer;color:var(--ink)}
+  .sopt:first-child{border-top:0}
+  .sopt:hover,.sopt.act{background:#eef4f0}
+  .sopt b{display:block;font-size:15.5px}
+  .sopt span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+  .snone{padding:10px 12px;font-size:14px;color:var(--muted)}
+  .or{font-size:12px;color:var(--muted);margin:8px 0 4px}
+  .welcome{display:block;width:100%;text-align:left;margin:0 0 12px;padding:14px 16px;border:0;border-radius:14px;background:#6b2d8f;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .welcome .wt{display:block;font-size:18px;font-weight:800;line-height:1.25}
+  .welcome .ws{display:block;font-size:13.5px;opacity:.9;margin-top:4px}
+  .welcome:focus-visible{outline:3px solid #f0dfae;outline-offset:2px}
+  .credit{font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;line-height:1.5}
+  .upd{font-size:12.5px;margin-top:6px;opacity:.9;line-height:1.4}
+  .upd a{color:#fff;font-weight:700;text-decoration:underline}
+  .gmaps{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;font-size:14px;line-height:1.4}
+  .gmaps .btns{margin-top:8px}
+  .navs a{color:var(--green2)}
+  .msheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+  .msheet{background:#fff;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+  .mtitle{font-size:17px;font-weight:800;color:var(--ink)}
+  .msub{font-size:13.5px;color:var(--muted);margin:2px 0 10px}
+  .mopt{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fafaf7}
+  .mopt:focus-visible,.mopt:hover{border-color:var(--green);background:#eef4f0}
+  .mopt b{display:block;font-size:16px}
+  .mopt span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .mcancel{width:100%;min-height:46px;border-radius:12px;border:0;background:#efece4;font-size:15.5px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer;margin-top:2px}
+  .appsbox h2{margin:0 0 4px;font-size:17px}
+  .appsbox p{margin:0 0 10px;font-size:14.5px;color:var(--muted);line-height:1.45}
+  .applist{display:grid;gap:8px;margin-bottom:12px}
+  .appi{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fafaf7}
+  .appi b{display:block;font-size:16px;color:var(--green)}
+  .appi span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .appi:hover,.appi:focus-visible{border-color:var(--green);background:#eef4f0}
+  .appsbox .andr{color:var(--ink)}
+  .indoor{margin-top:10px;font-size:13.5px;color:var(--muted);border-left:3px solid #cfc8b8;padding:2px 0 2px 10px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+  .chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--green);background:#fff;color:var(--green);font-weight:700;font-size:14.5px;font-family:inherit;cursor:pointer}
+  .chip.on{background:var(--green);color:#fff}
+  .mopt.pk{width:100%;text-align:left;font-family:inherit;cursor:pointer}
+  .maphint{font-size:14px;font-weight:700;color:var(--green);margin-top:8px;min-height:0}
+  .maphint .seedir{display:inline-flex;align-items:center;min-height:40px;margin:6px 0 0;padding:0 14px;border-radius:10px;border:0;background:var(--green);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+  .maphint .hsub{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:6px}
+  .neon{animation:neonPulse 2.6s ease-in-out infinite}
+  @keyframes neonPulse{0%,100%{opacity:1}50%{opacity:.6}}
+  @media (prefers-reduced-motion:reduce){.neon{animation:none}}
+  .leave{margin-top:8px;padding:9px 11px;border-radius:10px;background:#eef4f0;border:1px solid #cfe2d6;font-size:14.5px;line-height:1.4}
+  .leave b{display:block;color:var(--green)}
+  .leave span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .pace{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+  .pace span{font-size:13px;font-weight:700;color:var(--muted);margin-right:2px}
+  .pace .chip{min-height:36px;padding:0 12px;font-size:13.5px}
+  .report{display:inline-block;margin-top:10px;font-size:14px;color:var(--green2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Laney College Walking Directions</h1>
+  <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
+  <div class="upd">Last updated: Dec 16, 2026, 10:30 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+</header>
+<main>
+  <button type="button" class="welcome" id="welcomeBtn">
+    <span class="wt">New to Laney? Start at the Welcome Center</span>
+    <span class="ws">Admissions, Photo ID and campus info · Room A-101 · Tap for directions</span>
+  </button>
+
+  <div class="gmaps">
+    <span>Coming from off campus? Get directions to Laney (900 Fallon St, Oakland):</span>
+    <div class="btns">
+      <button type="button" class="btn" data-maps="Laney College, 900 Fallon St, Oakland, CA 94607" data-label="Laney College">Open in Maps</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div class="field">
+        <label><span class="dot" style="background:#1f9d55"></span>I'm at</label>
+        <div class="search"><input id="fromQ" class="q" type="search" placeholder="Type a place, office or room (e.g. MESA, G209, parking)" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="fromSugg"><div class="sugg" id="fromSugg" role="listbox"></div></div>
+        <div class="or">or choose from the list</div>
+        <select id="from"></select>
+        <div class="roompick"><select id="fromLetter" aria-label="Room: building letter"></select><select id="fromRoomSel" aria-label="Room number" disabled><option value="">Room #</option></select></div>
+        <input class="room" id="fromRoom" hidden placeholder="Room not listed? Type it, e.g. G209" autocomplete="off" autocapitalize="characters">
+        <div class="roomnote" id="fromNote"></div>
+      </div>
+      <button class="swap" id="swap" title="Swap start and destination" aria-label="Swap start and destination">⇅</button>
+    </div>
+    <div style="height:10px"></div>
+    <div class="field">
+      <label><span class="dot" style="background:#ff2bd6;box-shadow:0 0 6px #ff2bd6"></span>Take me to</label>
+      <div class="search"><input id="toQ" class="q" type="search" placeholder="Type a place, office or room (e.g. financial aid, B203, library)" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="toSugg"><div class="sugg" id="toSugg" role="listbox"></div></div>
+        <div class="or">or choose from the list</div>
+        <select id="to"></select>
+      <div class="roompick"><select id="toLetter" aria-label="Room: building letter"></select><select id="toRoomSel" aria-label="Room number" disabled><option value="">Room #</option></select></div>
+        <input class="room" id="toRoom" hidden placeholder="Room not listed? Type it, e.g. B203" autocomplete="off" autocapitalize="characters">
+      <div class="roomnote" id="toNote"></div>
+      <span class="missing">Can't find what you need, or something has moved? <a href="#feedback" onclick="document.getElementById('feedback').scrollIntoView({behavior:'smooth'});return false;">Tell Joyce</a></span>
+    </div>
+  </div>
+
+  <div class="card" id="quick">
+    <div class="qb">
+      <button type="button" class="qbtn" data-q="food" aria-expanded="false"><span>🍴</span>Hungry?</button>
+      <button type="button" class="qbtn" data-q="bus" aria-expanded="false"><span>🚌</span>Taking the bus?</button>
+      <button type="button" class="qbtn" data-q="water" aria-expanded="false"><span>💧</span>Refill water</button>
+      <button type="button" class="qbtn" data-q="restroom" aria-expanded="false"><span>🚻</span>Need a restroom?</button>
+      <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🎮</span>Take a break</button>
+    </div>
+    <div id="qpanel"></div>
+    <span class="missing" style="margin-top:10px">Know where something is that's not listed? <a href="#suggest" onclick="openSuggest();return false;">Suggest a location</a></span>
+  </div>
+
+  <div class="card" id="result"><div class="empty">Choose a start and a destination to get directions.</div></div>
+
+  <div class="card mapwrap">
+    <div id="map"></div>
+    <div class="maphint" id="mapHint" aria-live="polite"></div>
+    <div class="hint">Tap a building to choose where you're at, where you want to go, or both. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
+  </div>
+
+  <template id="appsTpl"><div class="appsbox">
+    <h2>Need a mental break or need to use up some time?</h2>
+    <p>Try one or more of these free apps that keep your data where it belongs: with you. No data collected, free as it should be. Each was created for an assignment in a Laney class or requested by a Laney student.</p>
+    <div class="applist">
+      <a class="appi" href="https://apps.apple.com/app/id6749169418" target="_blank" rel="noopener"><b>Guess My Number</b><span>My first ever app. Thanks, Professor Windross :)</span></a>
+      <a class="appi" href="https://apps.apple.com/app/id6759546271" target="_blank" rel="noopener"><b>Hangman</b><span>Made for Professor Ortak's class and dedicated to his son.</span></a>
+      <a class="appi" href="https://apps.apple.com/app/id6759895941" target="_blank" rel="noopener"><b>Line 22</b><span>Real-time AC Transit: wait at your stop or walk to the next one. Created as a final project for Johnnie Williams' class.</span></a>
+      <a class="appi" href="https://apps.apple.com/app/id6761698848" target="_blank" rel="noopener"><b>Bouncing Babies</b><span>Created as a final project for Professor Ortak's class, based on a game I played as a teenager.</span></a>
+      <a class="appi" href="https://apps.apple.com/app/id6782734983" target="_blank" rel="noopener"><b>Connect Dots</b><span>Requested by a Laney student.</span></a>
+    </div>
+    <p class="andr"><b>Have an Android?</b> These apps are also available for Android, but they need testers before they can be released in the Google Play store. Email Joyce to ask about becoming a tester.</p>
+    <div class="btns"><a class="btn" href="mailto:joyce@success4ttitude.com?subject=Android%20app%20tester&body=I%27d%20like%20to%20test%20your%20apps%20on%20Android.%0A%0AMy%20phone%3A%20">Become an Android tester</a></div>
+    <p class="addr">joyce@success4ttitude.com</p>
+  </div></template>
+
+  <div class="card" id="share">
+    <h2>Share these walking directions</h2>
+    <p>Show this QR code to someone. They scan it with their phone camera and this directions page opens on their phone.</p>
+    <div class="seg" role="radiogroup" aria-label="What to share">
+      <button type="button" data-k="app" class="on">The app</button>
+      <button type="button" data-k="route">This route</button>
+      <button type="button" data-k="start">Start from here</button>
+    </div>
+    <div class="qrbox"><div id="qr"></div></div>
+    <div class="qrwhat" id="qrwhat"></div>
+    <div class="addr" id="qrlink"></div>
+    <div class="btns" style="margin-top:10px"><button class="btn ghost" id="copylink" type="button">Copy link</button></div>
+    <p class="tip"><b>Keep it on your Home Screen:</b> open the link in Safari (iPhone) or Chrome (Android), tap Share or the ⋮ menu, then choose <b>Add to Home Screen</b>. It will open like an app.<br><b>Post it on campus:</b> pick "Start from here" with a room or building chosen under "I'm at", then press and hold the QR to save it and print it. Anyone who scans it starts at that spot.</p>
+  </div>
+
+  <div class="card" id="suggest">
+    <h2>Know a place that should be here?</h2>
+    <p>Tell Joyce where something is, like a water bottle filler, restroom, vending machine or office, and it can be added for everyone.</p>
+    <form id="sform">
+      <label for="sType">What is it?</label>
+      <select id="sType">
+        <option>Water bottle filler / fountain</option><option>Women's restroom</option><option>Men's restroom</option><option>All-gender restroom</option><option>Restroom (not sure which type)</option>
+        <option>Food or vending machine</option><option>Office or service</option><option>Elevator or stairs</option>
+        <option>Charging station / study space</option><option>Other</option>
+      </select>
+      <label for="sName">Name (optional)</label>
+      <input id="sName" class="sin" placeholder="e.g. Financial Aid, bottle filler">
+      <label for="sBldg">Building</label>
+      <select id="sBldg"></select>
+      <label for="sFloor">Floor</label>
+      <select id="sFloor"><option value="">Not sure</option><option>Ground / 1st floor</option><option>2nd floor</option><option>3rd floor</option><option>4th floor</option><option>Lower level</option><option>Outdoors</option></select>
+      <label for="sNear">What is it near?</label>
+      <input id="sNear" class="sin" placeholder="e.g. next to room G-209, by the elevator">
+      <label for="sNote">Anything else? (optional)</label>
+      <textarea id="sNote" class="sin" rows="2" placeholder="Hours, whether it works, etc."></textarea>
+      <div class="btns" style="margin-top:12px"><button class="btn" type="submit">Send to Joyce</button><button class="btn ghost" type="button" id="sCopy">Copy as text</button></div>
+      <p class="tip" id="sMsg">This opens your email app with the details filled in. If it doesn't open, tap "Copy as text" and email it to joyce@success4ttitude.com.</p>
+    </form>
+  </div>
+
+  <div class="card" id="feedback">
+    <h2>Something missing or moved?</h2>
+    <p>Offices move and paths close. Please let Joyce know if:</p>
+    <ul class="fb">
+      <li>A place you need <b>isn't on the list</b></li>
+      <li>An office or room <b>has moved</b></li>
+      <li>A step is <b>wrong</b>, or a path is <b>closed</b></li>
+      <li>You have an <b>idea</b> to make this better</li>
+    </ul>
+    <p>Tap the button to send an email. If you've picked a route, it's added to your email automatically.</p>
+    <div class="btns">
+      <a class="btn" id="mail" href="mailto:joyce@success4ttitude.com?subject=Laney%20directions%20feedback">Email Joyce</a>
+      <button class="btn ghost" id="copy" type="button">Copy email address</button>
+    </div>
+    <p class="addr">joyce@success4ttitude.com</p>
+  </div>
+
+  <div class="foot">
+    <p class="credit"><b>Made by Joyce Sherman.</b> Not an official Laney College website. Based on Laney's public campus map and directory (Dec 2026). Locations can change, so follow posted signs.</p>
+    <b>Campus Security:</b> (510) 466-7236, or ext. 7236 from any campus phone. For emergencies, call 911.<br><br>
+    Routes follow the ground-level walkways shown on Laney's official campus map (updated Aug 2026). Construction zones can close paths, so always follow posted detour signs. Distances and times are estimates.
+    Official map: <a href="https://laney.edu/maps-and-parking" target="_blank" rel="noopener">laney.edu/maps-and-parking</a>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ---------- Campus data (coordinates match the official map layout) ---------- */
+// Walkway junctions: id: [x, y, description used in turn instructions]
+const J = {
+  F1:[180,65,"the corner of Fallon St & 7th St"],
+  F2:[650,65,"the Fallon St walkway east of G Complex"],
+  F3:[800,65,"the Fallon St walkway by the Welcome Center"],
+  F4:[950,65,"the corner of Fallon St & 10th St"],
+  SH:[650,120,"the walkway by the shuttle stop"],
+  E1:[950,225,"the 10th St sidewalk"],
+  W1:[180,225,"the 7th St end of the G Complex walkway"],
+  WS:[180,280,"the 7th St sidewalk by Staff Parking"],
+  WG:[180,735,"the 7th St sidewalk by General Parking"],
+  W5:[180,820,"the southwest corner by E Complex"],
+  R1a:[335,225,"the corner of G Complex and the Construction Canopy"],
+  R1b:[490,225,"the walkway between the Construction Canopy and the Theater site"],
+  R1c:[645,225,"the corner of the Theater site and Laney Tower"],
+  R1d:[800,225,"the corner of A Complex near Laney Tower"],
+  R2a:[335,378,"the northwest corner of the Student Center"],
+  R2b:[490,378,"the northwest corner of the central plaza"],
+  R2c:[645,378,"the northeast corner of the central plaza"],
+  R2d:[800,378,"the corner of the Library and A Complex"],
+  R2e:[950,378,"the 10th St sidewalk at A Complex"],
+  P:[565,455,"the center of the plaza"],
+  R3a:[335,532,"the southwest corner of the Student Center"],
+  R3b:[490,532,"the southwest corner of the plaza"],
+  R3c:[645,532,"the southeast corner of the plaza"],
+  R3d:[800,532,"the corner of the Library and the Forum"],
+  R3e:[950,532,"the 10th St sidewalk by the Forum"],
+  R4a:[335,678,"the corner of D Building and E Complex"],
+  R4b:[490,678,"the corner of the Gymnasium and D Building"],
+  R4c:[645,678,"the corner of C Building and B Complex"],
+  R4d:[800,678,"the corner of the Forum and B Complex"],
+  R4e:[950,678,"the 10th St sidewalk by B Complex"],
+  R5a:[335,822,"the walkway below E Complex"],
+  R5b:[490,822,"the walkway by the Garden"],
+  R5c:[645,822,"the corner by the Art Center"],
+  R5d:[800,822,"the walkway between the Art Center and B.E.S.T. Center"],
+  R5e:[950,822,"the 10th St sidewalk by B.E.S.T. Center"],
+  E6:[950,990,"the 10th St sidewalk by the channel"],
+  R6w:[180,965,"the path along the Lake Channel"],
+  R6b:[490,965,"the channel-side path"],
+  R6c:[645,965,"the channel-side path by the Art Center"],
+  R6d:[800,990,"the north end of the footbridge"],
+  BR:[800,1070,"the south end of the footbridge"],
+  S1:[150,1070,"the E. 8th St bridge"],
+  S3:[970,1070,"the E. 10th St bridge"]
+};
+
+// Places: id: {n: name, at:[x,y] entrance on walkway, c:[x,y] building center, g: group, floors: extra info}
+const PL = {
+  WEL:{n:"Welcome Center",at:[800,150],c:[865,150],g:"b"},
+  ACX:{n:"A Complex",at:[800,300],c:[868,350],g:"b",floors:"1st floor: Admissions & Records, Adult Education, Bookstore, Business Office, EOPS / CARE / NextUp / CalWORKs, Tutoring Center. 2nd floor: Cashier's Office, Financial Aid, Gateway to College."},
+  TOW:{n:"Laney Tower",at:[722,378],c:[750,330],g:"b"},
+  LIB:{n:"Library",at:[800,455],c:[722,456],g:"b",floors:"Loan desk: main floor, where you enter. Counseling and the Transfer Center: 3rd floor."},
+  STU:{n:"Student Center",at:[490,455],c:[412,456],g:"b",floors:"You enter on the 2nd floor (cafeteria level). 1st floor: Office of the Exec. Vice President. 2nd: Cafeteria / Food Pantry, US Bank ATM. 3rd: A²MEND, Queer Community Center, Umoja-UBAKA. 4th: AAPI LEAD, ASLC / Clubs, Eagles Nest Basic Needs Center, Student Life, Wellness Center, UCRC, Puente."},
+  GYM:{n:"Gymnasium",at:[565,532],c:[565,606],g:"b",floors:"Basketball court."},
+  CBL:{n:"C Building",at:[722,532],c:[722,606],g:"b",floors:"Fitness Center."},
+  FOR:{n:"Forum",at:[845,532],c:[845,630],g:"b"},
+  DBL:{n:"D Building",at:[412,678],c:[440,630],g:"b",floors:"Lecture Hall."},
+  EEN:{n:"E Complex",at:[260,678],c:[262,749],g:"b",floors:"Restoring Our Communities (ROC), Student Accessibility Services (SAS), Testing & High Tech Center (HTC), Veteran Resource Center (VRC). Culinary Arts is on the lower level (cooking E-100, baking E-110, office E-107)."},
+  BIS:{n:"Laney Bistro",at:[412,822],c:[412,762],g:"b"},
+  BCX:{n:"B Complex",at:[722,678],c:[797,749],g:"b",floors:"The Town Salon (Cosmetology)."},
+  FCX:{n:"F Complex",at:[335,455],c:[262,457],g:"b",floors:"Student Tech Support."},
+  GCX:{n:"G Complex",at:[420,225],c:[415,152],g:"b",floors:"Math Lab, MESA."},
+  ART:{n:"Art Center / FabLab",at:[722,822],c:[722,892],g:"b"},
+  BST:{n:"B.E.S.T. Center",at:[877,822],c:[877,863],g:"b"},
+  EGV:{n:"Eagle Village",at:[800,953],c:[877,953],g:"b",floors:"Office of Instruction (EV-3), Office of the President (EV-5)."},
+  GAR:{n:"Garden",at:[420,965],c:[417,880],g:"b"},
+  CHD:{n:"Child Center",at:[880,1070],c:[891,1120],g:"o"},
+  BASE:{n:"Baseball Field",at:[458,1070],c:[458,1120],g:"o"},
+  FH:{n:"Fieldhouse",at:[590,1070],c:[591,1120],g:"o"},
+  FB:{n:"Football Field",at:[725,1070],c:[725,1120],g:"o"},
+  DO:{n:"District Office",at:[70,1070],c:[70,1118],g:"o"},
+  EVP:{n:"Event Parking",at:[235,1070],c:[235,1120],g:"t"},
+  STP:{n:"Staff Parking",at:[120,280],c:[62,282],g:"t"},
+  GNP:{n:"General Parking",at:[120,735],c:[62,735],g:"t"},
+  BART:{n:"Fallon St bus stop (AC Transit 18, 88, 62, 96)",at:[540,65],c:[540,28],g:"t"},
+  BARTS:{n:"Lake Merritt BART station",at:[540,-22],c:[540,-82],g:"t"},
+  BUSN:{n:"10th St bus stop (62, 96), north",at:[950,170],c:[975,170],g:"t"},
+  BUSS:{n:"10th St bus stop (62, 96), south",at:[950,880],c:[975,880],g:"t"},
+  SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"Free shuttle to Berkeley City College, College of Alameda and Merritt College, about every 30 minutes."},
+  ELW:{n:"Elevator (northwest, by G Complex)",at:[290,225],c:[305,262],g:"e"},
+  ELE:{n:"Elevator (east, by the Forum)",at:[905,532],c:[878,565],g:"e"},
+  ELS:{n:"Elevator (southwest, by E Complex)",at:[305,678],c:[322,660],g:"e"}
+};
+
+// Offices → building (for the "take me to" search)
+const OFFICES = [
+  // [name, building id, floor, room]  (from laney.edu/contact, the Aug 2026 campus map and department pages)
+  ["Welcome Center & Photo ID","WEL","1st floor","A101"],["Admissions & Records","ACX","1st floor","A101"],
+  ["Adult Education","ACX","1st floor","A102"],["Tutoring Center","ACX","1st floor","A105"],
+  ["EOPS","ACX","1st floor","A106"],["CARE Program","ACX","1st floor","A106"],["CalWORKs","ACX","1st floor","A106"],["NextUp","ACX","1st floor","A106"],
+  ["Business Office","ACX","1st floor","A109"],["Bookstore (Peralta Campus Store)","ACX","1st floor","A152"],["Campus Store (Bookstore)","ACX","1st floor","A152"],
+  ["Cashier's Office","ACX","2nd floor","A201"],["Financial Aid","ACX","2nd floor","A201"],["Gateway to College (GTC)","ACX","2nd floor","A203"],
+  ["Counseling","LIB","3rd floor",""],["Library loan desk","LIB","main floor, where you enter",""],["Transfer Center","LIB","3rd floor",""],
+  ["Office of the Exec. Vice President","STU","1st floor",""],["Cafeteria / Food Service","STU","2nd floor",""],["Food Pantry","STU","2nd floor",""],["US Bank ATM","STU","2nd floor",""],
+  ["A²MEND","STU","3rd floor",""],["Queer Community Center (QCC)","STU","3rd floor",""],["Umoja-UBAKA","STU","3rd floor",""],
+  ["AAPI LEAD","STU","4th floor",""],["ASLC / Student Clubs","STU","4th floor",""],["Basic Needs / Eagle's Nest","STU","4th floor",""],
+  ["Student Activities & Campus Life","STU","4th floor",""],["Wellness Center","STU","4th floor",""],["Undocumented Community Resource Center (UCRC)","STU","4th floor",""],
+  ["Puente","STU","4th floor",""],["Meditation & Prayer Room","STU","4th floor (Room 417)",""],["Peralta Student Health Clinic","STU","4th floor (Room 410)",""],
+  ["Restoring Our Communities (ROC)","EEN","2nd floor","E203"],["Student Accessibility Services (SAS)","EEN","2nd floor","E251"],
+  ["Employment Services Center","EEN","2nd floor","E257"],["Veteran Resource Center (VRC)","EEN","2nd floor","E260"],["High Tech Center (SAS)","EEN","2nd floor","E261"],
+  ["Culinary Arts: cooking","EEN","lower level","E100"],["Culinary Arts office","EEN","lower level","E107"],["Culinary Arts: baking","EEN","lower level","E110"],
+  ["Laney Bistro (restaurant)","BIS","lower level, faces the channel","E116"],
+  ["Technology Center / Student Tech Support","FCX","1st floor","F170"],
+  ["Math Lab","GCX","2nd floor","G201"],["MESA Center","GCX","2nd floor","G205"],
+  ["FabLab","ART","1st floor","AC130"],["Art Center","ART","",""],
+  ["The Town Salon (Cosmetology)","BCX","",""],["Fitness Center","CBL","",""],["Lecture Hall","DBL","",""],["Gymnasium / basketball court","GYM","",""],
+  ["Forum","FOR","",""],["Library","LIB","",""],["Laney Tower","TOW","",""],
+  ["Office of Instruction","EGV","","EV3"],["Office of the President","EGV","","EV5"],
+  ["Child Center","CHD","",""],["Fieldhouse","FH","",""],["Baseball Field","BASE","",""],["Football Field","FB","",""],["District Office","DO","",""],
+  ["Visitor / general parking","GNP","",""],["Staff parking","STP","",""],["Event parking","EVP","",""],
+  ["Fallon St bus stop (AC Transit)","BART","",""],["Lake Merritt BART station","BARTS","",""],["Peralta Shuttle stop","SHP","",""]
+];
+const VISITOR_TOP=["Welcome Center & Photo ID","Admissions & Records","Financial Aid","Counseling","Library loan desk","Bookstore (Peralta Campus Store)","Cafeteria / Food Service","Student Accessibility Services (SAS)","Tutoring Center"];
+
+// Walkway chains: consecutive ids are connected
+const CHAINS = [
+  ["F1","BART","F2","F3","F4"],["BARTS","BART"],
+  ["F2","SH","R1c"],["SH","SHP"],
+  ["F3","WEL","R1d","ACX","R2d","LIB","R3d","R4d"],
+  ["F4","BUSN","E1","R2e","R3e","R4e","R5e","BUSS","E6","S3"],
+  ["F1","W1","WS","WG","W5","R6w","S1"],
+  ["WS","STP"],["WG","GNP"],
+  ["W1","ELW","R1a","GCX","R1b","R1c","R1d"],
+  ["R1a","R2a","FCX","R3a","R4a"],
+  ["R1b","R2b","STU","R3b","R4b","R5b","R6b"],
+  ["R1c","R2c","R3c","R4c","R5c","R6c"],
+  ["R2a","R2b","R2c","TOW","R2d","R2e"],
+  ["R2b","P"],["R2c","P"],["R3b","P"],["R3c","P"],
+  ["R3a","R3b","GYM","R3c","CBL","R3d","FOR","ELE","R3e"],
+  ["EEN","ELS","R4a","DBL","R4b","R4c","BCX","R4d","R4e"],
+  ["W5","R5a","BIS","R5b","R5c","ART","R5d","BST","R5e"],
+  ["R5d","EGV","R6d"],
+  ["R6w","GAR","R6b","R6c","R6d","BR"],
+  ["DO","S1","EVP","BASE","FH","FB","BR","CHD","S3"]
+];
+
+// Approximate GPS positions of each place (estimated from the campus map and OpenStreetMap), for handing off to phone map apps
+const GEO={"WEL":[37.797321,-122.263235],"ACX":[37.797072,-122.262496],"TOW":[37.796839,-122.262888],"LIB":[37.796669,-122.262604],"STU":[37.79597,-122.263006],"GYM":[37.796224,-122.262389],"CBL":[37.796585,-122.262282],"FOR":[37.796733,-122.261971],"DBL":[37.795843,-122.262507],"EEN":[37.795371,-122.262418],"BIS":[37.795504,-122.262244],"BCX":[37.796521,-122.261681],"FCX":[37.795724,-122.263215],"GCX":[37.796373,-122.263934],"ART":[37.796118,-122.261279],"BST":[37.796657,-122.261102],"EGV":[37.796452,-122.260965],"GAR":[37.795555,-122.261828],"STP":[37.794422,-122.26398],"GNP":[37.793267,-122.262807],"BART":[37.796766,-122.264042],"BUSN":[37.797532,-122.263021],"BUSS":[37.796741,-122.26103],"SHP":[37.797035,-122.263533],"ELW":[37.796076,-122.263677],"ELE":[37.796852,-122.262217],"ELS":[37.795661,-122.26255],"BASE":[37.793988,-122.25991],"FH":[37.793691,-122.258676],"FB":[37.794454,-122.258676],"EVP":[37.79297,-122.260607]};
+const GEO_Q={BARTS:"Lake Merritt BART Station, Oakland, CA",CHD:"Laney College Child Development Center, Oakland, CA",DO:"333 East 8th Street, Oakland, CA 94606"};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+// On iPhone, web Google Maps links can be handed to Apple Maps, so open the Google Maps app directly
+function gmapsHref(dest){
+  const e=encodeURIComponent(dest);
+  return IOS ? `comgooglemaps://?daddr=${e}&directionsmode=walking` : `https://www.google.com/maps/dir/?api=1&destination=${e}&travelmode=walking`;
+}
+function gmapsWeb(dest){ return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=walking`; }
+function navHtml(t){
+  const d = GEO[t] ? GEO[t].join(",") : GEO_Q[t];
+  if(!d) return "";
+  return `<div class="nav"><div class="navt">Want live GPS? Get walking directions to the ${PL[t].n} in your phone's map app:</div>
+    <div class="btns"><button type="button" class="btn" data-maps="${d}" data-label="${PL[t].n}">Open in Maps</button></div>
+    <div class="navs">Gets you to the building. Locations are approximate, so use the floor and room details here once you arrive.</div></div>`;
+}
+const FT_PER_UNIT = 0.92;   // calibrated against real building positions (OpenStreetMap); the official map's scale bar gave 0.82, about 10% short
+// Walking pace choices: feet per minute, and minutes per floor of stairs or elevator
+const PACES={
+  regular:{label:"Regular amount of walking time, please",fpm:250,floor:1,room:1},          // about 2.8 mph
+  slow:{label:"I feel like walking at a more leisurely pace",fpm:170,floor:2,room:2},     // about 1.9 mph
+  fast:{label:"I'm feeling speedy today",fpm:400,floor:0.5,room:1} // about 4.5 mph
+};
+let pace="regular"; try{ const p=localStorage.getItem("laney_pace"); if(PACES[p]) pace=p; }catch(e){}
+const P=()=>PACES[pace];
+
+/* ---------- Graph ---------- */
+const pos = {};
+for (const k in J) pos[k] = [J[k][0], J[k][1]];
+for (const k in PL) pos[k] = PL[k].at;
+const adj = {};
+const dist = (a,b)=>Math.hypot(pos[a][0]-pos[b][0], pos[a][1]-pos[b][1]);
+for (const ch of CHAINS) for (let i=0;i<ch.length-1;i++){
+  const a=ch[i], b=ch[i+1];
+  (adj[a]=adj[a]||[]).push(b); (adj[b]=adj[b]||[]).push(a);
+}
+function shortest(s,t){
+  const d={}, prev={}, done=new Set(); Object.keys(pos).forEach(k=>d[k]=Infinity); d[s]=0;
+  while(true){
+    let u=null, best=Infinity;
+    for (const k in d) if(!done.has(k) && d[k]<best){best=d[k];u=k;}
+    if(u===null || u===t) break;
+    done.add(u);
+    for (const v of (adj[u]||[])){ const nd=d[u]+dist(u,v); if(nd<d[v]){d[v]=nd;prev[v]=u;} }
+  }
+  if(d[t]===Infinity) return null;
+  const path=[t]; while(path[0]!==s) path.unshift(prev[path[0]]);
+  return {path, len:d[t]};
+}
+
+/* ---------- Directions ---------- */
+const nameOf = id => id==="BART" ? "the Fallon St bus stop" : PL[id] ? (PL[id].g==="b"||PL[id].g==="o" ? "the "+PL[id].n.replace(/^the /,"") : PL[id].n) : J[id][2];
+const plain = id => PL[id] ? PL[id].n : J[id][2];
+function heading(a,b){ const dx=pos[b][0]-pos[a][0], dy=pos[b][1]-pos[a][1], L=Math.hypot(dx,dy); return [dx/L,dy/L]; }
+function towardWord(h){
+  const [x,y]=h;
+  if (Math.abs(x)>0.35 && Math.abs(y)>0.35) return "diagonally across the plaza";
+  if (Math.abs(y)>=Math.abs(x)) return y<0 ? "toward Fallon St" : "toward the Lake Channel";
+  return x>0 ? "toward 10th St" : "toward 7th St";
+}
+function sideOf(h, from, c){ const vx=c[0]-from[0], vy=c[1]-from[1]; const cr=h[0]*vy-h[1]*vx; return cr>0 ? "right" : "left"; }
+function turnOf(h1,h2){
+  const cr=h1[0]*h2[1]-h1[1]*h2[0], dot=h1[0]*h2[0]+h1[1]*h2[1];
+  const ang=Math.atan2(cr,dot)*180/Math.PI;  // + = right (screen coords)
+  const a=Math.abs(ang), dir= ang>0?"right":"left";
+  if (a<25) return null;
+  if (a<70) return {txt:"bear "+dir, icon: ang>0?"↗":"↖"};
+  if (a<150) return {txt:"turn "+dir, icon: ang>0?"↱":"↰"};
+  return {txt:"turn around", icon:"↺"};
+}
+// The official map squeezes parking and the fields, so where both ends have real GPS positions,
+// never show less than the straight-line distance plus 20% for paths that don't run straight.
+let SCALE=1;
+function realFt(a,b){
+  if(!GEO[a]||!GEO[b]) return 0;
+  const [la1,lo1]=GEO[a],[la2,lo2]=GEO[b];
+  return Math.hypot((lo2-lo1)*111320*Math.cos(la1*Math.PI/180),(la2-la1)*111320)*3.28084;
+}
+function corr(a,b,len){ const m=len*FT_PER_UNIT; return m>0?Math.max(1,realFt(a,b)*1.2/m):1; }
+const ft = u => Math.max(10, Math.round(u*FT_PER_UNIT*SCALE/10)*10);
+const label = k => k.replace(/^the /,"");
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+
+function buildSteps(path){
+  // group consecutive segments with (nearly) the same heading
+  const groups=[];
+  for (let i=0;i<path.length-1;i++){
+    const h=heading(path[i],path[i+1]);
+    const g=groups[groups.length-1];
+    if (g && !turnOf(g.h,h)) { g.nodes.push(path[i+1]); g.len+=dist(path[i],path[i+1]); }
+    else groups.push({h, nodes:[path[i],path[i+1]], len:dist(path[i],path[i+1])});
+  }
+  const steps=[];
+  const dest=path[path.length-1];
+  groups.forEach((g,gi)=>{
+    const passes = g.nodes.slice(1,-1).filter(n=>PL[n] && PL[n].g!=="e" && PL[n].c).slice(0,2)
+      .map(n=>`${plain(n)} on your ${sideOf(g.h,pos[n],PL[n].c)}`);
+    const passTxt = passes.length ? `You'll pass ${passes.join(", then ")}.` : "";
+    const where = towardWord(g.h);
+    let text, icon;
+    if (gi===0){
+      text = `Head ${where}`; icon="↑";
+    } else {
+      const t=turnOf(groups[gi-1].h,g.h);
+      const at=g.nodes[0];
+      text = `At ${nameOf(at)}, ${t.txt}` + (where.startsWith("diag")? " and cut "+where : ` ${where}`);
+      icon=t.icon;
+    }
+    steps.push({icon, text:text+".", d:`Walk about ${ft(g.len)} ft. ${passTxt}`.trim()});
+  });
+  const lastG=groups[groups.length-1];
+  const P=PL[dest];
+  let arrive = `Arrive at ${nameOf(dest)}`;
+  if (P.c && (P.g==="b"||P.g==="o")) arrive += `. It's on your ${sideOf(lastG.h,pos[dest],P.c)}`;
+  if (ENTRANCE[dest]) arrive += `. ${ENTRANCE[dest]}`;
+  steps.push({icon:"●", text:arrive+".", d:"", arrive:true});
+  return steps;
+}
+
+/* ---------- Map ---------- */
+const BLD = [
+  // id, type, shape, label, fill
+  ["GCX","r",[200,90,430,125],"G","#1d4f73"],
+  ["WEL","r",[810,95,110,110],"Welcome\nCenter","#6b2d8f"],
+  ["ACX","r",[805,210,125,280],"A","#1d4f73"],
+  [null,"r",[350,245,125,120],"Construction\nCanopy","#8a8f96"],
+  [null,"r",[505,245,125,120],"Theater\n(construction)","#d9a441"],
+  ["TOW","p",[655,365,790,245,790,365],"Tower","#1d4f73"],
+  ["FCX","r",[200,320,125,275],"F","#1d4f73"],
+  ["STU","r",[350,392,125,128],"Student\nCenter","#1d4f73"],
+  [null,"r",[500,392,135,128],"Plaza","#c98d63"],
+  ["LIB","r",[655,392,135,128],"Library","#1d4f73"],
+  ["DBL","p",[355,668,475,548,475,668],"D","#1d4f73"],
+  ["GYM","r",[500,545,130,123],"Gym","#1d4f73"],
+  ["CBL","r",[655,545,135,123],"C","#1d4f73"],
+  ["FOR","p",[805,548,925,668,805,668],"Forum","#1d4f73"],
+  [null,"r",[180,597,115,86],"Construction","#d9a441"],
+  ["EEN","r",[200,688,150,122],"E","#1d4f73"],
+  ["BIS","r",[352,688,123,122],"Bistro","#1f6b45"],
+  [null,"r",[500,688,130,142],"Construction","#d9a441"],
+  ["BCX","r",[655,688,285,122],"B","#1d4f73"],
+  ["ART","r",[665,835,115,125],"Art Center\nFabLab","#8e2a3d"],
+  ["BST","r",[820,835,115,72],"B.E.S.T.","#2f6a75"],
+  ["EGV","r",[820,915,115,80],"Eagle\nVillage","#226b3a"],
+  ["GAR","r",[360,845,115,80],"Garden","#7cb342"],
+  [null,"r",[185,845,125,105],"Construction","#d9a441"],
+  ["BASE","r",[400,1080,115,80],"Baseball","#205c35"],
+  ["FH","r",[535,1080,113,80],"Fieldhouse","#205c35"],
+  ["FB","r",[668,1080,115,80],"Football","#205c35"],
+  ["CHD","r",[835,1080,113,80],"Child\nCenter","#7cb342"],
+  ["EVP","r",[180,1080,110,80],"Event\nParking","#4f5a55"],
+  ["DO","r",[10,1075,120,85],"District\nOffice","#8a8f96"],
+  ["STP","r",[5,240,115,85],"Staff\nParking","#4f5a55"],
+  ["GNP","r",[5,690,115,90],"General\nParking","#4f5a55"]
+];
+
+function svgText(x,y,txt,size,fill,weight){
+  const lines=txt.split("\n"); const off=(lines.length-1)*size*0.55;
+  return `<text x="${x}" y="${y-off}" text-anchor="middle" dominant-baseline="middle" font-size="${size}" font-weight="${weight||700}" fill="${fill}" font-family="inherit" pointer-events="none">`+
+    lines.map((l,i)=>`<tspan x="${x}" dy="${i?size*1.1:0}">${l}</tspan>`).join("")+`</text>`;
+}
+
+function drawMap(route, from, to){
+  let s=`<svg viewBox="0 -150 1000 1345" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laney College campus map"><defs><pattern id="chk" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fff"/><rect width="6" height="6" fill="#1f2328"/><rect x="6" y="6" width="6" height="6" fill="#1f2328"/></pattern><filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="chk2" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#1f2328"/><rect x="4" y="4" width="4" height="4" fill="#1f2328"/></pattern></defs>`;
+  // grounds
+  s+=`<rect x="170" y="48" width="790" height="970" fill="#cfe3b8"/>`;
+  s+=`<rect x="170" y="48" width="790" height="790" fill="var(--walk)"/>`;
+  // streets
+  s+=`<rect x="0" y="12" width="1000" height="36" fill="#c9ccd1"/>`+svgText(300,31,"Fallon St",20,"#3b4550");
+  s+=`<rect x="135" y="12" width="35" height="1006" fill="#c9ccd1"/>`+`<text x="152" y="500" font-size="20" font-weight="700" fill="#3b4550" text-anchor="middle" transform="rotate(-90 152 500)">7th St</text>`;
+  s+=`<rect x="960" y="12" width="35" height="1183" fill="#c9ccd1"/>`+`<text x="978" y="500" font-size="20" font-weight="700" fill="#3b4550" text-anchor="middle" transform="rotate(90 978 500)">10th St</text>`;
+  s+=`<rect x="135" y="1060" width="35" height="135" fill="#c9ccd1"/>`;
+  s+=`<rect x="0" y="1165" width="1000" height="30" fill="#c9ccd1"/>`+svgText(500,1181,"5th Ave",18,"#3b4550");
+  s+=`<rect x="0" y="1018" width="1000" height="42" fill="#3aa7b8"/>`+svgText(560,1040,"Lake Channel",18,"#fff");
+  s+=`<rect x="790" y="1010" width="20" height="58" fill="#efe2a6"/>`; // footbridge
+  // buildings
+  for (const [id,t,sh,lab,fill] of BLD){
+    const st = id && id===to ? `stroke="#ff2bd6" stroke-width="7"` : id && id===from ? `stroke="#1f9d55" stroke-width="9"` : `stroke="#ffffff" stroke-width="2"`;
+    let shape, cx, cy;
+    if (t==="r"){ shape=`<rect x="${sh[0]}" y="${sh[1]}" width="${sh[2]}" height="${sh[3]}" rx="6" fill="${fill}" ${st}/>`; cx=sh[0]+sh[2]/2; cy=sh[1]+sh[3]/2; }
+    else { shape=`<polygon points="${sh.join(" ")}" fill="${fill}" ${st}/>`; cx=(sh[0]+sh[2]+sh[4])/3; cy=(sh[1]+sh[3]+sh[5])/3+8; }
+    const longest = Math.max(...lab.split("\n").map(x=>x.length));
+    const fs = lab.length<=2 ? 40 : longest>11 ? 15 : 19;
+    if(id && id===to){
+      const glow = t==="r" ? `<rect x="${sh[0]}" y="${sh[1]}" width="${sh[2]}" height="${sh[3]}" rx="6" fill="none" stroke="#ff2bd6" stroke-width="14" filter="url(#neon)" class="neon"/>`
+                           : `<polygon points="${sh.join(" ")}" fill="none" stroke="#ff2bd6" stroke-width="14" filter="url(#neon)" class="neon"/>`;
+      s+=`<g pointer-events="none">${glow}</g>`;
+    }
+    s+=`<g class="${id?"bl":""}" ${id?`data-id="${id}"`:""}>${shape}${svgText(cx,cy,lab,fs,"#fff")}</g>`;
+  }
+  // elevators
+  for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=`<g><rect x="${x-14}" y="${y-14}" width="28" height="28" rx="6" fill="#1e88e5"/>${svgText(x,y+1,"⇕",20,"#fff")}</g>`; }
+  // transit
+  s+=`<line x1="540" y1="-22" x2="540" y2="12" stroke="#5b6672" stroke-width="4" stroke-dasharray="8 7"/>`;
+  s+=`<g class="bl" data-id="BARTS"><rect x="430" y="-92" width="220" height="70" rx="10" fill="#0b5ea8" stroke="${to==="BARTS"?"#ff2bd6":from==="BARTS"?"#1f9d55":"#fff"}" stroke-width="${to==="BARTS"||from==="BARTS"?7:2}"/>${svgText(540,-57,"Lake Merritt BART\n(about 1 block)",19,"#fff")}</g>`;
+  s+=`<g class="bl" data-id="BART"><rect x="562" y="14" width="110" height="32" rx="6" fill="#fff" stroke="${to==="BART"?"#ff2bd6":from==="BART"?"#1f9d55":"#333"}" stroke-width="${to==="BART"||from==="BART"?4:1}"/>${svgText(617,31,"🚌 Bus stop",15,"#222",700)}</g>`;
+  s+=`<g><circle cx="715" cy="120" r="20" fill="#2a6f97"/>${svgText(715,121,"🚐",20,"#fff")}</g>`;
+  // route
+  if (route){
+    const pts=route.map(id=>pos[id].join(",")).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s+=`<polyline points="${pts}" fill="none" stroke="var(--route)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const a=pos[route[0]], b=pos[route[route.length-1]];
+    s+=`<circle cx="${a[0]}" cy="${a[1]}" r="17" fill="#1f9d55" stroke="#fff" stroke-width="5"/>`;
+    s+=`<circle cx="${b[0]}" cy="${b[1]}" r="17" fill="#ff2bd6" stroke="#fff" stroke-width="5" filter="url(#neon)"/>`;
+  }
+  // "Start" / "Destination" tags, shown as soon as either is chosen
+  const tag=(id,txt,col,flag)=>{
+    if(!id||!PL[id]) return "";
+    const b=BLD.find(r=>r[0]===id); let x=PL[id].c[0], top=PL[id].c[1]-10;
+    if(id==="BART") x=617;
+    if(b){ const sh=b[2]; if(b[1]==="r"){ x=sh[0]+sh[2]/2; top=sh[1]; } else { const ys=[sh[1],sh[3],sh[5]], xs=[sh[0],sh[2],sh[4]]; top=Math.min(...ys); x=xs[ys.indexOf(top)]; } }
+    const w=txt.length*13+34+(flag?30:0), h=40;
+    const tx=Math.max(8,Math.min(992-w,x-w/2)), ty=id==="BART"?52:Math.max(-148,top-h-14);
+    return `<g pointer-events="none"><rect x="${tx}" y="${ty}" width="${w}" height="${h}" rx="20" fill="${col}" stroke="#fff" stroke-width="4"/>`+
+      (flag?`<rect x="${tx+16}" y="${ty+11}" width="20" height="16" fill="url(#chk2)" stroke="#fff" stroke-width="1.5"/><line x1="${tx+16}" y1="${ty+10}" x2="${tx+16}" y2="${ty+32}" stroke="#fff" stroke-width="2.5"/>`:"")+
+      `<text x="${tx+w/2+(flag?15:0)}" y="${ty+h/2+1}" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="800" fill="#fff">${txt}</text>`+
+      (id==="BART"?`<path d="M${x-9} ${ty} L${x} ${ty-12} L${x+9} ${ty} Z" fill="${col}"/>`:`<path d="M${x-9} ${ty+h} L${x} ${ty+h+14} L${x+9} ${ty+h} Z" fill="${col}"/>`)+`</g>`;
+  };
+  if(from && from===to) s+=tag(from,"Start","#1f9d55");
+  else { s+=tag(from,"Start","#1f9d55"); s+=tag(to,"Destination","#d6008f",true); }
+  s+=`</svg>`;
+  const m=document.getElementById("map"); m.innerHTML=s;
+  m.querySelectorAll(".bl").forEach(g=>g.addEventListener("click",()=>openPick(g.dataset.id)));
+}
+
+/* ---------- UI ---------- */
+const fromSel=document.getElementById("from"), toSel=document.getElementById("to");
+const groupsDef=[["b","Buildings"],["o","Fields & across the channel"],["t","Parking & transit"],["e","Elevators"]];
+const fmtRoom=r=>r.replace(/^(AC|FH|EV|[A-GT])/,"$1-");
+function fill(sel, withOffices, ph){
+  let h=`<option value="">${ph}</option>`;
+  if (withOffices){
+    const opt=([o,b,f,r])=>`<option value="${b}~${o.replace(/[^A-Za-z0-9]/g,"")}" data-office="${o}" data-floor="${f}" data-room="${r}">${o} (${PL[b].n}${r?", Room "+fmtRoom(r):""}${f?", "+f:""})</option>`;
+    h+=`<optgroup label="Most visited">`+VISITOR_TOP.map(n=>opt(OFFICES.find(x=>x[0]===n))).join("")+`</optgroup>`;
+    h+=`<optgroup label="All offices, services & places (A–Z)">`+OFFICES.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(opt).join("")+`</optgroup>`;
+  }
+  for (const [g,lab] of groupsDef){
+    const ids=Object.keys(PL).filter(k=>PL[k].g===g).sort((a,b)=>PL[a].n.localeCompare(PL[b].n));
+    h+=`<optgroup label="${lab}">`+ids.map(k=>`<option value="${k}">${PL[k].n}</option>`).join("")+`</optgroup>`;
+  }
+  sel.innerHTML=h;
+}
+fill(fromSel,true,"Choose where you are…"); fill(toSel,true,"Choose a destination…");
+
+const EMAIL="joyce@success4ttitude.com";
+function mailHref(f,t,office,isRoute,fromName){
+  const route = (f&&t) ? `${fromName||PL[f].n} to ${office||PL[t].n}` : "";
+  const subject = isRoute ? `Laney directions: problem with route (${route})` : "Laney directions feedback";
+  const body = (route ? `Route: ${route}\n\n` : "") + (isRoute ? "What's wrong (which step, and what it should say):\n\n" : "What's missing, moved, or could be better:\n\n");
+  return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+document.getElementById("copy").addEventListener("click",e=>{
+  const b=e.currentTarget;
+  const done=()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy email address",1800);};
+  try{ navigator.clipboard.writeText(EMAIL).then(done,()=>{b.textContent="Press and hold the address below";}); }
+  catch(err){ b.textContent="Press and hold the address below"; }
+});
+
+/* ---------- Room numbers: letter = building, first digit = floor ---------- */
+const ROOM_BLDG={A:"ACX",AC:"ART",B:"BCX",C:"CBL",D:"DBL",E:"EEN",F:"FCX",FH:"FH",G:"GCX",T:"TOW"};
+// Room numbers from Laney's Summer & Fall 2026 class schedule, plus known office rooms
+const ROOMS={
+  A:"A101 A102 A105 A106 A109 A120 A140 A152 A153 A178 A191A A191B A201 A203 A204 A233 A235 A236 A239 A266 A271 A273 A274 A277",
+  AC:"AC100 AC110 AC112 AC120 AC125 AC130 AC135",
+  B:"B100 B120 B130 B150 B201 B202 B203 B207 B210 B252 B253 B256 B257 B260 B264 B265 B266",
+  C:"C100 C102", D:"D100 D107 D200",
+  E:"E100 E102 E103 E105 E107 E110 E116 E118 E200 E201A E201B E202A E202B E203 E204 E207 E211 E251 E257 E260 E261",
+  EV:"EV3 EV5 EV7",
+  F:"F150 F160 F170 F170A F170C F170D F200 F201 F202 F203 F204 F205 F251 F252 F253 F254 F255",
+  FH:"FH126 FH209B",
+  G:"G100 G130 G150 G153 G160 G161 G174 G181 G189 G201 G203 G205 G206 G207 G209 G233 G239 G240 G246 G266 G270 G271 G272 G273 G274",
+  T:"T104 T210 T212 T213 T250 T301"
+};
+const LETTER_NAME={A:"A Complex",AC:"Art Center",B:"B Complex",C:"C Building",D:"D Building",E:"E Complex",EV:"Eagle Village",F:"F Complex",FH:"Fieldhouse",G:"G Complex",T:"Laney Tower"};
+const ord=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
+function parseRoom(s){
+  const c=(s||"").toUpperCase().replace(/^ROOM/,"").replace(/[\s\-\.]/g,"");
+  if(!c) return null;
+  let m=c.match(/^EV(\d{1,2})$/);
+  if(m) return {b:"EGV",floor:0,label:"EV-"+m[1],letter:"EV"};
+  m=c.match(/^(AC|FH|[A-GT])(\d)(\d{1,3}[A-Z]?)$/);
+  if(!m) return {bad:true};
+  return {b:ROOM_BLDG[m[1]],floor:+m[2],label:m[1]+m[2]+m[3],letter:m[1]};
+}
+const room={from:null,to:null};
+function setRoom(which){
+  const inp=document.getElementById(which+"Room"), note=document.getElementById(which+"Note");
+  const sel = which==="from"?fromSel:toSel;
+  const r=parseRoom(inp.value);
+  note.className="roomnote";
+  if(!r){ room[which]=null; note.textContent=""; }
+  else if(r.bad){ room[which]=null; note.className="roomnote bad"; note.textContent="Room not recognized. Try a building letter and number, like G209 or T301."; }
+  else { room[which]=r; sel.value=r.b; syncPick(which,r); note.textContent=`Room ${r.label}: ${PL[r.b].n}`+(r.floor>0?`, ${ord(r.floor)} floor`:""); }
+  update();
+}
+["from","to"].forEach(w=>document.getElementById(w+"Room").addEventListener("input",()=>setRoom(w)));
+function clearRoom(which){ room[which]=null; document.getElementById(which+"Room").value=""; document.getElementById(which+"Note").textContent=""; syncPick(which,null); }
+function fillRooms(which,letter){
+  const rs=document.getElementById(which+"RoomSel");
+  if(!letter){ rs.innerHTML=`<option value="">Room #</option>`; rs.disabled=true; return; }
+  const byFloor={};
+  for(const r of ROOMS[letter].split(" ")){ const p=parseRoom(r); const k=letter==="EV"?"Eagle Village":ord(p.floor)+" floor"; (byFloor[k]=byFloor[k]||[]).push(r); }
+  rs.innerHTML=`<option value="">Room #</option>`+Object.keys(byFloor).map(k=>`<optgroup label="${k}">`+byFloor[k].map(r=>`<option value="${r}">${r}</option>`).join("")+`</optgroup>`).join("");
+  rs.disabled=false;
+}
+function syncPick(which,r){
+  const ls=document.getElementById(which+"Letter"), rs=document.getElementById(which+"RoomSel");
+  if(!r){ ls.value=""; fillRooms(which,""); return; }
+  if(ls.value!==r.letter){ ls.value=r.letter; fillRooms(which,r.letter); }
+  const code=r.label.replace("-","");
+  rs.value = [...rs.options].some(o=>o.value===code) ? code : "";
+}
+["from","to"].forEach(w=>{
+  const ls=document.getElementById(w+"Letter"), rs=document.getElementById(w+"RoomSel");
+  ls.innerHTML=`<option value="">Room: building</option>`+Object.keys(ROOMS).map(k=>`<option value="${k}">${k} · ${LETTER_NAME[k]}</option>`).join("");
+  ls.addEventListener("change",()=>{ fillRooms(w,ls.value); if(ls.value && w==="to"){ rs.focus(); } });
+  rs.addEventListener("change",()=>{ document.getElementById(w+"Room").value=rs.value; setRoom(w); });
+});
+
+/* ---------- Quick help: food and buses ---------- */
+const FOOD=[
+  {id:"STU",n:"Laney Cafeteria",w:"Student Center, 2nd floor (where you enter)",h:"Mon–Fri, 8am–4pm",d:"Grill, grab-and-go meals, and bakery items made by culinary students."},
+  {id:"WEL",n:"Foodture Hot Meals",w:"Welcome Center, Room A-101",h:"",d:"Affordable chef-made hot meals, about $5."},
+  {id:"BIS",n:"Laney Bistro",w:"E Building, Room E-116 (ground level, faces the channel)",h:"Wed & Thu, 5–6:30pm",d:"Sit-down restaurant run by culinary arts classes."},
+  {id:"STU",n:"Food Pantry (free groceries)",w:"Student Center, 2nd floor (where you enter)",h:"",d:"Run by the Eagle's Nest Basic Needs Center."},
+  {id:"STU",n:"Eagle's Nest Community Lunch",w:"Student Center, 4th floor",h:"",d:"Free community lunch from the Basic Needs Center. Check with them for days."}
+];
+const STOPS=[
+  {id:"BART",n:"Fallon St bus stop",d:"AC Transit 18, 88, 62, 96"},
+  {id:"BUSN",n:"10th St bus stop (north)",d:"AC Transit 62, 96"},
+  {id:"BUSS",n:"10th St bus stop (south)",d:"AC Transit 62, 96"},
+  {id:"SHP",n:"Peralta Shuttle stop",d:"Free shuttle to Berkeley City College, College of Alameda and Merritt, about every 30 min"},
+  {id:"BARTS",n:"Lake Merritt BART station",d:"About one block west of Fallon St"}
+];
+/* ---------- Suggest a place form ---------- */
+(function(){
+  const sb=document.getElementById("sBldg");
+  const ids=Object.keys(PL).filter(k=>PL[k].g==="b"||PL[k].g==="o").sort((a,b)=>PL[a].n.localeCompare(PL[b].n));
+  sb.innerHTML=`<option value="">Not sure / outdoors</option>`+ids.map(k=>`<option>${PL[k].n}</option>`).join("");
+  document.getElementById("sMsg").textContent=`This opens your email app with the details filled in. If it doesn't open, tap "Copy as text" and email it to ${EMAIL}.`;
+})();
+function suggestText(){
+  const v=id=>document.getElementById(id).value.trim();
+  return `What: ${v("sType")}${v("sName")?" ("+v("sName")+")":""}\nBuilding: ${v("sBldg")||"Not sure"}\nFloor: ${v("sFloor")||"Not sure"}\nNear: ${v("sNear")||"-"}\nNotes: ${v("sNote")||"-"}\n`;
+}
+document.getElementById("sform").addEventListener("submit",e=>{
+  e.preventDefault();
+  const subj="Laney directions: new location ("+document.getElementById("sType").value+")";
+  location.href=`mailto:${EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(suggestText())}`;
+  document.getElementById("sMsg").textContent="Thanks! If your email app didn't open, tap \"Copy as text\" and email it to "+EMAIL+".";
+});
+document.getElementById("sCopy").addEventListener("click",e=>{
+  const b=e.currentTarget;
+  try{ navigator.clipboard.writeText(suggestText()+"\nSend to: "+EMAIL).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy as text",1800);},()=>{b.textContent="Couldn't copy";}); }catch(err){ b.textContent="Couldn't copy"; }
+});
+function openSuggest(type){
+  const t=document.getElementById("sType"); if(type) t.value=type;
+  document.getElementById("suggest").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+// Filtered water / bottle-filling stations: {id: building id, n: name, w: where in the building}
+const WATER=[
+];
+// Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
+const RESTROOMS=[
+];
+const RTYPES=[["women","Women's"],["men","Men's"],["allgender","All-gender"]];
+const restSel=new Set();   // empty = show every type
+function restChips(){
+  return `<div class="chips" role="group" aria-label="Restroom type">${RTYPES.map(([k,l])=>`<button type="button" class="chip${restSel.has(k)?" on":""}" data-rt="${k}" aria-pressed="${restSel.has(k)}">${l}</button>`).join("")}</div>
+    <p class="qhint">Tap one or more types, or none to see all.</p>`;
+}
+function bindChips(){
+  document.querySelectorAll("#qpanel .chip").forEach(c=>c.addEventListener("click",()=>{
+    const k=c.dataset.rt; restSel.has(k)?restSel.delete(k):restSel.add(k); renderQuick();
+  }));
+}
+let quick="";
+function distFrom(id){
+  const f=fromSel.value.split("~")[0]; if(!f) return null;
+  if(f===id) return 0;
+  const r=shortest(f,id); return r?r.len*corr(f,id,r.len):null;
+}
+function renderQuick(){
+  const pn=document.getElementById("qpanel");
+  document.querySelectorAll(".qbtn").forEach(b=>{const on=b.dataset.q===quick;b.classList.toggle("on",on);b.setAttribute("aria-expanded",on);});
+  if(!quick){ pn.innerHTML=""; return; }
+  const f=fromSel.value.split("~")[0];
+  if(quick==="apps"){ pn.innerHTML=document.getElementById("appsTpl").innerHTML; return; }
+  if(quick==="restroom" && !RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).length){
+    const label=restSel.size?[...restSel].map(k=>RTYPES.find(x=>x[0]===k)[1]).join(" or ")+" restroom":"Restroom";
+    pn.innerHTML=restChips()+`<p class="qhint" style="color:var(--ink)"><b>${label} locations are coming soon.</b></p>
+      <p class="qhint">Know where a restroom is, including all-gender restrooms? Tell Joyce which building, which floor, and what it's near, and it will be added here.</p>
+      <button type="button" class="btn" id="restTell">Tell Joyce where one is</button>`;
+    bindChips();
+    document.getElementById("restTell").addEventListener("click",()=>{
+      const m={women:"Women's restroom",men:"Men's restroom",allgender:"All-gender restroom"};
+      openSuggest(restSel.size===1?m[[...restSel][0]]:"Restroom (not sure which type)");
+    });
+    return;
+  }
+  if(quick==="water" && !WATER.length){
+    pn.innerHTML=`<p class="qhint" style="color:var(--ink)"><b>Filtered water station locations are coming soon.</b></p>
+      <p class="qhint">Know where a bottle-filling station is? Tell Joyce which building, which floor, and what it's near, and it will be added here.</p>
+      <button type="button" class="btn" onclick="openSuggest('Water bottle filler / fountain')">Tell Joyce where one is</button>`;
+    return;
+  }
+  const items=(quick==="food"?FOOD:quick==="water"?WATER:quick==="restroom"?RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).map(r=>({...r,n:RTYPES.find(x=>x[0]===r.g)[1]+" restroom"})):STOPS).map(x=>({...x,dist:distFrom(x.id)}));
+  if(f) items.sort((a,b)=>(a.dist??1e9)-(b.dist??1e9));
+  const dtxt=x=>x.dist==null?"":x.dist===0?"You're here":`${Math.max(1,Math.round(ft(x.dist)/P().fpm))} min · ${ft(x.dist)} ft`;
+  let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:PL[f].n}.</p>`
+            : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
+  h+=items.map((x,i)=>`<div class="qitem"><div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${PL[x.id].n}, ${x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}">Directions</button></div>`).join("");
+  if(quick==="food"){
+    h+=`<div class="qmore"><b>More places to eat near campus</b> (opens your map app):<div class="btns">
+      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://maps.apple.com/?q=restaurants&sll=37.7966,-122.2627&z=17">Apple Maps</a></div></div>`;
+  } else if(quick==="bus") {
+    h+=`<div class="app"><b>Know when your bus is coming.</b> The <b>Line 22</b> app (by Joyce Sherman) shows real-time AC Transit buses and tells you whether to wait at your stop or walk to the next one to catch an earlier bus.<br><a class="btn" target="_blank" rel="noopener" href="https://apps.apple.com/app/id6759895941">Get Line 22 on the App Store</a></div>`;
+  }
+  if(quick==="restroom") h=restChips()+h;
+  pn.innerHTML=h;
+  if(quick==="restroom") bindChips();
+  pn.querySelectorAll(".qgo").forEach(b=>b.addEventListener("click",()=>{
+    clearRoom("to"); toSel.value=b.dataset.id; update(); showNext();
+  }));
+}
+document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{ quick = quick===b.dataset.q ? "" : b.dataset.q; renderQuick(); }));
+
+/* ---------- Type-ahead search ---------- */
+const ALIAS={WEL:"visitor new student start info information photo id",STU:"food eat lunch cafeteria",LIB:"books study",GNP:"parking car visitor",STP:"parking car",EVP:"parking",BART:"bus ac transit bart",BUSN:"bus",BUSS:"bus",SHP:"bus shuttle",BARTS:"train bart",GYM:"basketball sports",FH:"athletics sports",BIS:"food restaurant eat",ELW:"elevator accessible",ELE:"elevator accessible",ELS:"elevator accessible"};
+const OALIAS={"Cafeteria / Food Service":"food eat lunch breakfast","Food Pantry":"food groceries free","Laney Bistro (restaurant)":"food eat dinner","Welcome Center & Photo ID":"visitor new info information photo id start","Peralta Student Health Clinic":"doctor nurse medical health","Bookstore (Peralta Campus Store)":"books textbooks","Campus Store (Bookstore)":"books textbooks","Meditation & Prayer Room":"pray quiet","Wellness Center":"mental health counseling","US Bank ATM":"money cash bank","Visitor / general parking":"car park","A²MEND":"amend a2mend african american male education network","Fallon St bus stop (AC Transit)":"bus bart ac transit"};
+const norm=x=>(x||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const SEARCH=[];
+(function buildIndex(){
+  const seen=new Set();
+  for(const [o,b,f,r] of OFFICES){
+    SEARCH.push({k:"o",label:o,sub:`${PL[b].n}${r?", Room "+fmtRoom(r):""}${f?", "+f:""}`,val:`${b}~${o.replace(/[^A-Za-z0-9]/g,"")}`,txt:norm(o+" "+PL[b].n+" "+(r||"")+" "+(OALIAS[o]||""))});
+    seen.add(o.toLowerCase());
+  }
+  for(const k in PL){ if(seen.has(PL[k].n.toLowerCase()) || ["GNP","STP","EVP","BART","BIS"].includes(k)) continue;
+    SEARCH.push({k:"p",label:PL[k].n,sub:PL[k].floors?PL[k].floors.slice(0,70)+(PL[k].floors.length>70?"…":""):"",val:k,txt:norm(PL[k].n+" "+(ALIAS[k]||"")+" "+(PL[k].floors||""))}); }
+  for(const L in ROOMS) for(const r of ROOMS[L].split(" ")){ const pr=parseRoom(r);
+    SEARCH.push({k:"r",label:"Room "+pr.label,sub:`${PL[pr.b].n}${pr.floor>0?", "+ord(pr.floor)+" floor":""}`,val:r,txt:norm(r+" "+pr.label)}); }
+})();
+function searchFor(q){
+  const n=norm(q); if(!n) return [];
+  const words=n.split(" "), compact=n.replace(/ /g,"");
+  const out=[];
+  for(const e of SEARCH){
+    let sc=0; const lab=norm(e.label);
+    if(e.k==="r"){ if(e.val.toLowerCase().startsWith(compact)) sc=e.val.toLowerCase()===compact?100:60-e.val.length; }
+    else if(words.every(w=>e.txt.includes(w))){
+      sc = lab.startsWith(n)?90 : (" "+lab).includes(" "+words[0])?70 : lab.includes(n)?55 : 30;
+      if(e.k==="o") sc+=2;
+    }
+    if(sc) out.push([sc,e]);
+  }
+  out.sort((a,b)=>b[0]-a[0]||a[1].label.localeCompare(b[1].label));
+  let res=out.slice(0,8).map(x=>x[1]);
+  const pr=parseRoom(q);
+  if(pr && !pr.bad && !res.some(e=>e.k==="r")) res.unshift({k:"r",label:"Room "+pr.label,sub:`${PL[pr.b].n}${pr.floor>0?", "+ord(pr.floor)+" floor":""}`,val:q.toUpperCase().replace(/[\s\-]/g,"")});
+  return res.slice(0,8);
+}
+function currentLabel(w){
+  const sel=w==="from"?fromSel:toSel;
+  if(room[w]) return "Room "+room[w].label;
+  const o=sel.selectedOptions[0]; if(!o||!o.value) return "";
+  return o.dataset.office || PL[o.value]?.n || "";
+}
+["from","to"].forEach(w=>{
+  const q=document.getElementById(w+"Q"), box=document.getElementById(w+"Sugg"), sel=w==="from"?fromSel:toSel;
+  let res=[], act=0;
+  const close=()=>{box.classList.remove("open");q.setAttribute("aria-expanded","false");};
+  const choose=e=>{
+    if(!e) return;
+    if(e.k==="r"){ document.getElementById(w+"Room").value=e.val; setRoom(w); }
+    else { clearRoom(w); sel.value=e.val; update(); }
+    q.value=e.label; close(); q.blur();
+  };
+  const draw=()=>{
+    res=searchFor(q.value); act=0;
+    if(!q.value.trim()){ close(); return; }
+    box.innerHTML = res.length ? res.map((e,i)=>`<button type="button" class="sopt${i===0?" act":""}" role="option" data-i="${i}"><b>${e.label}</b>${e.sub?`<span>${e.sub}</span>`:""}</button>`).join("")
+      : `<div class="snone">No matches. Try another word, or <a href="#suggest" onclick="openSuggest();return false;">suggest a location</a>.</div>`;
+    box.classList.add("open"); q.setAttribute("aria-expanded","true");
+    box.querySelectorAll(".sopt").forEach(b=>b.addEventListener("mousedown",ev=>{ev.preventDefault();choose(res[+b.dataset.i]);}));
+  };
+  q.addEventListener("input",draw);
+  q.addEventListener("focus",()=>{ if(q.value && q.value===currentLabel(w)) q.select(); else if(q.value) draw(); });
+  q.addEventListener("blur",()=>setTimeout(close,150));
+  q.addEventListener("keydown",ev=>{
+    if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); if(!res.length) return; act=(act+(ev.key==="ArrowDown"?1:-1)+res.length)%res.length;
+      box.querySelectorAll(".sopt").forEach((b,i)=>b.classList.toggle("act",i===act)); }
+    else if(ev.key==="Enter"){ ev.preventDefault(); choose(res[act]); }
+    else if(ev.key==="Escape"){ close(); }
+  });
+});
+
+/* ---------- Tap a building: "I'm here" or "Take me here" ---------- */
+function openPick(id){
+  closeMaps();
+  const ov=document.createElement("div"); ov.className="msheet-bg"; ov.id="msheet";
+  ov.innerHTML=`<div class="msheet" role="dialog" aria-modal="true" aria-label="${PL[id].n}">
+    <div class="mtitle">${PL[id].n}</div><div class="msub">Choose one:</div>
+    <button type="button" class="mopt pk" data-w="from"><b>I'm at this building</b><span>Directions start here</span></button>
+    <button type="button" class="mopt pk" data-w="to"><b>Take me to this building</b><span>Directions end here</span></button>
+    <button type="button" class="mcancel">Cancel</button></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener("click",e=>{ if(e.target===ov||e.target.classList.contains("mcancel")) closeMaps(); });
+  ov.querySelectorAll(".pk").forEach(b=>b.addEventListener("click",()=>{
+    const w=b.dataset.w, sel=w==="from"?fromSel:toSel;
+    clearRoom(w); sel.value=id; closeMaps(); update();
+    const hint=document.getElementById("mapHint");
+    const f=fromSel.value, t=toSel.value;
+    if(f && t){
+      hint.innerHTML=`New directions: <b>${currentLabel("from")}</b> to <b>${currentLabel("to")}</b>. <button type="button" class="seedir">See the steps</button><span class="hsub">Tap another building to change the start or destination.</span>`;
+      hint.querySelector(".seedir").addEventListener("click",()=>{ const r=document.getElementById("result"); if(r.scrollIntoView) r.scrollIntoView({behavior:"smooth",block:"start"}); });
+    }
+    else hint.textContent = w==="from" ? `You're at ${PL[id].n}. Now tap the building you want to go to.` : `Going to ${PL[id].n}. Now tap the building you're at.`;
+  }));
+  const f=ov.querySelector(".pk"); if(f) f.focus();
+}
+
+// After a destination is picked: if the start isn't set yet, take people to "I'm at"; otherwise to the directions
+function showNext(){
+  const el = fromSel.value ? document.getElementById("result") : document.getElementById("fromQ").closest(".card");
+  if(el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth",block:"start"});
+  if(!fromSel.value){ const n=document.getElementById("fromNote"); if(n){ n.className="roomnote"; n.textContent="Now choose where you are, or use Open in Maps below for live GPS."; } }
+}
+/* ---------- "Open in Maps" chooser: picks options by device ---------- */
+const ANDROID=/Android/i.test(navigator.userAgent);
+function mapOptions(dest){
+  const e=encodeURIComponent(dest);
+  const gweb=`https://www.google.com/maps/dir/?api=1&destination=${e}&travelmode=walking`;
+  const aweb=`https://maps.apple.com/?daddr=${e}&dirflg=w`;
+  if(IOS) return [
+    {t:"Apple Maps",s:"Built into your iPhone",h:aweb,nw:true},
+    {t:"Google Maps app",s:"If you have it installed",h:`comgooglemaps://?daddr=${e}&directionsmode=walking`,nw:false},
+    {t:"Google Maps on the web",s:"Opens in your browser",h:gweb,nw:true}];
+  if(ANDROID) return [
+    {t:"Google Maps",s:"Your phone's maps app",h:gweb,nw:true},
+    {t:"Another map app",s:"Choose from map apps on your phone, like Waze",h:`geo:0,0?q=${e}`,nw:false}];
+  return [
+    {t:"Google Maps",s:"Opens in a new tab",h:gweb,nw:true},
+    {t:"Apple Maps",s:"Opens in a new tab",h:aweb,nw:true}];
+}
+function openMaps(dest,label){
+  closeMaps();
+  const ov=document.createElement("div"); ov.className="msheet-bg"; ov.id="msheet";
+  ov.innerHTML=`<div class="msheet" role="dialog" aria-modal="true" aria-label="Choose a maps app">
+    <div class="mtitle">Walking directions to ${label}</div><div class="msub">Open in:</div>
+    ${mapOptions(dest).map(o=>`<a class="mopt" href="${o.h}" ${o.nw?'target="_blank" rel="noopener"':""}><b>${o.t}</b><span>${o.s}</span></a>`).join("")}
+    <button type="button" class="mcancel">Cancel</button></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener("click",e=>{ if(e.target===ov||e.target.classList.contains("mcancel")) closeMaps(); });
+  ov.querySelectorAll(".mopt").forEach(a=>a.addEventListener("click",()=>setTimeout(closeMaps,300)));
+  const f=ov.querySelector(".mopt"); if(f) f.focus();
+}
+function closeMaps(){ const o=document.getElementById("msheet"); if(o) o.remove(); }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMaps(); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-maps]"); if(b) openMaps(b.dataset.maps,b.dataset.label||"your destination"); });
+document.getElementById("welcomeBtn").addEventListener("click",()=>{
+  clearRoom("to");
+  const o=[...toSel.options].find(x=>x.dataset.office==="Welcome Center & Photo ID");
+  toSel.value=o?o.value:"WEL"; update(); showNext();
+});
+
+// Which side of the building the entrance is on (from Joyce)
+const ENTRANCE={STU:"The entrance is on the Plaza side",LIB:"The entrance is on the A Complex side"};
+// Buildings where the main entrance is not on the 1st floor
+const ENTRY_FLOOR={STU:2};
+function floorMove(b,n){   // n = floor number; returns how to get there from the entrance
+  const e=ENTRY_FLOOR[b]||1;
+  if(n===e) return e===1?"It's on the ground floor":`It's on the floor where you enter (${ord(n)} floor)`;
+  const k=Math.abs(n-e), dir=n>e?"up":"down";
+  return `Go ${dir} ${k===1?"one floor":k+" floors"} to the ${ord(n)} floor (stairs or elevator)`;
+}
+
+function update(){
+  try{ renderQR(); }catch(e){}
+  try{ ["from","to"].forEach(w=>{ const q=document.getElementById(w+"Q"); if(document.activeElement!==q) q.value=currentLabel(w); }); }catch(e){}
+  try{ if(quick) renderQuick(); }catch(e){}
+  const f=fromSel.value.split("~")[0], t=toSel.value.split("~")[0];
+  const fopt=fromSel.selectedOptions[0], foffice=fopt&&fopt.dataset.office;
+  const opt=toSel.selectedOptions[0];
+  let office=opt && opt.dataset.office, floor=opt && opt.dataset.floor;
+  const fr=room.from, tr=room.to;
+  if(tr){ office="Room "+tr.label; floor=tr.floor>0?ord(tr.floor)+" floor":""; }
+  const oroom = !tr && opt && opt.dataset.room ? opt.dataset.room : "";
+  const fromName = fr ? "Room "+fr.label : foffice ? foffice : (f?PL[f].n:"");
+  document.getElementById("mail").href=mailHref(f,t,office,false,fromName);
+  try{ if(f) localStorage.setItem("laney_from",f); }catch(e){}
+  const res=document.getElementById("result");
+  if(!f||!t){
+    res.innerHTML = t ? `<div class="empty">Pick where you are above for step-by-step directions.</div>`+navHtml(t)
+                      : `<div class="empty">Choose a start and a destination to get directions.</div>`;
+    drawMap(null,f,t); return; }
+  if(f===t){
+    let msg="You're already there! 🎉";
+    if(fr||tr){
+      msg=`${fromName} and ${office||PL[t].n} are both in ${PL[t].n}.`;
+      if(tr) msg += tr.floor>0 ? ` Go to the ${ord(tr.floor)} floor and look for room ${tr.label}.` : ` Look for room ${tr.label}.`;
+    }
+    res.innerHTML=`<div class="empty" style="color:var(--ink)">${msg}</div>`; drawMap(null,f,t); return;
+  }
+  const r=shortest(f,t);
+  if(!r){ res.innerHTML=`<div class="empty">Sorry, no route found.</div>`; drawMap(null,f,t); return; }
+  SCALE=corr(f,t,r.len);
+  const steps=buildSteps(r.path);
+  if(f==="BARTS") steps[0]={icon:"↑",text:"Exit Lake Merritt BART and walk about one block east to Fallon St. Cross Fallon St at the crosswalk to the campus walkway.",d:"About 3 to 5 minutes from the station."};
+  if(t==="BARTS"){ const L=steps[steps.length-1]; L.text="Cross Fallon St at the crosswalk and walk about one block west to Lake Merritt BART."; L.d=""; }
+  if(fr && fr.floor>1) steps.unshift({icon:"⇣",text:`Leave room ${fr.label} and go down to the ground floor of ${PL[f].n}.`,d:"Use the stairs or an elevator, then exit the building."});
+  else if(fr) steps.unshift({icon:"⇢",text:`Leave room ${fr.label} and exit ${PL[f].n}.`,d:""});
+  else if(foffice && ENTRY_FLOOR[f] && /^\d/.test(fopt.dataset.floor||"") && parseInt(fopt.dataset.floor)!==ENTRY_FLOOR[f]) steps.unshift({icon:"⇅",text:`Leave ${foffice} and go to the ${ord(ENTRY_FLOOR[f])} floor of ${PL[f].n}, where the entrance is.`,d:"Use the stairs or an elevator, then exit the building."});
+  else if(foffice && !ENTRY_FLOOR[f] && /^[2-9]/.test(fopt.dataset.floor||"")) steps.unshift({icon:"⇣",text:`Leave ${foffice}${fopt.dataset.room?" ("+fmtRoom(fopt.dataset.room)+")":""} and go down to the ground floor of ${PL[f].n}.`,d:"Use the stairs or an elevator, then exit the building."});
+  if(!tr && office && ENTRY_FLOOR[t] && /^\d/.test(floor||"")){ const last=steps[steps.length-1];
+    const fm=floorMove(t,parseInt(floor));
+    last.d=(fm.startsWith("It's")?`${fm}. Look for ${office}.`:`${fm} and look for ${office}.`)+(/Room \d+/.test(floor)?" "+floor.match(/Room \d+/)[0]+".":"");
+  }
+  else if(!tr && office){ const last=steps[steps.length-1];
+    const fl=floor||"";
+    last.d = (fl && !/^1st|^lower|^main/.test(fl) ? `Go up to the ${fl.replace(/ \(.*\)/,"")} (stairs or elevator)` : (fl?(/^main/.test(fl)?"Go inside; it's on the main floor":`Stay on the ${fl.split(",")[0]}`):"Go inside")) + (oroom?` and look for room ${fmtRoom(oroom)}.`:` and look for ${office}.`)
+      + (/Room \d+/.test(fl)?" "+fl.match(/Room \d+/)[0]+".":"");
+    if(/^main/.test(fl)) last.d=`Go inside. The ${office.replace(/^Library /,"")} is on the main floor, where you enter.`; }
+  if(tr){ const last=steps[steps.length-1];
+    last.d = tr.floor>1 ? `Go up to the ${ord(tr.floor)} floor (stairs or elevator) and look for room ${tr.label}.` : `Room ${tr.label} is on the ground floor.`; }
+  const feet=ft(r.len), mins=Math.max(1,Math.round(feet/P().fpm));
+  SCALE=1;
+  // Floors to climb or descend at each end, counted from the building's entrance floor
+  const floorNum=x=>{ if(!x) return null; if(/^lower/.test(x)) return 0; const n=parseInt(x); return isNaN(n)?null:n; };
+  const fFloor = fr ? fr.floor : floorNum(fopt && fopt.dataset.floor);
+  const tFloor = tr ? tr.floor : floorNum(floor);
+  const lvl=(b,n)=>n==null||n===0?0:Math.abs(n-(ENTRY_FLOOR[b]||1));
+  const floors=lvl(f,fFloor)+lvl(t,tFloor);
+  const floorMin = Math.ceil(floors*P().floor);
+  const inside = (tr||office) ? P().room : 0;           // finding the room once inside
+  const outside = (fr||foffice) ? P().room : 0;         // getting from the room out of the starting building
+  const total = mins + floorMin + inside + outside;
+  const buffer = Math.max(2, Math.ceil(total*0.25));
+  const leave = total + buffer;
+  const parts=[]; if(outside) parts.push(`${outside} min to get out of the building`); parts.push(`${mins} min walking`); if(floors) parts.push(`${floorMin} min for ${floors===1?"1 floor":floors+" floors"} of stairs or elevator`); if(inside) parts.push(`${inside} min to find the room`);
+  let h=`<div class="pace" role="radiogroup" aria-label="Walking pace"><span>Walking pace:</span>${Object.entries(PACES).map(([k,v])=>`<button type="button" class="chip${k===pace?" on":""}" data-pace="${k}" aria-pressed="${k===pace}">${v.label}</button>`).join("")}</div>
+    <div class="summary"><span class="big">${total} min</span><span class="small">about ${feet} ft · ${fromName} → ${office? office : PL[t].n}</span></div>
+    <div class="leave"><b>Going to a class or meeting? Leave ${leave} minutes before.</b><span>${parts.join(" + ")}, plus ${buffer} min to spare so you arrive a little early.</span></div><ol class="steps">`;
+  for (const st of steps) h+=`<li data-icon="${st.icon}" class="${st.arrive?"arrive":""}">${st.text}${st.d?`<span class="d">${st.d}</span>`:""}</li>`;
+  h+=`</ol>`;
+  let info="";
+  if (tr) info = "";
+  else if (office) { const loc=[office.includes(PL[t].n)?"":PL[t].n, oroom?"Room "+fmtRoom(oroom):"", floor?`<b>${floor}</b>`:""].filter(Boolean).join(", ");
+    info = loc ? `<b>${office}</b>${office.includes(PL[t].n)?":":" is in"} ${loc}.` : ""; }
+  else if (PL[t].floors) info = `<b>Inside:</b> ${PL[t].floors}`;
+  if (!tr && office && floor && !/^1st|^lower|^main/.test(floor)) info += ` Elevators are marked in blue on the map.`;
+  if (info) h+=`<div class="info">${info}</div>`;
+  h+=`<div class="indoor">These directions take you to the building entrance. Inside, follow the floor and room signs.</div>`;
+  h+=navHtml(t);
+  h+=`<a class="report" href="${mailHref(f,t,office,true,fromName)}">Wrong step, closed path, or office moved? Tell Joyce</a>`;
+  res.innerHTML=h;
+  res.querySelectorAll("[data-pace]").forEach(b=>b.addEventListener("click",()=>{ pace=b.dataset.pace; try{ localStorage.setItem("laney_pace",pace); }catch(e){} update(); }));
+  drawMap(r.path,f,t);
+}
+fromSel.addEventListener("change",()=>{clearRoom("from");update();});
+toSel.addEventListener("change",()=>{clearRoom("to");update();});
+document.getElementById("swap").addEventListener("click",()=>{
+  const f=fromSel.value, t=toSel.value;
+  const fi=document.getElementById("fromRoom"), ti=document.getElementById("toRoom"), tmp=fi.value;
+  fi.value=ti.value; ti.value=tmp;
+  fromSel.value = t || ""; toSel.value = f || "";
+  room.from=parseRoom(fi.value); room.to=parseRoom(ti.value);
+  if(room.from&&room.from.bad) room.from=null; if(room.to&&room.to.bad) room.to=null;
+  setRoom("from"); setRoom("to");
+});
+
+// Start point from link (?from=LIB&to=GYM), e.g. a QR code posted at a building; else last used
+// Works wherever the page is hosted: QR codes and links use this page's own address
+const APP_URL=location.origin+location.pathname;
+function curKey(which){ const r=room[which]; if(r) return r.label.replace("-",""); return ((which==="from"?fromSel:toSel).value||"").split("~")[0]; }
+let shareKind="app";
+function shareUrl(){
+  const f=curKey("from"), t=curKey("to");
+  if(shareKind==="route" && f && t) return APP_URL+"#from-"+f+"-to-"+t;
+  if(shareKind==="start" && f) return APP_URL+"#from-"+f;
+  return APP_URL;
+}
+function shareLabel(){
+  const f=curKey("from"), t=curKey("to");
+  const nm=(w,k)=>room[w]?"Room "+room[w].label:(PL[k]?PL[k].n:k);
+  if(shareKind==="route") return (f&&t)?`Route: ${nm("from",f)} → ${nm("to",t)}`:"Pick a start and destination first. Showing the app link for now.";
+  if(shareKind==="start") return f?`Starts at: ${nm("from",f)}`:"Pick where you are first. Showing the app link for now.";
+  return "Laney College Walking Directions";
+}
+function renderQR(){
+  const url=shareUrl(), box=document.getElementById("qr");
+  document.getElementById("qrwhat").textContent=shareLabel();
+  document.getElementById("qrlink").textContent=url;
+  box.innerHTML="";
+  try{ new QRCode(box,{text:url,width:440,height:440,correctLevel:QRCode.CorrectLevel.M}); }
+  catch(e){ box.textContent="QR code couldn't load. Use Copy link instead."; }
+}
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));
+  shareKind=b.dataset.k; renderQR();
+}));
+document.getElementById("copylink").addEventListener("click",e=>{
+  const b=e.currentTarget, url=shareUrl();
+  try{ navigator.clipboard.writeText(url).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy link",1800);},()=>{b.textContent="Press and hold the link above";}); }
+  catch(err){ b.textContent="Press and hold the link above"; }
+});
+function applyKey(which,k){
+  if(!k) return false;
+  const sel=which==="from"?fromSel:toSel;
+  const id=Object.keys(PL).find(x=>x.toLowerCase()===k.toLowerCase());
+  if(id){ clearRoom(which); sel.value=id; return true; }
+  const r=parseRoom(k);
+  if(r && !r.bad){ document.getElementById(which+"Room").value=k.toUpperCase(); setRoom(which); return true; }
+  return false;
+}
+function readHash(){
+  const h=decodeURIComponent(location.hash||"");
+  const mf=h.match(/from-([A-Za-z0-9]+)/), mt=h.match(/to-([A-Za-z0-9]+)/);
+  const a=mf&&applyKey("from",mf[1]), b=mt&&applyKey("to",mt[1]);
+  return !!(a||b);
+}
+window.addEventListener("hashchange",()=>{ readHash(); update(); });
+
+(function init(){
+  const q=new URLSearchParams(location.search);
+  let f=q.get("from"), t=q.get("to");
+  if(readHash()){ update(); return; }
+  if(!f){ try{ f=localStorage.getItem("laney_from"); }catch(e){} }
+  if(f && PL[f]) fromSel.value=f;
+  else if(f && parseRoom(f) && !parseRoom(f).bad){ document.getElementById("fromRoom").value=f; setRoom("from"); }
+  if(t && PL[t]) toSel.value=t;
+  else if(t && parseRoom(t) && !parseRoom(t).bad){ document.getElementById("toRoom").value=t; setRoom("to"); }
+  update();
+})();
+</script>
+</body>
+</html>
