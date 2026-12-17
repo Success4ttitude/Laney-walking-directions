@@ -186,6 +186,13 @@
   .walkcard .wkdk .chips{margin:8px 0}
   .stairico{display:inline-block;width:22px;height:14px;vertical-align:-2px;border-radius:3px;border:2px solid #fff;background:repeating-linear-gradient(90deg,#2b2b2b 0 3px,#fff 3px 7px)}
   .walkcard .flgap,.info .flgap{display:block;height:8px}
+  .closedtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#fde2e1;color:#a11a12;font-size:12px;font-weight:800;vertical-align:2px}
+  .reopen{margin-top:6px;padding:6px 10px;font-size:13px}
+  .nextopen{margin:8px 0 0}
+  .qtabs{display:flex;margin:6px 0 8px;border:2px solid var(--green,#0f5c3a);border-radius:12px;overflow:hidden}
+  .qtabs button{flex:1;padding:10px 6px;font:inherit;font-weight:800;border:0;background:#fff;color:var(--green,#0f5c3a);cursor:pointer}
+  .qtabs button[aria-selected="true"]{background:var(--green,#0f5c3a);color:#fff}
+  .nextopen .qd{display:block;margin-top:4px}
   .walkcard .wkmore{color:var(--green2);font-weight:600;white-space:nowrap}
   .walkcard .wkdk textarea{width:100%;margin:4px 0 8px}
   .walkcard .wkadd{display:inline-block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--green2)}
@@ -264,7 +271,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 9:59 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 11:00 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -995,7 +1002,7 @@ document.getElementById("zReset").addEventListener("click",()=>{ V={...VB0}; red
 /* ---------- UI ---------- */
 const fromSel=document.getElementById("from"), toSel=document.getElementById("to");
 const groupsDef=[["b","Buildings"],["q","Outdoor spots"],["o","Fields & across the channel"],["t","Parking & transit"],["e","Elevators"]];
-const fmtRoom=r=>r.replace(/^(AC|FH|EV|[A-GT])/,"$1-");
+const fmtRoom=r=>r.replace(/^(AC|FH|EV|SC|[A-GT])/,"$1-");
 function fill(sel, withOffices, ph){
   let h=`<option value="">${ph}</option>`;
   if (withOffices){
@@ -1026,7 +1033,7 @@ document.getElementById("copy").addEventListener("click",e=>{
 });
 
 /* ---------- Room numbers: letter = building, first digit = floor ---------- */
-const ROOM_BLDG={A:"ACX",AC:"ART",B:"BCX",C:"CBL",D:"DBL",E:"EEN",F:"FCX",FH:"FH",G:"GCX",T:"TOW"};
+const ROOM_BLDG={A:"ACX",AC:"ART",B:"BCX",C:"CBL",D:"DBL",E:"EEN",F:"FCX",FH:"FH",G:"GCX",SC:"STU",T:"TOW"};
 // Room numbers from Laney's Summer & Fall 2026 class schedule, plus known office rooms
 const ROOMS={
   A:"A101 A102 A105 A106 A109 A120 A140 A152 A153 A178 A191A A191B A201 A203 A204 A233 A235 A236 A239 A266 A271 A273 A274 A277",
@@ -1038,16 +1045,17 @@ const ROOMS={
   F:"F150 F160 F170 F170A F170C F170D F200 F201 F202 F203 F204 F205 F251 F252 F253 F254 F255",
   FH:"FH126 FH209B",
   G:"G100 G130 G150 G153 G160 G161 G174 G181 G189 G201 G203 G205 G206 G207 G209 G233 G239 G240 G246 G266 G270 G271 G272 G273 G274",
+  SC:"SC300 SC401 SC410 SC411 SC412",
   T:"T104 T210 T212 T213 T250 T301 T850"
 };
-const LETTER_NAME={A:"A Building",AC:"Art Center",B:"B Building",C:"C Building",D:"D Building",E:"E Building",EV:"Eagle Village",F:"F Building",FH:"Fieldhouse",G:"G Building",T:"Laney Tower"};
+const LETTER_NAME={A:"A Building",AC:"Art Center",B:"B Building",C:"C Building",D:"D Building",E:"E Building",EV:"Eagle Village",F:"F Building",FH:"Fieldhouse",G:"G Building",SC:"Student Center",T:"Laney Tower"};
 const ord=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
 function parseRoom(s){
   const c=(s||"").toUpperCase().replace(/^ROOM/,"").replace(/[\s\-\.]/g,"");
   if(!c) return null;
   let m=c.match(/^EV(\d{1,2})$/);
   if(m) return {b:"EGV",floor:0,label:"EV-"+m[1],letter:"EV"};
-  m=c.match(/^(AC|FH|[A-GT])(\d)(\d{1,3}[A-Z]?)$/);
+  m=c.match(/^(AC|FH|SC|[A-GT])(\d)(\d{1,3}[A-Z]?)$/);
   if(!m) return {bad:true};
   return {b:ROOM_BLDG[m[1]],floor:+m[2],label:m[1]+m[2]+m[3],letter:m[1]};
 }
@@ -1176,11 +1184,35 @@ function bindChips(){
   }));
 }
 let quick="";
+/* ---------- Closed restrooms and water ----------
+   CLOSED_SPOTS: closed for everyone (Joyce updates this when people report it; it stays closed until someone reports it open).
+   Each phone also remembers the ones its person found closed, so it never sends them back there. */
+const CLOSED_SPOTS=[];
+const spotKey=(kind,x)=>kind+":"+x.id+":"+(x.r||x.fl||x.loc||x.w||"");
+let myClosed=[]; try{ myClosed=JSON.parse(localStorage.getItem("laney_closed")||"[]"); }catch(e){}
+const saveClosed=()=>{ try{ localStorage.setItem("laney_closed",JSON.stringify(myClosed)); }catch(e){} };
+const isClosed=k=>CLOSED_SPOTS.includes(k)||myClosed.includes(k);
+let curSpot=null;   // the restroom or water spot the current directions go to
+function spotPlace(kind,x){ return kind==="water" ? `${x.n}, ${x.loc||PL[x.id].n+", "+x.w}` : `${RTYPES.find(t=>t[0]===x.g)[1]} restroom, ${PL[x.id].n}, ${x.w}`; }
+function nextOpen(kind,x){   // closest open spot of the same kind, from where they are now
+  const list=(kind==="water"?WATER.filter(w=>w.t===x.t):RESTROOMS.filter(r=>r.g===x.g)).filter(y=>!isClosed(spotKey(kind,y)));
+  let best=null,bd=1e12;
+  for(const y of list){ const r=y.id===x.id?{len:0}:shortest(x.id,y.id); if(!r) continue; if(r.len<bd){bd=r.len;best=y;} }
+  return best;
+}
+function goToSpot(kind,y,fromId){
+  curSpot={kind,key:spotKey(kind,y),x:y};
+  if(fromId){ clearRoom("from"); fromSel.value=fromId; }
+  clearRoom("to");
+  if(y.r){ document.getElementById("toRoom").value=y.r; setRoom("to"); } else { toSel.value=y.id; update(); }
+  showNext();
+}
 function distFrom(id){
   const f=fromSel.value.split("~")[0]; if(!f) return null;
   if(f===id) return 0;
   const r=shortest(f,id); return r?r.len*corr(f,id,r.len):null;
 }
+let spotTab="all";
 function renderQuick(){
   const pn=document.getElementById("qpanel");
   document.querySelectorAll(".qbtn").forEach(b=>{const on=b.dataset.q===quick;b.classList.toggle("on",on);b.setAttribute("aria-expanded",on);});
@@ -1208,10 +1240,18 @@ function renderQuick(){
   }
   const items=(quick==="food"?FOOD:quick==="water"?WATER.filter(w=>!watSel.size||watSel.has(w.t)):quick==="restroom"?RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).map(r=>({...r,n:RTYPES.find(x=>x[0]===r.g)[1]+" restroom"})):STOPS).map(x=>({...x,dist:distFrom(x.id)}));
   if(f) items.sort((a,b)=>(a.dist??1e9)-(b.dist??1e9));
+  const kindQ = quick==="water"?"water":quick==="restroom"?"rest":"";
+  let tabs="";
+  if(kindQ){ items.forEach(x=>{ x.key=spotKey(kindQ,x); x.closed=isClosed(x.key); });
+    const nOpen=items.filter(x=>!x.closed).length;
+    tabs=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-stab="all" aria-selected="${spotTab==="all"}">All (${items.length})</button><button type="button" role="tab" data-stab="open" aria-selected="${spotTab==="open"}">Open only (${nOpen})</button></div>`;
+    if(spotTab==="open") items.splice(0,items.length,...items.filter(x=>!x.closed)); }
   const dtxt=x=>x.dist==null?"":x.dist===0?(quick==="restroom"||quick==="water"?"In this building":"You're here"):`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
   let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:nameOf(f)}.</p>`
             : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
-  h+=items.map((x,i)=>`<div class="qitem">${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button></div>`).join("");
+  h=tabs+h;
+  if(kindQ && spotTab==="open" && !items.length) h+=`<p class="qhint">All of these have been reported closed. Check the All tab.</p>`;
+  h+=items.map((x,i)=>`<div class="qitem">${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${x.closed?`<span class="closedtag">Reported closed</span>`:""}${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div>${x.closed?`<button type="button" class="btn ghost reopen" data-open="${x.key}" data-i="${i}">I checked, it's open</button>`:""}</div><button type="button" class="qgo" data-i="${i}" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button></div>`).join("");
   if(quick==="food"){
     h+=`<div class="qmore"><b>More places to eat near campus</b> (opens your map app):<div class="btns">
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
@@ -1236,7 +1276,16 @@ function renderQuick(){
     const box=c.closest(".qmorebox"); box.querySelectorAll("[data-shut]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); });
     box.querySelector(".shuttbl").innerHTML=shuttleTable(c.dataset.shut);
   }));
+  pn.querySelectorAll("[data-stab]").forEach(b=>b.addEventListener("click",()=>{ spotTab=b.dataset.stab; renderQuick(); }));
+  pn.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{
+    const x=items[+b.dataset.i]; myClosed=myClosed.filter(k=>k!==b.dataset.open); saveClosed();
+    const when=new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
+    location.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Laney directions: It's open - "+x.n)}&body=${encodeURIComponent(`Place: ${spotPlace(kindQ,x)}\nWhat I found: It's open\nDate and time: ${when}\n\nNote: `)}`;
+    renderQuick();
+  }));
   pn.querySelectorAll(".qgo").forEach(b=>b.addEventListener("click",()=>{
+    if(kindQ){ const x=items[+b.dataset.i]; goToSpot(kindQ,x,null); return; }
+    curSpot=null;
     clearRoom("to");
     if(b.dataset.room){ document.getElementById("toRoom").value=b.dataset.room; setRoom("to"); } else { toSel.value=b.dataset.id; update(); }
     showNext();
@@ -1274,14 +1323,14 @@ function walkPlaces(){
     const inf=OFFICE_INFO[PL[id].n];
     out.push({key:"p:"+id,name:PL[id].n,val:id,b:id,fl:0,know:inf?inf.t:know,knowQ:inf?"":knowQ,more:inf&&inf.u,cats:cats.length?cats:["any"]});
   }
-  WATER.forEach((w,i)=>out.push({key:"w:"+i,name:w.n,card:w.card,val:w.id,b:w.id,fl:floorNum(w.w||""),know:`There's a ${w.t==="filtered"?"filtered water bottle filler":"drinking fountain"} ${w.loc?(/^ground/i.test(w.loc)?"at ":"")+w.loc.charAt(0).toLowerCase()+w.loc.slice(1):"in "+nameOf(w.b)+", "+w.w}.`,cats:["wr"]}));
+  WATER.forEach((w,i)=>out.push({key:"w:"+i,closed:isClosed(spotKey("water",w)),name:w.n,card:w.card,val:w.id,b:w.id,fl:floorNum(w.w||""),know:`There's a ${w.t==="filtered"?"filtered water bottle filler":"drinking fountain"} ${w.loc?(/^ground/i.test(w.loc)?"at ":"")+w.loc.charAt(0).toLowerCase()+w.loc.slice(1):"in "+nameOf(w.b)+", "+w.w}.`,cats:["wr"]}));
   // classrooms and other rooms from Laney's class schedule (not the office rooms, which are listed above)
   const officeRooms=new Set(OFFICES.map(o=>o[3]).filter(Boolean));
-  for(const L in ROOMS){ if(L==="EV") continue;
+  for(const L in ROOMS){ if(L==="EV"||L==="SC") continue;   // Student Center rooms are offices and meeting rooms, not class schedule rooms
     for(const rm of ROOMS[L].split(" ")){ if(officeRooms.has(rm)) continue; const pr=parseRoom(rm); if(!pr||pr.bad||!PL[pr.b]) continue;
       out.push({key:"rm:"+rm,name:"Room "+fmtRoom(rm),val:pr.b,room:rm,b:pr.b,fl:pr.floor>1?pr.floor-1:0,
         know:`Room ${fmtRoom(rm)} is in ${nameOf(pr.b)}${pr.floor>0?", "+ord(pr.floor)+" floor":""}. It's one of the rooms listed in Laney's class schedule.`,cats:["room"]}); } }
-  RESTROOMS.forEach((r,i)=>{ const t=RTYPES.find(x=>x[0]===r.g)[1]; out.push({key:"r:"+i,name:t+" restroom",val:r.id,room:r.r,b:r.id,fl:floorNum(r.w||""),know:`There's an ${t.toLowerCase()} restroom in ${nameOf(r.id)}, ${r.w}.`.replace("an women","a women's").replace("an men","a men's"),cats:["wr"]}); });
+  RESTROOMS.forEach((r,i)=>{ const t=RTYPES.find(x=>x[0]===r.g)[1]; out.push({key:"r:"+i,closed:isClosed(spotKey("rest",r)),name:t+" restroom",val:r.id,room:r.r,b:r.id,fl:floorNum(r.w||""),know:`There's an ${t.toLowerCase()} restroom in ${nameOf(r.id)}, ${r.w}.`.replace("an women","a women's").replace("an men","a men's"),cats:["wr"]}); });
   return out;
 }
 /* A different way back: avoid the walkways used on the way there, stay off the streets. */
@@ -1333,7 +1382,7 @@ function pickWalk(){
   const [m,lo,hi]=WALK_TIMES.find(x=>x[0]===walkTime);
   let recent=[]; try{ recent=JSON.parse(localStorage.getItem("laney_walk_recent")||"[]"); }catch(e){}
   let all=walkPlaces(); if(!walkCats.has("room")){ const rms=all.filter(c=>c.cats.includes("room")).sort(()=>Math.random()-.5).slice(0,6); all=all.filter(c=>!c.cats.includes("room")).concat(rms); }
-  const pool=all.filter(c=>!walkCats.size||c.cats.some(k=>walkCats.has(k))).filter(c=>c.b!==f||c.fl>0)
+  const pool=all.filter(c=>!c.closed).filter(c=>!walkCats.size||c.cats.some(k=>walkCats.has(k))).filter(c=>c.b!==f||c.fl>0)
     .map(c=>({...c,mins:roundTrip(f,c)})).filter(c=>c.mins!=null).map(c=>({...c,way:(c.mins-LOOK)/2}));
   let fit=pool.filter(c=>c.mins>=lo&&c.mins<=hi&&!recent.includes(c.key));
   if(!fit.length) fit=pool.filter(c=>c.mins>=lo&&c.mins<=hi);
@@ -1569,7 +1618,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T09:59:32";
+const PAGE_VERSION="2026-12-17T11:00:43";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1662,7 +1711,22 @@ function update(){
       msg=`${fromName} and ${office||PL[t].n} are both in ${nameOf(t)}.`;
       if(tr) msg += tr.floor>0 ? ` Go to the ${ord(tr.floor)} floor and look for room ${tr.label}.` : ` Look for room ${tr.label}.`;
     }
-    res.innerHTML=`<div class="empty" style="color:var(--ink)">${msg}</div>`; drawMap(null,f,t); return;
+    const sp = curSpot && curSpot.x.id===t && ((curSpot.x.r||"")===(tr?tr.label:"")) ? curSpot : null;
+    if(!sp) curSpot=null;
+    if(sp && tr) msg=`This one is in the same building, ${nameOf(t)}.`+(tr.floor>0?` Go to the ${ord(tr.floor)} floor and look for room ${tr.label}.`:` Look for room ${tr.label}.`);
+    res.innerHTML=`<div class="empty" style="color:var(--ink)">${msg}</div>`+(sp?`<div class="arrrep"><div class="qd">Is it open?</div>
+      <button type="button" class="btn" data-sp="open">Yes, it's open</button> <button type="button" class="btn" data-sp="closed">It's closed too</button>
+      <div class="nextopen" id="nextOpen" hidden></div></div>`:"");
+    if(sp) res.querySelectorAll("[data-sp]").forEach(c=>c.addEventListener("click",()=>{
+      const nb=res.querySelector("#nextOpen");
+      if(c.dataset.sp==="open"){ myClosed=myClosed.filter(k=>k!==sp.key); saveClosed(); nb.innerHTML=`<span class="qd">Great, enjoy!</span>`; nb.hidden=false; return; }
+      if(!myClosed.includes(sp.key)){ myClosed.push(sp.key); saveClosed(); }
+      const nx=nextOpen(sp.kind,sp.x);
+      nb.innerHTML = nx ? `<button type="button" class="btn" id="goNext">Take me to the next closest one</button><span class="qd">Next: ${spotPlace(sp.kind,nx)}</span>` : `<span class="qd">There are no other open ones listed yet. Please tell Joyce it's closed.</span>`;
+      nb.hidden=false;
+      const g=nb.querySelector("#goNext"); if(g) g.addEventListener("click",()=>goToSpot(sp.kind,nx,sp.x.id));
+    }));
+    drawMap(null,f,t); return;
   }
   const r=(altBack&&altBack.f===f&&altBack.t===t)?{path:altBack.path,len:altBack.len}:shortest(f,t);
   if(!r){ res.innerHTML=`<div class="empty">Sorry, no route found.</div>`; drawMap(null,f,t); return; }
@@ -1717,8 +1781,11 @@ function update(){
   if (info) h+=`<div class="info">${info}</div>`;
   if(PL[t].g==="b"||PL[t].g==="o") h+=`<div class="indoor">These directions take you to the building entrance. Inside, follow the floor and room signs.</div>`;
   h+=navHtml(t);
+  const spotHere = curSpot && curSpot.x.id===t && ((curSpot.x.r||"")===(room.to?room.to.label:"")) ? curSpot : null;
+  if(!spotHere) curSpot=null;
   h+=`<div class="arrrep"><b>When you get there, tell Joyce what you found:</b>
     <div class="chips" role="group" aria-label="What you found">${["Closed when I got there","Open","It's not here / it moved","I learned something"].map(x=>`<button type="button" class="chip" data-ar="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
+    ${spotHere?`<div class="nextopen" id="nextOpen" hidden></div>`:""}
     <textarea id="arNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea>
     <div class="btns"><a class="btn" id="arSend" href="#">Send to Joyce</a></div>
     <p class="qhint">Would you also like to send a photo, like a sign on the door? Awesome, attach it to the email please.</p></div>`;
@@ -1741,8 +1808,18 @@ function update(){
   { const back=alt=>{ walkTrip=""; altBack=alt?{f:t,t:f,path:alt.path,len:alt.len}:null; document.getElementById("swap").click(); res.scrollIntoView({behavior:"smooth",block:"start"}); };
     document.querySelectorAll('[data-back="same"]').forEach(x=>x.addEventListener("click",()=>back(null)));
     if(backAlt) document.querySelectorAll('[data-back="alt"]').forEach(x=>x.addEventListener("click",()=>back(backAlt))); }
-  { const placeName = office ? office+" ("+PL[t].n+")" : PL[t].n; let pick="";
-    res.querySelectorAll("[data-ar]").forEach(c=>c.addEventListener("click",()=>{ pick=c.dataset.ar; res.querySelectorAll("[data-ar]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); }); }));
+  { const placeName = spotHere ? spotPlace(spotHere.kind,spotHere.x) : office ? office+" ("+PL[t].n+")" : PL[t].n; let pick="";
+    res.querySelectorAll("[data-ar]").forEach(c=>c.addEventListener("click",()=>{ pick=c.dataset.ar;
+      const nb=res.querySelector("#nextOpen");
+      if(spotHere && nb){
+        if(pick==="Closed when I got there"){
+          if(!myClosed.includes(spotHere.key)){ myClosed.push(spotHere.key); saveClosed(); }
+          const nx=nextOpen(spotHere.kind,spotHere.x);
+          nb.innerHTML = nx ? `<button type="button" class="btn" id="goNext">Take me to the next closest one</button><span class="qd">Next: ${spotPlace(spotHere.kind,nx)}</span>` : `<span class="qd">There are no other open ones listed yet. Please tell Joyce it's closed.</span>`;
+          nb.hidden=false;
+          const g=nb.querySelector("#goNext"); if(g) g.addEventListener("click",()=>{ goToSpot(spotHere.kind,nx,spotHere.x.id); res.scrollIntoView({behavior:"smooth",block:"start"}); });
+        } else { nb.hidden=true; if(pick==="Open"){ myClosed=myClosed.filter(k=>k!==spotHere.key); saveClosed(); } }
+      } res.querySelectorAll("[data-ar]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); }); }));
     const send=res.querySelector("#arSend");
     if(send) send.addEventListener("click",e=>{
       const when=new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
