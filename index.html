@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 6:48 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 6:49 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -746,7 +746,7 @@ function drawMap(route, from, to){
     const casing=(pts,w)=>`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${w*k}" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
     const P=g=>g.map(p=>p.join(",")).join(" ");
     const upper=[
-      [[288,233],[643,233]],[[305,233],[305,262]],[[485,233],[485,377]],
+      [[288,233],[643,233]],[[305,233],[305,262]],
       [[336,377],[797,377]],[[336,543],[643,543]],[[336,377],[336,543]],
       [[485,377],[485,678]],[[643,377],[643,543]],[[797,240],[797,678]],[[352,678],[797,678]],
       [[485,377],[643,543]],[[485,543],[643,377]]
@@ -1230,7 +1230,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T18:48:23";
+const PAGE_VERSION="2026-12-16T18:49:01";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
