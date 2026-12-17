@@ -224,7 +224,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 10:13 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 10:14 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -716,7 +716,7 @@ let UPPER=false;
 function waterGlyph(t){
   return t==="filtered"
     ? `<rect x="-3.5" y="-14" width="7" height="4" rx="1" fill="#0288d1"/><path d="M-3 -10 H3 V-7 C 3 -6, 7 -5, 7 -1 V11 C 7 13, 6 14, 4 14 H-4 C -6 14, -7 13, -7 11 V-1 C -7 -5, -3 -6, -3 -7 Z" fill="#0288d1"/><path d="M-4 3 H4 M-4 7 H4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`
-    : `<path d="M-12 4 H12 C 12 10, 6 12, 0 12 C -6 12, -12 10, -12 4 Z" fill="#0288d1"/><path d="M-8 5 L-6.5 -0.5 L-4.5 0 L-5 5 Z" fill="#0288d1"/><path d="M-5 -6.2 C -3.7 -4.5, -3.5 -2.5, -5 -2.5 C -6.5 -2.5, -6.3 -4.5, -5 -6.2 Z" fill="#29b6f6"/><path d="M-1.6 -8.8 C -0.30000000000000004 -7.1, -0.10000000000000009 -5.1, -1.6 -5.1 C -3.1 -5.1, -2.9000000000000004 -7.1, -1.6 -8.8 Z" fill="#29b6f6"/><path d="M2 -8.2 C 3.3 -6.5, 3.5 -4.5, 2 -4.5 C 0.5 -4.5, 0.7 -6.5, 2 -8.2 Z" fill="#29b6f6"/><path d="M4.6 -4.800000000000001 C 5.8999999999999995 -3.1, 6.1 -1.1, 4.6 -1.1 C 3.0999999999999996 -1.1, 3.3 -3.1, 4.6 -4.800000000000001 Z" fill="#29b6f6"/>`;
+    : `<path d="M-12 4 H12 C 12 10, 6 12, 0 12 C -6 12, -12 10, -12 4 Z" fill="#0288d1"/><path d="M-8 5 L-6.5 -0.5 L-4.5 0 L-5 5 Z" fill="#0288d1"/><path d="M-5.5 -5.6 C -3.9 -3.6, -3.7 -1.2, -5.5 -1.2 C -7.3 -1.2, -7.1 -3.6, -5.5 -5.6 Z" fill="#29b6f6"/><path d="M-4 -11.1 C -2.4 -9.1, -2.2 -6.7, -4 -6.7 C -5.8 -6.7, -5.6 -9.1, -4 -11.1 Z" fill="#29b6f6"/><path d="M0.5 -13.6 C 2.1 -11.6, 2.3 -9.2, 0.5 -9.2 C -1.3 -9.2, -1.1 -11.6, 0.5 -13.6 Z" fill="#29b6f6"/><path d="M4.5 -11.1 C 6.1 -9.1, 6.3 -6.7, 4.5 -6.7 C 2.7 -6.7, 2.9 -9.1, 4.5 -11.1 Z" fill="#29b6f6"/>`;
 }
 function waterIcon(x,y,size,t,count,label){
   const sc=size/40;
@@ -1322,7 +1322,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T22:13:02";
+const PAGE_VERSION="2026-12-16T22:14:44";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
