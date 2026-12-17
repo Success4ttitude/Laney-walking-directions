@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 11:02 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 1:27 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -557,9 +557,9 @@ const OFFICES = [
   ["Counseling","LIB","3rd floor",""],["Library loan desk","LIB","main floor, where you enter",""],["Transfer Center","LIB","3rd floor",""],
   ["Office of the Exec. Vice President","STU","1st floor",""],["Cafeteria / Food Service","STU","2nd floor",""],["Food Pantry","STU","2nd floor",""],["US Bank ATM","STU","2nd floor",""],
   ["A²MEND","STU","3rd floor",""],["Queer Community Center (QCC)","STU","3rd floor",""],["Umoja-UBAKA","STU","3rd floor",""],
-  ["AAPI LEAD","STU","4th floor",""],["ASLC / Student Clubs","TOW","8th floor","T850"],["Lactation Room","TOW","8th floor, across from ASLC (T-850)",""],["Basic Needs / Eagle's Nest","STU","4th floor",""],
+  ["AAPI LEAD","STU","4th floor",""],["ASLC / Student Clubs","TOW","8th floor","T850"],["Lactation Room","TOW","8th floor, across from ASLC (T-850)",""],["Lactation Room","STU","4th floor","SC415"],["Basic Needs / Eagle's Nest","STU","4th floor",""],
   ["Student Activities & Campus Life","STU","4th floor (Room 412)",""],["Wellness Center","TOW","2nd floor","T250"],["Undocumented Community Resource Center (UCRC)","STU","4th floor",""],
-  ["Puente","STU","4th floor",""],["Meditation & Prayer Room","TOW","8th floor, across from ASLC (T-850)",""],["Peralta Student Health Clinic","STU","4th floor (Room 410)",""],
+  ["Puente","STU","4th floor",""],["Meditation & Prayer Room","TOW","8th floor, across from ASLC (T-850)",""],["Meditation & Prayer Room","STU","4th floor","SC417"],["Peralta Student Health Clinic","STU","4th floor (Room 410)",""],
   ["Restoring Our Communities (ROC)","EEN","2nd floor","E203"],["Student Accessibility Services (SAS)","EEN","2nd floor","E251"],
   ["Employment Services Center","EEN","2nd floor","E257"],["Veteran Resource Center (VRC)","EEN","2nd floor","E260"],["High Tech Center (SAS)","EEN","2nd floor","E261"],
   ["Culinary Arts: cooking","EEN","lower level","E100"],["Culinary Arts office","EEN","lower level","E107"],["Culinary Arts: baking","EEN","lower level","E110"],
@@ -1367,6 +1367,8 @@ const ALSO_AT={
   "Transfer Center":"Laney's website also lists the Transfer Center in the Tower, 2nd floor. If it's not here, check there, and please let Joyce know which one is right.",
   "Adult Education":"Laney's Adult Education page also lists Building E, Room E-256. If it's not here, check there, and please let Joyce know which one is right.",
   "ASLC / Student Clubs":"Laney's August 2026 campus map also lists ASLC on the Student Center's 4th floor. If it's not here, check there, and please let Joyce know which one is right.",
+  "Meditation & Prayer Room":{TOW:"Flyers in the Student Center also list a Prayer Room on the Student Center's 4th floor, Room 417. If it's not here, check there, and please let Joyce know which one is right.",STU:"There may also be a Meditation & Prayer Room in the Tower, 8th floor (T-850). If it's not here, check there, and please let Joyce know which one is right."},
+  "Lactation Room":{TOW:"Flyers in the Student Center also list a Lactation Room on the Student Center's 4th floor, Room 415. If it's not here, check there, and please let Joyce know which one is right.",STU:"There may also be a Lactation Room in the Tower, 8th floor (T-850). If it's not here, check there, and please let Joyce know which one is right."},
   "Wellness Center":"Laney's August 2026 campus map lists the Wellness Center on the Student Center's 4th floor. If it's not here, check there, and please let Joyce know which one is right."
 };
 // A building's list, one floor at a time: the floor in bold, then each thing on its own line
@@ -1625,7 +1627,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T11:02:33";
+const PAGE_VERSION="2026-12-17T13:27:44";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1790,7 +1792,7 @@ function update(){
   else if (ELNOTE[t]) info = `<b>Finding the elevator:</b> ${ELNOTE[t]}`;
   else if (PL[t].floors) info = PL[t].g==="b" ? `<b>Inside:</b><br>${fmtFloors(PL[t].floors)}` : `<b>Inside:</b> ${PL[t].floors}`;
   if (!tr && office && floor && !/^1st|^lower|^main/.test(floor)) info += ` Elevators are marked in blue on the map.`;
-  if (!tr && office && ALSO_AT[office]) info += `<br><br>${ALSO_AT[office]}`;
+  if (!tr && office && ALSO_AT[office]){ const a=ALSO_AT[office], tx=typeof a==="string"?a:a[t]; if(tx) info += `<br><br>${tx}`; }
   if (info) h+=`<div class="info">${info}</div>`;
   if(PL[t].g==="b"||PL[t].g==="o") h+=`<div class="indoor">These directions take you to the building entrance. Inside, follow the floor and room signs.</div>`;
   h+=navHtml(t);
