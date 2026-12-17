@@ -52,7 +52,7 @@
   .mapbox{position:relative;border-radius:10px;overflow:hidden}
   #map{touch-action:pan-y}
   #map.zoomed{touch-action:none}
-  .zoomctl{position:absolute;bottom:8px;right:8px;display:flex;gap:6px}
+  .zoomctl{position:static;display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
   .zoomctl button{min-width:40px;height:40px;padding:0 8px;border-radius:10px;border:1px solid #cfc8b8;background:rgba(255,255,255,.92);font-size:22px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);font-family:inherit;line-height:1}
   .zoomctl .zr{font-size:13px}
   svg{width:100%;height:auto;display:block;border-radius:10px;background:#cfe3b8}
@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 6:56 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 6:58 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1231,7 +1231,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T18:56:06";
+const PAGE_VERSION="2026-12-16T18:58:05";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
