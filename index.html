@@ -264,7 +264,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 9:31 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 9:34 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -343,7 +343,7 @@
     <div id="mapBack"></div>
     <div class="mapkey" id="mapKey"><span class="lg"><svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#1e88e5"/><path d="M14 5 L20 12 H8 Z M14 23 L8 16 H20 Z" fill="#fff"/></svg>Elevator</span><span class="lg"><i class="stairico" aria-hidden="true"></i>Stairs <span class="kn">(turn on upper level walkway to see)</span></span><i class="kbr"></i><span class="lg"><span class="wk" data-w="filtered"></span>Filtered water (bottle filler)</span><span class="lg"><span class="wk" data-w="drinking"></span>Drinking fountain</span><i class="kbr"></i><span class="lg"><span class="fdk" aria-hidden="true">🍴</span>Food</span><span class="lg"><i class="tb tb-truck" aria-hidden="true">🚚</i>Food truck</span><i class="kbr"></i><span class="lg"><i class="tb tb-shuttle" aria-hidden="true">🚐</i>Peralta Shuttle</span><span class="lg"><i class="tb tb-bus" aria-hidden="true">🚌</i>Bus stop</span><span class="lg"><i class="tb tb-bart" aria-hidden="true">🚇</i>BART</span></div>
     <button type="button" class="upbtn" id="upBtn" aria-pressed="false"><span class="upkey" aria-hidden="true"></span>Show the upper-level walkway</button>
-    <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><span class="lg"><i style="height:12px;background:repeating-linear-gradient(90deg,#2b2b2b 0 3px,transparent 3px 7px)"></i>Stairs</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
+    <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
     <div class="hint">Tap a building to choose where you're at, where you want to go, or both. Pinch or use + and − to zoom the map; drag to move around. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
   </div>
@@ -1559,7 +1559,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T09:31:54";
+const PAGE_VERSION="2026-12-17T09:34:10";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
