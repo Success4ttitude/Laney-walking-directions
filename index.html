@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 1:27 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 1:30 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -556,7 +556,7 @@ const OFFICES = [
   ["Cashier's Office","ACX","2nd floor","A201"],["Financial Aid","ACX","2nd floor","A201"],["Gateway to College (GTC)","ACX","2nd floor","A203"],
   ["Counseling","LIB","3rd floor",""],["Library loan desk","LIB","main floor, where you enter",""],["Transfer Center","LIB","3rd floor",""],
   ["Office of the Exec. Vice President","STU","1st floor",""],["Cafeteria / Food Service","STU","2nd floor",""],["Food Pantry","STU","2nd floor",""],["US Bank ATM","STU","2nd floor",""],
-  ["A²MEND","STU","3rd floor",""],["Queer Community Center (QCC)","STU","3rd floor",""],["Umoja-UBAKA","STU","3rd floor",""],
+  ["A²MEND","STU","3rd floor",""],["Queer Community Center (QCC)","STU","3rd floor","SC300"],["Umoja-UBAKA","STU","3rd floor",""],
   ["AAPI LEAD","STU","4th floor",""],["ASLC / Student Clubs","TOW","8th floor","T850"],["Lactation Room","TOW","8th floor, across from ASLC (T-850)",""],["Lactation Room","STU","4th floor","SC415"],["Basic Needs / Eagle's Nest","STU","4th floor",""],
   ["Student Activities & Campus Life","STU","4th floor (Room 412)",""],["Wellness Center","TOW","2nd floor","T250"],["Undocumented Community Resource Center (UCRC)","STU","4th floor",""],
   ["Puente","STU","4th floor",""],["Meditation & Prayer Room","TOW","8th floor, across from ASLC (T-850)",""],["Meditation & Prayer Room","STU","4th floor","SC417"],["Peralta Student Health Clinic","STU","4th floor (Room 410)",""],
@@ -1319,7 +1319,7 @@ function walkPlaces(){
     if(FOOD.some(x=>x.n===o)||/Cafeteria|Food Pantry|Bistro|Eagle's Nest/.test(o)) cats.push("food");
     if(!cats.length) cats.push("svc");
     out.push({key:"o:"+o,name:o,val:`${b}~${o.replace(/[^A-Za-z0-9]/g,"")}`,b,fl:floorNum(f)||(r&&/\d/.test(r)?Math.max(0,parseInt(r.replace(/^\D+/,"")[0])-1):0),
-      know:OFFICE_INFO[o]?OFFICE_INFO[o].t:`${o} is in ${nameOf(b)}${r?", Room "+fmtRoom(r):""}${f?", "+f.replace(/ \\(.*\\)/,""):""}.`,more:OFFICE_INFO[o]&&OFFICE_INFO[o].u,cats});
+      know:OFFICE_INFO[o]?OFFICE_INFO[o].t+(OFFICE_HOURS[o]?" Hours: "+OFFICE_HOURS[o]:""):`${o} is in ${nameOf(b)}${r?", Room "+fmtRoom(r):""}${f?", "+f.replace(/ \\(.*\\)/,""):""}.`,more:OFFICE_INFO[o]&&OFFICE_INFO[o].u,cats});
   }
   for(const id of Object.keys(PL)){ const g=PL[id].g;
     const cats=OUTDOOR_IDS.includes(id)?["out"]:[];
@@ -1363,6 +1363,11 @@ function roundTrip(f,c){
 }
 // Times for both ways up, so the card and buttons can show stairs and elevator side by side
 // Offices where Laney's own pages disagree about the location (until Joyce checks on campus)
+const OFFICE_HOURS={
+  "Wellness Center":"Mon, Tue, Wed, Fri 8:30 AM – 4:30 PM; Thu 10 AM – 6 PM. (As of Fall 2026.)",
+  "Basic Needs / Eagle's Nest":"Mon – Thu 9 AM – 4 PM; Fri 9 AM – 12 PM. Food pantry: Wed and Thu 10 AM – 5 PM, by appointment. (As of Fall 2026, check laney.edu/eaglesnest.)",
+  "Food Pantry":"Wed and Thu 10 AM – 5 PM, by appointment through the Eagle's Nest. (As of Fall 2026, check laney.edu/eaglesnest.)"
+};
 const ALSO_AT={
   "Transfer Center":"Laney's website also lists the Transfer Center in the Tower, 2nd floor. If it's not here, check there, and please let Joyce know which one is right.",
   "Adult Education":"Laney's Adult Education page also lists Building E, Room E-256. If it's not here, check there, and please let Joyce know which one is right.",
@@ -1627,7 +1632,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T13:27:44";
+const PAGE_VERSION="2026-12-17T13:30:32";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1793,6 +1798,7 @@ function update(){
   else if (PL[t].floors) info = PL[t].g==="b" ? `<b>Inside:</b><br>${fmtFloors(PL[t].floors)}` : `<b>Inside:</b> ${PL[t].floors}`;
   if (!tr && office && floor && !/^1st|^lower|^main/.test(floor)) info += ` Elevators are marked in blue on the map.`;
   if (!tr && office && ALSO_AT[office]){ const a=ALSO_AT[office], tx=typeof a==="string"?a:a[t]; if(tx) info += `<br><br>${tx}`; }
+  if (!tr && office && OFFICE_HOURS[office]) info += `<br><br><b>Hours:</b> ${OFFICE_HOURS[office]}`;
   if (info) h+=`<div class="info">${info}</div>`;
   if(PL[t].g==="b"||PL[t].g==="o") h+=`<div class="indoor">These directions take you to the building entrance. Inside, follow the floor and room signs.</div>`;
   h+=navHtml(t);
