@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 8:47 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 8:56 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -487,8 +487,8 @@ const OFFICES = [
   ["Counseling","LIB","3rd floor",""],["Library loan desk","LIB","main floor, where you enter",""],["Transfer Center","LIB","3rd floor",""],
   ["Office of the Exec. Vice President","STU","1st floor",""],["Cafeteria / Food Service","STU","2nd floor",""],["Food Pantry","STU","2nd floor",""],["US Bank ATM","STU","2nd floor",""],
   ["A²MEND","STU","3rd floor",""],["Queer Community Center (QCC)","STU","3rd floor",""],["Umoja-UBAKA","STU","3rd floor",""],
-  ["AAPI LEAD","STU","4th floor",""],["ASLC / Student Clubs","STU","4th floor",""],["Basic Needs / Eagle's Nest","STU","4th floor",""],
-  ["Student Activities & Campus Life","STU","4th floor",""],["Wellness Center","STU","4th floor",""],["Undocumented Community Resource Center (UCRC)","STU","4th floor",""],
+  ["AAPI LEAD","STU","4th floor",""],["ASLC / Student Clubs","TOW","",""],["Basic Needs / Eagle's Nest","STU","4th floor",""],
+  ["Student Activities & Campus Life","STU","4th floor (Room 412)",""],["Wellness Center","STU","4th floor",""],["Undocumented Community Resource Center (UCRC)","STU","4th floor",""],
   ["Puente","STU","4th floor",""],["Meditation & Prayer Room","STU","4th floor (Room 417)",""],["Peralta Student Health Clinic","STU","4th floor (Room 410)",""],
   ["Restoring Our Communities (ROC)","EEN","2nd floor","E203"],["Student Accessibility Services (SAS)","EEN","2nd floor","E251"],
   ["Employment Services Center","EEN","2nd floor","E257"],["Veteran Resource Center (VRC)","EEN","2nd floor","E260"],["High Tech Center (SAS)","EEN","2nd floor","E261"],
@@ -1244,7 +1244,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T20:47:17";
+const PAGE_VERSION="2026-12-16T20:56:39";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1381,7 +1381,7 @@ function update(){
   h+=`</ol>`;
   let info="";
   if (tr) info = "";
-  else if (office) { const loc=[office.includes(PL[t].n)?"":nameOf(t).replace(/^the /,(PL[t].g==="b"&&/^[A-G] Building|^B\.E\.S\.T/.test(PL[t].n))?"the ":""), oroom?"Room "+fmtRoom(oroom):"", floor?`<b>${floor}</b>`:""].filter(Boolean).join(", ");
+  else if (office) { const loc=[office.includes(PL[t].n)?"":nameOf(t), oroom?"Room "+fmtRoom(oroom):"", floor?`<b>${floor}</b>`:""].filter(Boolean).join(", ");
     info = loc ? `<b>${office}</b>${office.includes(PL[t].n)?":":" is in"} ${loc}.` : ""; }
   else if (ELNOTE[t]) info = `<b>Finding the elevator:</b> ${ELNOTE[t]}`;
   else if (PL[t].floors) info = `<b>Inside:</b> ${PL[t].floors}`;
