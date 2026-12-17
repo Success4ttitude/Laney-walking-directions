@@ -114,6 +114,8 @@
   svg.wico{display:inline-block!important;background:none!important;border-radius:0!important;max-width:none}
   .qitem svg.wico{flex:none;margin-top:2px;width:40px!important;height:40px!important}
   .chip svg.wico{vertical-align:middle;margin-right:4px;width:22px!important;height:22px!important}
+  .elvwrap svg.wico{width:18px!important;height:18px!important;vertical-align:-4px;margin-right:3px}
+  .elvwrap .stairico{width:18px;height:12px;margin-right:3px;border-width:1px}
   .chip:has(svg.wico){display:inline-flex;align-items:center}
   .qitem .qd{font-size:13px;font-weight:700;color:var(--green);white-space:nowrap}
   .qgo{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--green);background:#fff;color:var(--green);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
@@ -172,6 +174,7 @@
   .walkcard .wkdk summary{display:inline-block;cursor:pointer;font-weight:700;font-size:15px;color:#fff;background:var(--green,#145c3a);padding:8px 14px;border-radius:999px;list-style:none}
   .walkcard .wkdk summary::-webkit-details-marker{display:none}
   .walkcard .wkdk .chips{margin:8px 0}
+  .stairico{display:inline-block;width:22px;height:14px;vertical-align:-2px;border-radius:3px;border:2px solid #fff;background:repeating-linear-gradient(90deg,#2b2b2b 0 3px,#fff 3px 7px)}
   .walkcard .wkmore{color:var(--green2);font-weight:600;white-space:nowrap}
   .walkcard .wkdk textarea{width:100%;margin:4px 0 8px}
   .walkcard .wkadd{display:inline-block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--green2)}
@@ -249,7 +252,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 6:52 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 7:19 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -595,6 +598,10 @@ const PACES={
   slow:{label:"I feel like walking at a more leisurely pace",fpm:170,floor:2,room:2},     // about 1.9 mph
   fast:{label:"I'm feeling speedy today",fpm:400,floor:0.5,room:1} // about 4.5 mph
 };
+let lift="stairs"; try{ if(localStorage.getItem("laney_lift")==="elevator") lift="elevator"; }catch(e){}
+// Elevator: about 2 min waiting for it to come + about 1 min to ride, each time you take it
+const ELEV_MIN=3;
+const floorTime=n=> !n ? 0 : lift==="elevator" ? ELEV_MIN : Math.ceil(n*P().floor);
 let pace="regular"; try{ const p=localStorage.getItem("laney_pace"); if(PACES[p]) pace=p; }catch(e){}
 const P=()=>PACES[pace];
 // Temporary safety margin until routes are timed on campus: +50% walking time, at least 1 extra minute
@@ -759,13 +766,21 @@ function elIcon(x,y,size,halo){
   const h=size/2, sc=size/28;
   return `<g pointer-events="none">${halo?`<circle cx="${x}" cy="${y}" r="${size*0.95}" fill="#1e88e5" opacity=".22"/>`:""}<rect x="${x-h}" y="${y-h}" width="${size}" height="${size}" rx="${6*sc}" fill="#1e88e5" stroke="#fff" stroke-width="${3*sc}"/><path d="M${x} ${y-9*sc} L${x+6*sc} ${y-2*sc} H${x-6*sc} Z M${x} ${y+9*sc} L${x-6*sc} ${y+2*sc} H${x+6*sc} Z" fill="#fff"/></g>`;
 }
+const STAIR_ICO=`<i class="stairico" aria-hidden="true"></i>`;
 const EL_SVG=`<svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#1e88e5"/><path d="M14 5 L20 12 H8 Z M14 23 L8 16 H20 Z" fill="#fff"/></svg>`;
-function markElevators(root){
+function markElevators(root,opt){
+  // Put the matching icon in front of words for things that have an icon on the map, so people know what to look for
   if(!root) return;
+  const rules=[[/\b(elevators?)\b/gi,()=>EL_SVG],[/\b(stairs)\b/gi,()=>STAIR_ICO]];
+  if(!(opt&&opt.noWater)) rules.push([/\b(filtered water(?: (?:bottle filler|fountain|station)s?)?|(?:water )?bottle fillers?)\b/gi,()=>waterSvg("filtered",18)],[/\b(drinking fountains?)\b/gi,()=>waterSvg("drinking",18)]);
+  const any=new RegExp(rules.map(r=>r[0].source).join("|"),"i");
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const hits=[];
-  while(w.nextNode()){ const n=w.currentNode; if(/\belevators?\b/i.test(n.nodeValue) && !n.parentElement.closest("button,.elvwrap,svg")) hits.push(n); }
+  while(w.nextNode()){ const n=w.currentNode; if(any.test(n.nodeValue) && !n.parentElement.closest("button,.elvwrap,svg,.pace,select,option,textarea,input,label,summary")) hits.push(n); }
   for(const n of hits){ const span=document.createElement("span"); span.className="elvwrap";
-    span.innerHTML=n.nodeValue.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/\b(elevators?)\b/gi,EL_SVG+"$1"); n.replaceWith(span); }
+    let html=n.nodeValue.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+    const marks=[]; html=html.replace(new RegExp(rules.map(r=>"("+r[0].source+")").join("|"),"gi"),(m,...g)=>{ for(let k=0;k<rules.length;k++){ if(g[k*2]!==undefined){ return "\u0001"+k+"\u0002"+m; } } return m; });
+    html=html.replace(/\u0001(\d+)\u0002/g,(m,k)=>rules[+k][1]());
+    span.innerHTML=html; n.replaceWith(span); }
 }
 /* Map view (zoom/pan): the visible part of the map, in map units */
 const VB0={x:0,y:-150,w:1000,h:1345};
@@ -1180,7 +1195,7 @@ function renderQuick(){
     if(missing.length) h+=`<p class="qhint">${missing.join(" and ")} restroom locations are coming soon. Know where one is? <a href="#suggest" onclick="openSuggest('Restroom (not sure which type)');return false;">Tell Joyce</a>.</p>`;
     h=restChips()+h;
   }
-  pn.innerHTML=h;
+  pn.innerHTML=h; markElevators(pn,{noWater:quick==="water"});
   if(quick==="restroom"||quick==="water") bindChips();
   pn.querySelectorAll(".qmore").forEach(b=>b.addEventListener("click",()=>{ const box=b.nextElementSibling, open=box.hidden; box.hidden=!open; b.setAttribute("aria-expanded",String(open)); b.textContent=open?"Hide times":"See all times"; }));
   pn.querySelectorAll("[data-shut]").forEach(c=>c.addEventListener("click",()=>{
@@ -1224,7 +1239,7 @@ function walkPlaces(){
     const inf=OFFICE_INFO[PL[id].n];
     out.push({key:"p:"+id,name:PL[id].n,val:id,b:id,fl:0,know:inf?inf.t:know,more:inf&&inf.u,cats:cats.length?cats:["any"]});
   }
-  WATER.forEach((w,i)=>out.push({key:"w:"+i,name:w.n,card:w.card,val:w.id,b:w.id,fl:floorNum(w.w||""),know:`There's a ${w.t==="filtered"?"filtered water bottle filler":"drinking fountain"} ${w.loc?w.loc.charAt(0).toLowerCase()+w.loc.slice(1):"in "+nameOf(w.b)+", "+w.w}.`,cats:["wr"]}));
+  WATER.forEach((w,i)=>out.push({key:"w:"+i,name:w.n,card:w.card,val:w.id,b:w.id,fl:floorNum(w.w||""),know:`There's a ${w.t==="filtered"?"filtered water bottle filler":"drinking fountain"} ${w.loc?(/^ground/i.test(w.loc)?"at ":"")+w.loc.charAt(0).toLowerCase()+w.loc.slice(1):"in "+nameOf(w.b)+", "+w.w}.`,cats:["wr"]}));
   RESTROOMS.forEach((r,i)=>{ const t=RTYPES.find(x=>x[0]===r.g)[1]; out.push({key:"r:"+i,name:t+" restroom",val:r.id,room:r.r,b:r.id,fl:floorNum(r.w||""),know:`There's an ${t.toLowerCase()} restroom in ${nameOf(r.id)}, ${r.w}.`.replace("an women","a women's").replace("an men","a men's"),cats:["wr"]}); });
   return out;
 }
@@ -1241,12 +1256,12 @@ function altPath(s,t,used){
   let len=0; for(let i=1;i<path.length;i++) len+=dist(path[i-1],path[i]);
   return {path,len};
 }
-function walkingMins(f,t,len,fl){ const sv=SCALE; SCALE=1; const m=walkMin(ft(len*corr(f,t,len)))+Math.ceil((fl||0)*P().floor); SCALE=sv; return m; }
+function walkingMins(f,t,len,fl){ const sv=SCALE; SCALE=1; const m=walkMin(ft(len*corr(f,t,len)))+floorTime(fl||0); SCALE=sv; return m; }
 let altBack=null;
 function roundTrip(f,c){
   const t=c.b; if(!PL[t]&&!J[t]) return null;
   let len=0; if(f!==t){ const r=shortest(f,t); if(!r) return null; len=r.len*corr(f,t,r.len); }
-  const sv=SCALE; SCALE=1; const oneWay=(f===t?0:walkMin(ft(len)))+Math.ceil(c.fl*P().floor); SCALE=sv;
+  const sv=SCALE; SCALE=1; const oneWay=(f===t?0:walkMin(ft(len)))+floorTime(c.fl); SCALE=sv;
   return 2*oneWay+LOOK;
 }
 function pickWalk(){
@@ -1274,12 +1289,13 @@ function renderBreak(pn){
       <div class="or">or choose from the list</div>
       <select id="walkFrom" aria-label="Where are you now? Choose from the list">${fromSel.innerHTML}</select>`;
     h+=`<p class="qhint" style="color:var(--ink)"><b>I have this many minutes:</b></p><div class="chips" role="group" aria-label="Minutes">${WALK_TIMES.map(([m])=>`<button type="button" class="chip${walkTime===m?" on":""}" data-wm="${m}" aria-pressed="${walkTime===m}">About ${m}</button>`).join("")}</div>
+<div class="pace walklift" role="radiogroup" aria-label="Stairs or elevator"><span>Stairs or elevator?</span>${[["stairs","Stairs"],["elevator","Elevator"]].map(([k,l])=>`<button type="button" class="chip${k===lift?" on":""}" data-lift="${k}" aria-pressed="${k===lift}">${k==="stairs"?STAIR_ICO:EL_SVG} ${l}</button>`).join("")}</div>
       <p class="qhint" style="color:var(--ink)"><b>Only show:</b> <span style="font-weight:400">(optional, leave them all off for everything)</span></p><div class="chips" role="group" aria-label="Kinds of places">${WALK_CATS.map(([k,l])=>`<button type="button" class="chip${walkCats.has(k)?" on":""}" data-wc="${k}" aria-pressed="${walkCats.has(k)}">${l}</button>`).join("")}</div>`;
     if(!fromSel.value) h+=`<p class="qhint">Choose where you are now (at the top), so the walk fits your time.</p>`;
     else h+=`<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="walkGo">${walkPick?"Pick another spot":"Pick something for me, please"}</button></div>`;
     if(walkPick){ const c=walkPick;
       h+=`<div class="walkcard"><div class="wk1">Your spot: <b>${c.name}</b>${c.card?` (${c.card})`:PL[c.b]&&PL[c.b].g==="b"&&!c.name.startsWith(PL[c.b].n)?` (${PL[c.b].n})`:c.b==="ELS"&&c.name!==PL.ELS.n?" (E Building)":""}</div>
-        <div class="qd">About ${c.mins} min: ${c.way} there, ${LOOK} to look around, ${c.way} back${c.longer?". Nothing fit your time from here, so this is the closest spot":""}.</div>
+        <div class="qd">About ${c.mins} min: ${c.way} there, ${LOOK} to look around, ${c.way} back${c.fl?` (${lift==="elevator"?"by elevator, including the wait":"by stairs"})`:""}${c.longer?". Nothing fit your time from here, so this is the closest spot":""}.</div>
         <details class="wkdk"><summary>Did you know?</summary><p class="wk2">${c.know||"Nothing yet."}${c.more?` <a class="wkmore" href="${c.more}" target="_blank" rel="noopener">More information</a>`:""}</p>
           <div class="chips" role="group" aria-label="Tell Joyce">${(c.know?["Yeah, that matches what I see","Uh oh, something\u2019s wrong","Something\u2019s missing that I\u2019d like to add"]:["Something\u2019s missing that I\u2019d like to add"]).map(x=>`<button type="button" class="chip" data-dk="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
           <textarea id="dkNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea>
@@ -1289,8 +1305,9 @@ function renderBreak(pn){
         <p class="qhint">When you're ready to head back, there's a button under the directions.</p></div>`;
     }
   }
-  pn.innerHTML=h;
+  pn.innerHTML=h; markElevators(pn);
   pn.querySelectorAll("[data-bk]").forEach(b=>b.addEventListener("click",()=>{ breakKind=breakKind===b.dataset.bk?"":b.dataset.bk; renderBreak(pn); }));
+  pn.querySelectorAll("[data-lift]").forEach(b=>b.addEventListener("click",()=>{ lift=b.dataset.lift; try{ localStorage.setItem("laney_lift",lift); }catch(e){} walkPick=null; renderBreak(pn); }));
   pn.querySelectorAll("[data-wm]").forEach(b=>b.addEventListener("click",()=>{ walkTime=+b.dataset.wm; walkPick=null; renderBreak(pn); }));
   pn.querySelectorAll("[data-wc]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.wc; walkCats.has(k)?walkCats.delete(k):walkCats.add(k); walkPick=null; renderBreak(pn); }));
   { let dk=""; pn.querySelectorAll("[data-dk]").forEach(c=>c.addEventListener("click",()=>{ dk=c.dataset.dk; pn.querySelectorAll("[data-dk]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); }); }));
@@ -1486,7 +1503,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T06:52:27";
+const PAGE_VERSION="2026-12-17T07:19:16";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1610,16 +1627,14 @@ function update(){
   const tFloor = tr ? tr.floor : floorNum(floor);
   const lvl=(b,n)=>n==null||n===0?0:Math.abs(n-(ENTRY_FLOOR[b]||1));
   const floors=lvl(f,fFloor)+lvl(t,tFloor);
-  const floorMin = Math.ceil(floors*P().floor);
+  const floorMin = floorTime(lvl(f,fFloor))+floorTime(lvl(t,tFloor));
   const inside = (tr||office) ? P().room : 0;           // finding the room once inside
   const outside = (fr||foffice) ? P().room : 0;         // getting from the room out of the starting building
   const total = mins + floorMin + inside + outside;
-  const buffer = Math.max(2, Math.ceil(total*0.25));
-  const leave = total + buffer;
-  const parts=[]; if(outside) parts.push(`${outside} min to get out of the building`); parts.push(PAD?`${mins} min walking (includes extra time while routes are being checked)`:`${mins} min walking`); if(floors) parts.push(`${floorMin} min for ${floors===1?"1 floor":floors+" floors"} of stairs or elevator`); if(inside) parts.push(`${inside} min to find the room`);
-  let h=`<div class="pace" role="radiogroup" aria-label="Walking pace"><span>Walking pace:</span>${Object.entries(PACES).map(([k,v])=>`<button type="button" class="chip${k===pace?" on":""}" data-pace="${k}" aria-pressed="${k===pace}">${v.label}</button>`).join("")}</div>
-    <div class="summary"><span class="big">Leave ${leave} min before</span><span class="small">about ${feet} ft · ${fromName} → ${office? office : PL[t].n}</span></div>
-    <div class="leave"><span>${parts.join(" + ")}, plus ${buffer} min to spare so you arrive a little early.</span></div><ol class="steps">`;
+  const parts=[]; if(outside) parts.push(`${outside} min to get out of the building`); parts.push(PAD?`${mins} min walking (includes extra time while routes are being checked)`:`${mins} min walking`); if(floors) parts.push(lift==="elevator" ? `${floorMin} min for the elevator (includes waiting for it)` : `${floorMin} min for ${floors===1?"1 floor":floors+" floors"} of stairs`); if(inside) parts.push(`${inside} min to find the room`);
+  let h=`${floors?`<div class="pace" role="radiogroup" aria-label="Stairs or elevator"><span>Stairs or elevator?</span>${[["stairs","Stairs"],["elevator","Elevator"]].map(([k,l])=>`<button type="button" class="chip${k===lift?" on":""}" data-lift="${k}" aria-pressed="${k===lift}">${k==="stairs"?STAIR_ICO:EL_SVG} ${l}</button>`).join("")}</div>`:""}<div class="pace" role="radiogroup" aria-label="Walking pace"><span>Walking pace:</span>${Object.entries(PACES).map(([k,v])=>`<button type="button" class="chip${k===pace?" on":""}" data-pace="${k}" aria-pressed="${k===pace}">${v.label}</button>`).join("")}</div>
+    <div class="summary"><span class="big">About ${total} min to get there</span><span class="small">about ${feet} ft · ${fromName} → ${office? office : PL[t].n}</span></div>
+    <div class="leave"><span>${parts.join(" + ")}.</span></div><ol class="steps">`;
   for (const st of steps) h+=`<li data-icon="${st.icon}" class="${st.arrive?"arrive":""}">${st.text}${st.d?`<span class="d">${st.d}</span>`:""}</li>`;
   h+=`</ol>`;
   let info="";
@@ -1663,6 +1678,7 @@ function update(){
       const body=`Place: ${placeName}\nWhat I found: ${pick||"(not picked)"}\nDate and time: ${when}\nCame from: ${fromName}\n\nNote: ${note}\n\n(If you have a photo, like a sign on the door, attach it to this email.)`;
       send.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Laney directions: "+(pick||"report")+" - "+placeName)}&body=${encodeURIComponent(body)}`;
     }); }
+  res.querySelectorAll("[data-lift]").forEach(b=>b.addEventListener("click",()=>{ lift=b.dataset.lift; try{ localStorage.setItem("laney_lift",lift); }catch(e){} update(); }));
   res.querySelectorAll("[data-pace]").forEach(b=>b.addEventListener("click",()=>{ pace=b.dataset.pace; try{ localStorage.setItem("laney_pace",pace); }catch(e){} update(); }));
   drawMap(r.path,f,t);
 }
