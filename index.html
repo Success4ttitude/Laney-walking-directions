@@ -264,7 +264,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 9:01 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 9:09 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1301,7 +1301,8 @@ function roundTrip(f,c){
 const ALSO_AT={
   "Transfer Center":"Laney's website also lists the Transfer Center in the Tower, 2nd floor. If it's not here, check there, and please let Joyce know which one is right.",
   "Adult Education":"Laney's Adult Education page also lists Building E, Room E-256. If it's not here, check there, and please let Joyce know which one is right.",
-  "ASLC / Student Clubs":"Laney's August 2026 campus map also lists ASLC on the Student Center's 4th floor. If it's not here, check there, and please let Joyce know which one is right."
+  "ASLC / Student Clubs":"Laney's August 2026 campus map also lists ASLC on the Student Center's 4th floor. If it's not here, check there, and please let Joyce know which one is right.",
+  "Wellness Center":"Laney's August 2026 campus map lists the Wellness Center on the Student Center's 4th floor. If it's not here, check there, and please let Joyce know which one is right."
 };
 // A building's list, one floor at a time: the floor in bold, then each thing on its own line
 function fmtFloors(t){
@@ -1558,7 +1559,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T09:01:38";
+const PAGE_VERSION="2026-12-17T09:09:39";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
