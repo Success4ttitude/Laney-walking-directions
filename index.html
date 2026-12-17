@@ -248,7 +248,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 6:01 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 6:09 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -310,7 +310,7 @@
       <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🚶 🎮</span>Take a break</button>
     </div>
     <div id="qpanel"></div>
-    <span class="missing" style="margin-top:10px">Know where something is that's not listed? <a href="#suggest" onclick="openSuggest();return false;">Suggest a location</a></span>
+    <span class="missing" id="qmissing" style="margin-top:10px">Know where something is that's not listed? <a href="#suggest" onclick="openSuggest();return false;">Suggest a location</a></span>
   </div>
 
   <div class="card" id="result"><div class="empty">Choose a start and a destination to get directions.</div></div>
@@ -1132,6 +1132,7 @@ function distFrom(id){
 function renderQuick(){
   const pn=document.getElementById("qpanel");
   document.querySelectorAll(".qbtn").forEach(b=>{const on=b.dataset.q===quick;b.classList.toggle("on",on);b.setAttribute("aria-expanded",on);});
+  { const qm=document.getElementById("qmissing"); if(qm) qm.style.display = quick==="apps" ? "none" : ""; }
   if(!quick){ pn.innerHTML=""; return; }
   const f=fromSel.value.split("~")[0];
   if(quick==="apps"){ renderBreak(pn); return; }
@@ -1263,9 +1264,10 @@ function renderBreak(pn){
   let h=`<div class="chips breakpick" role="group" aria-label="Kind of break"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}">🚶 Take a walk</button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}">🎮 Play a game</button></div>`;
   if(breakKind==="game") h+=document.getElementById("appsTpl").innerHTML;
   if(breakKind==="walk"){
+    h+=`<p class="qhint" style="color:var(--ink)"><b>Where are you now?</b></p><select id="walkFrom" class="sin" aria-label="Where are you now?">${fromSel.innerHTML}</select>`;
     h+=`<p class="qhint" style="color:var(--ink)"><b>I have this many minutes:</b></p><div class="chips" role="group" aria-label="Minutes">${WALK_TIMES.map(([m])=>`<button type="button" class="chip${walkTime===m?" on":""}" data-wm="${m}" aria-pressed="${walkTime===m}">About ${m}</button>`).join("")}</div>
       <p class="qhint" style="color:var(--ink)"><b>Only show:</b> <span style="font-weight:400">(optional, leave them all off for everything)</span></p><div class="chips" role="group" aria-label="Kinds of places">${WALK_CATS.map(([k,l])=>`<button type="button" class="chip${walkCats.has(k)?" on":""}" data-wc="${k}" aria-pressed="${walkCats.has(k)}">${l}</button>`).join("")}</div>`;
-    if(!fromSel.value) h+=`<p class="qhint">Pick where you are ("I'm at") first, so the walk fits your time.</p>`;
+    if(!fromSel.value) h+=`<p class="qhint">Choose where you are now (at the top), so the walk fits your time.</p>`;
     else h+=`<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="walkGo">${walkPick?"Pick another spot":"Pick something for me, please"}</button></div>`;
     if(walkPick){ const c=walkPick;
       h+=`<div class="walkcard"><div class="wk1">Your spot: <b>${c.name}</b></div>
@@ -1288,6 +1290,8 @@ function renderBreak(pn){
       const when=new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
       const body=`Place: ${c.name}\nWhat the app says: ${c.know||"Nothing yet."}\nMy answer: ${dk||"(not picked)"}\nDate and time: ${when}\n\nNote: ${pn.querySelector("#dkNote").value.trim()}`;
       ds.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Did you know: "+(dk||"note")+" - "+c.name)}&body=${encodeURIComponent(body)}`; }); }
+  { const wf=pn.querySelector("#walkFrom"); if(wf){ wf.value=fromSel.value;
+      wf.addEventListener("change",()=>{ walkPick=null; fromSel.value=wf.value; fromSel.dispatchEvent(new Event("change")); }); } }
   const go=pn.querySelector("#walkGo"); if(go) go.addEventListener("click",()=>{ walkPick=pickWalk(); renderBreak(pn); });
   const sh=pn.querySelector("#walkShow"); if(sh) sh.addEventListener("click",()=>{ const c=walkPick; altBack=null; clearRoom("to");
     if(c.room){ document.getElementById("toRoom").value=c.room; setRoom("to"); } else { toSel.value=c.val; update(); }
@@ -1455,7 +1459,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T06:01:11";
+const PAGE_VERSION="2026-12-17T06:09:37";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
