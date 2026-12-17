@@ -185,6 +185,7 @@
   .walkcard .wkdk summary::-webkit-details-marker{display:none}
   .walkcard .wkdk .chips{margin:8px 0}
   .stairico{display:inline-block;width:22px;height:14px;vertical-align:-2px;border-radius:3px;border:2px solid #fff;background:repeating-linear-gradient(90deg,#2b2b2b 0 3px,#fff 3px 7px)}
+  .walkcard .flgap,.info .flgap{display:block;height:8px}
   .walkcard .wkmore{color:var(--green2);font-weight:600;white-space:nowrap}
   .walkcard .wkdk textarea{width:100%;margin:4px 0 8px}
   .walkcard .wkadd{display:inline-block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--green2)}
@@ -263,7 +264,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 8:34 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 9:01 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -498,13 +499,13 @@ const PL = {
   WEL:{n:"Welcome Center",at:[800,150],c:[865,150],g:"b"},
   ACX:{n:"A Building",at:[800,300],c:[868,350],g:"b",floors:"1st floor: Admissions & Records, Adult Education, Bookstore, Business Office, EOPS / CARE / NextUp / CalWORKs, Tutoring Center. 2nd floor: Cashier's Office, Financial Aid, Gateway to College."},
   TOW:{n:"Laney Tower",at:[722,378],c:[750,330],g:"b",floors:"2nd floor: Wellness Center (T-250). 8th floor: ASLC / Student Clubs (T-850), Meditation & Prayer Room, Lactation Room."},
-  LIB:{n:"Library",at:[800,455],c:[722,456],g:"b",floors:"Loan desk: main floor, where you enter. Counseling and the Transfer Center: 3rd floor."},
-  STU:{n:"Student Center",at:[490,455],c:[412,456],g:"b",floors:"You enter on the 2nd floor (cafeteria level). 1st floor: Office of the Exec. Vice President. 2nd: Cafeteria / Food Pantry, US Bank ATM. 3rd: A²MEND, Queer Community Center, Umoja-UBAKA. 4th: AAPI LEAD, ASLC / Clubs, Eagles Nest Basic Needs Center, Student Life, Peralta Student Health Clinic (Room 410), UCRC, Puente."},
+  LIB:{n:"Library",at:[800,455],c:[722,456],g:"b",floors:"Main floor (where you enter): Loan desk. 3rd floor: Counseling, Transfer Center."},
+  STU:{n:"Student Center",at:[490,455],c:[412,456],g:"b",floors:"You enter on the 2nd floor (cafeteria level). 1st floor: Office of the Exec. Vice President. 2nd: Cafeteria, Food Pantry, US Bank ATM. 3rd: A²MEND, Queer Community Center, Umoja-UBAKA. 4th: AAPI LEAD, ASLC / Clubs, Eagles Nest Basic Needs Center, Student Life, Peralta Student Health Clinic (Room 410), UCRC, Puente."},
   GYM:{n:"Gymnasium",at:[565,532],c:[565,606],g:"b",floors:"Basketball court."},
   CBL:{n:"C Building",at:[722,532],c:[722,606],g:"b",floors:"Fitness Center."},
   FOR:{n:"Forum",at:[845,532],c:[845,630],g:"b"},
   DBL:{n:"D Building",at:[412,678],c:[440,630],g:"b",floors:"Lecture Hall."},
-  EEN:{n:"E Building",at:[260,678],c:[262,749],g:"b",floors:"Restoring Our Communities (ROC), Student Accessibility Services (SAS), Testing & High Tech Center (HTC), Veteran Resource Center (VRC). Culinary Arts is on the lower level (cooking E-100, baking E-110, office E-107)."},
+  EEN:{n:"E Building",at:[260,678],c:[262,749],g:"b",floors:"2nd floor: Restoring Our Communities (ROC), Student Accessibility Services (SAS), Testing & High Tech Center (HTC), Veteran Resource Center (VRC). Lower level: Culinary Arts (cooking E-100, baking E-110, office E-107)."},
   BIS:{n:"Laney Bistro",at:[412,822],c:[412,762],g:"b"},
   BCX:{n:"B Building",at:[722,678],c:[797,749],g:"b",floors:"The Town Salon (Cosmetology)."},
   FCX:{n:"F Building",at:[335,455],c:[262,457],g:"b",floors:"Student Tech Support."},
@@ -1265,9 +1266,10 @@ function walkPlaces(){
     const cats=OUTDOOR_IDS.includes(id)?["out"]:[];
     if(id==="FTK") cats.push("food");
     const extra=(STOPS.find(x=>x.id===id)||FOOD.find(x=>x.id===id&&x.n===PL[id].n)||{}).d||"";
-    const know=PL[id].floors?`${PL[id].n}: ${PL[id].floors}`:extra?`${PL[id].n}: ${extra}`:"";
+    const know=PL[id].floors?(g==="b"?PL[id].floors:`${PL[id].n}: ${PL[id].floors}`):extra?`${PL[id].n}: ${extra}`:"";
+    const knowQ=PL[id].floors&&g==="b"?`What's in ${nameOf(id)}?`:"";
     const inf=OFFICE_INFO[PL[id].n];
-    out.push({key:"p:"+id,name:PL[id].n,val:id,b:id,fl:0,know:inf?inf.t:know,more:inf&&inf.u,cats:cats.length?cats:["any"]});
+    out.push({key:"p:"+id,name:PL[id].n,val:id,b:id,fl:0,know:inf?inf.t:know,knowQ:inf?"":knowQ,more:inf&&inf.u,cats:cats.length?cats:["any"]});
   }
   WATER.forEach((w,i)=>out.push({key:"w:"+i,name:w.n,card:w.card,val:w.id,b:w.id,fl:floorNum(w.w||""),know:`There's a ${w.t==="filtered"?"filtered water bottle filler":"drinking fountain"} ${w.loc?(/^ground/i.test(w.loc)?"at ":"")+w.loc.charAt(0).toLowerCase()+w.loc.slice(1):"in "+nameOf(w.b)+", "+w.w}.`,cats:["wr"]}));
   RESTROOMS.forEach((r,i)=>{ const t=RTYPES.find(x=>x[0]===r.g)[1]; out.push({key:"r:"+i,name:t+" restroom",val:r.id,room:r.r,b:r.id,fl:floorNum(r.w||""),know:`There's an ${t.toLowerCase()} restroom in ${nameOf(r.id)}, ${r.w}.`.replace("an women","a women's").replace("an men","a men's"),cats:["wr"]}); });
@@ -1295,6 +1297,24 @@ function roundTrip(f,c){
   return 2*oneWay+LOOK;
 }
 // Times for both ways up, so the card and buttons can show stairs and elevator side by side
+// Offices where Laney's own pages disagree about the location (until Joyce checks on campus)
+const ALSO_AT={
+  "Transfer Center":"Laney's website also lists the Transfer Center in the Tower, 2nd floor. If it's not here, check there, and please let Joyce know which one is right.",
+  "Adult Education":"Laney's Adult Education page also lists Building E, Room E-256. If it's not here, check there, and please let Joyce know which one is right.",
+  "ASLC / Student Clubs":"Laney's August 2026 campus map also lists ASLC on the Student Center's 4th floor. If it's not here, check there, and please let Joyce know which one is right."
+};
+// A building's list, one floor at a time: the floor in bold, then each thing on its own line
+function fmtFloors(t){
+  const segs=t.replace(/\.\s*$/,"").split(/\.\s+(?=(?:\d+(?:st|nd|rd|th)\b|You |Culinary |Counseling |Loan |Lower |Main ))/);
+  const split=x=>x.split(/,\s*(?![^()]*\))/).map(v=>v.trim()).filter(Boolean);
+  return segs.map(seg=>{ seg=seg.trim().replace(/\.$/,"");
+    const m=seg.match(/^([^:]{1,40}):\s*(.*)$/);
+    if(m){ let lab=m[1]; if(/^\d+(st|nd|rd|th)$/.test(lab)) lab+=" floor";
+      if(/^(\d+(st|nd|rd|th) floor|lower level|main floor)( \(.*\))?$/i.test(lab)) return `<b>${lab}</b><br>${split(m[2]).join("<br>")}`;
+      return `<b>${lab}:</b> ${m[2]}`; }
+    if(/,/.test(seg) && !/ is | on the /.test(seg)) return split(seg).join("<br>");
+    return seg+"."; }).join('<span class="flgap"></span>');
+}
 function withBoth(f,c){ const keep=lift, by={};
   for(const m of ["stairs","elevator"]){ lift=m; by[m]=roundTrip(f,c); } lift=keep;
   const mins=by[lift]; return {...c,mins,way:(mins-LOOK)/2,minsBy:by}; }
@@ -1329,8 +1349,8 @@ ${liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+walkPick.minsBy.st
     else h+=`<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="walkGo">${walkPick?"Pick another spot":"Pick something for me, please"}</button></div>`;
     if(walkPick){ const c=walkPick;
       h+=`<div class="walkcard"><div class="wk1">Your spot: <b>${c.name}</b>${c.card?` (${c.card})`:PL[c.b]&&PL[c.b].g==="b"&&!c.name.startsWith(PL[c.b].n)?` (${PL[c.b].n})`:c.b==="ELS"&&c.name!==PL.ELS.n?" (E Building)":""}</div>
-        <div class="qd">About ${c.mins} min: ${c.way} there, ${LOOK} to look around, ${c.way} back${c.fl?` (${lift==="elevator"?`by elevator, including the wait; about ${c.minsBy.stairs} min by stairs`:`by stairs; about ${c.minsBy.elevator} min by elevator, including the wait`})`:""}${c.longer?". Nothing fit your time from here, so this is the closest spot":""}.</div>
-        <details class="wkdk"><summary>Did you know?</summary><p class="wk2">${c.know||"Nothing yet."}${c.more?` <a class="wkmore" href="${c.more}" target="_blank" rel="noopener">More information</a>`:""}</p>
+        <div class="qd">${c.fl ? (lift==="elevator" ? `About ${c.mins} min by elevator (that includes waiting for it), or about ${c.minsBy.stairs} min if you take the stairs.` : `About ${c.mins} min if you take the stairs, or about ${c.minsBy.elevator} min by elevator (that includes waiting for it).`) + ` ${c.way} there, ${LOOK} to look around, ${c.way} back` : `About ${c.mins} min: ${c.way} there, ${LOOK} to look around, ${c.way} back`}${c.longer?". Nothing fit your time from here, so this is the closest spot":""}.</div>
+        <details class="wkdk"><summary>Did you know?</summary>${c.knowQ?`<p class="wk2" style="margin-bottom:2px"><b>${c.knowQ}</b></p>`:""}<p class="wk2">${c.knowQ&&c.know?fmtFloors(c.know):(c.know||"Nothing yet.")}${c.knowQ?`<br><a href="#" class="wkadd" data-addsome="1">Want to add something to this list?</a>`:""}${c.more?` <a class="wkmore" href="${c.more}" target="_blank" rel="noopener">More information</a>`:""}</p>
           <div class="chips" role="group" aria-label="Tell Joyce">${(c.know?["Yeah, that matches what I see","Uh oh, something\u2019s wrong","Something\u2019s missing that I\u2019d like to add"]:["Something\u2019s missing that I\u2019d like to add"]).map(x=>`<button type="button" class="chip" data-dk="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
           <textarea id="dkNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea>
           <div class="btns"><a class="btn" id="dkSend" href="#">Send to Joyce</a></div></details>
@@ -1370,6 +1390,7 @@ ${liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+walkPick.minsBy.st
         if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); if(!res.length) return; act=(act+(ev.key==="ArrowDown"?1:-1)+res.length)%res.length; box.querySelectorAll(".sopt").forEach((b,i)=>b.classList.toggle("act",i===act)); }
         else if(ev.key==="Enter"){ ev.preventDefault(); choose(res[act]); }
         else if(ev.key==="Escape"){ close(); } }); } }
+  pn.querySelectorAll("[data-addsome]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); const c=pn.querySelector('[data-dk^="Something"]'); if(c) c.click(); const n=pn.querySelector("#dkNote"); if(n) n.focus(); }));
   const go=pn.querySelector("#walkGo"); if(go) go.addEventListener("click",()=>{ walkPick=pickWalk(); renderBreak(pn); });
   const sh=pn.querySelector("#walkShow"); if(sh) sh.addEventListener("click",()=>{ const c=walkPick; altBack=null; clearRoom("to");
     if(c.room){ document.getElementById("toRoom").value=c.room; setRoom("to"); } else { toSel.value=c.val; update(); }
@@ -1537,7 +1558,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T08:34:55";
+const PAGE_VERSION="2026-12-17T09:01:38";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1679,8 +1700,9 @@ function update(){
   else if (office) { const loc=[office.includes(PL[t].n)?"":nameOf(t), oroom?"Room "+fmtRoom(oroom):"", floor?`<b>${floor}</b>`:""].filter(Boolean).join(", ");
     info = loc ? `<b>${office}</b>${office.includes(PL[t].n)?":":" is in"} ${loc}.` : ""; }
   else if (ELNOTE[t]) info = `<b>Finding the elevator:</b> ${ELNOTE[t]}`;
-  else if (PL[t].floors) info = `<b>Inside:</b> ${PL[t].floors}`;
+  else if (PL[t].floors) info = PL[t].g==="b" ? `<b>Inside:</b><br>${fmtFloors(PL[t].floors)}` : `<b>Inside:</b> ${PL[t].floors}`;
   if (!tr && office && floor && !/^1st|^lower|^main/.test(floor)) info += ` Elevators are marked in blue on the map.`;
+  if (!tr && office && ALSO_AT[office]) info += `<br><br>${ALSO_AT[office]}`;
   if (info) h+=`<div class="info">${info}</div>`;
   if(PL[t].g==="b"||PL[t].g==="o") h+=`<div class="indoor">These directions take you to the building entrance. Inside, follow the floor and room signs.</div>`;
   h+=navHtml(t);
