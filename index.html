@@ -264,7 +264,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 9:41 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 9:59 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -326,7 +326,7 @@
       <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🚶 🎮</span>Take a break</button>
     </div>
     <div id="qpanel"></div>
-    <span class="missing" id="qmissing" style="margin-top:10px">Know where something is that's not listed? <a href="#suggest" onclick="openSuggest();return false;">Suggest a location</a></span>
+    <span class="missing" id="qmissing" style="margin-top:10px">Do you know where something is that's not listed? <a href="#suggest" onclick="openSuggest();return false;">Suggest a location</a></span>
   </div>
 
   <div class="card" id="result"><div class="empty">Choose a start and a destination to get directions.</div></div>
@@ -1249,7 +1249,7 @@ let breakKind="", walkTime=10, walkPick=null, walkTrip="";
 const walkCats=new Set();
 const WALK_TIMES=[[10,6,10],[15,11,15],[20,16,20]];
 const LOOK=2;  // minutes to look around at the spot
-const WALK_CATS=[["out","Outdoors"],["svc","Offices & services"],["food","Food"],["quiet","Quiet spaces"],["wr","Water & restrooms"]];
+const WALK_CATS=[["out","Outdoors"],["svc","Offices & services"],["food","Food"],["quiet","Quiet spaces"],["wr","Water & restrooms"],["room","A random room"]];
 const QUIET=["Meditation & Prayer Room","Lactation Room","Library loan desk","Wellness Center"];
 const WALK_NOTE={"Meditation & Prayer Room":"This is a quiet space. Please be respectful of anyone using it.","Lactation Room":"This is a private space for nursing parents."};
 const OUTDOOR_IDS=["QUAD","GAR","BASE","FB","SHP","FTK","BUSN","BUSS","BUSO","BARTS","STP","SPK","GNP","EVP"];
@@ -1275,6 +1275,12 @@ function walkPlaces(){
     out.push({key:"p:"+id,name:PL[id].n,val:id,b:id,fl:0,know:inf?inf.t:know,knowQ:inf?"":knowQ,more:inf&&inf.u,cats:cats.length?cats:["any"]});
   }
   WATER.forEach((w,i)=>out.push({key:"w:"+i,name:w.n,card:w.card,val:w.id,b:w.id,fl:floorNum(w.w||""),know:`There's a ${w.t==="filtered"?"filtered water bottle filler":"drinking fountain"} ${w.loc?(/^ground/i.test(w.loc)?"at ":"")+w.loc.charAt(0).toLowerCase()+w.loc.slice(1):"in "+nameOf(w.b)+", "+w.w}.`,cats:["wr"]}));
+  // classrooms and other rooms from Laney's class schedule (not the office rooms, which are listed above)
+  const officeRooms=new Set(OFFICES.map(o=>o[3]).filter(Boolean));
+  for(const L in ROOMS){ if(L==="EV") continue;
+    for(const rm of ROOMS[L].split(" ")){ if(officeRooms.has(rm)) continue; const pr=parseRoom(rm); if(!pr||pr.bad||!PL[pr.b]) continue;
+      out.push({key:"rm:"+rm,name:"Room "+fmtRoom(rm),val:pr.b,room:rm,b:pr.b,fl:pr.floor>1?pr.floor-1:0,
+        know:`Room ${fmtRoom(rm)} is in ${nameOf(pr.b)}${pr.floor>0?", "+ord(pr.floor)+" floor":""}. It's one of the rooms listed in Laney's class schedule.`,cats:["room"]}); } }
   RESTROOMS.forEach((r,i)=>{ const t=RTYPES.find(x=>x[0]===r.g)[1]; out.push({key:"r:"+i,name:t+" restroom",val:r.id,room:r.r,b:r.id,fl:floorNum(r.w||""),know:`There's an ${t.toLowerCase()} restroom in ${nameOf(r.id)}, ${r.w}.`.replace("an women","a women's").replace("an men","a men's"),cats:["wr"]}); });
   return out;
 }
@@ -1326,7 +1332,8 @@ function pickWalk(){
   const f=fromSel.value.split("~")[0]; if(!f) return null;
   const [m,lo,hi]=WALK_TIMES.find(x=>x[0]===walkTime);
   let recent=[]; try{ recent=JSON.parse(localStorage.getItem("laney_walk_recent")||"[]"); }catch(e){}
-  const pool=walkPlaces().filter(c=>!walkCats.size||c.cats.some(k=>walkCats.has(k))).filter(c=>c.b!==f||c.fl>0)
+  let all=walkPlaces(); if(!walkCats.has("room")){ const rms=all.filter(c=>c.cats.includes("room")).sort(()=>Math.random()-.5).slice(0,6); all=all.filter(c=>!c.cats.includes("room")).concat(rms); }
+  const pool=all.filter(c=>!walkCats.size||c.cats.some(k=>walkCats.has(k))).filter(c=>c.b!==f||c.fl>0)
     .map(c=>({...c,mins:roundTrip(f,c)})).filter(c=>c.mins!=null).map(c=>({...c,way:(c.mins-LOOK)/2}));
   let fit=pool.filter(c=>c.mins>=lo&&c.mins<=hi&&!recent.includes(c.key));
   if(!fit.length) fit=pool.filter(c=>c.mins>=lo&&c.mins<=hi);
@@ -1562,7 +1569,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T09:41:22";
+const PAGE_VERSION="2026-12-17T09:59:32";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
