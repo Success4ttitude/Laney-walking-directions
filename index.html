@@ -114,6 +114,8 @@
   svg.wico{display:inline-block!important;background:none!important;border-radius:0!important;max-width:none}
   .qitem svg.wico{flex:none;margin-top:2px;width:40px!important;height:40px!important}
   .chip svg.wico{vertical-align:middle;margin-right:4px;width:22px!important;height:22px!important}
+  .fdk{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:2px solid #e65100;background:#fff;font-size:14px;margin-right:6px}
+  .ico-e{font-style:normal;margin-right:2px}
   .elvwrap svg.wico{width:18px!important;height:18px!important;vertical-align:-4px;margin-right:3px}
   .elvwrap .stairico{width:18px;height:12px;margin-right:3px;border-width:1px}
   .chip:has(svg.wico){display:inline-flex;align-items:center}
@@ -252,7 +254,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 7:26 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 7:52 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -328,7 +330,7 @@
         <button type="button" id="zReset" aria-label="Show whole campus" class="zr">Reset</button>
       </div>
     </div>
-    <div class="mapkey" id="mapKey"><span class="lg"><svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#1e88e5"/><path d="M14 5 L20 12 H8 Z M14 23 L8 16 H20 Z" fill="#fff"/></svg>Elevator</span><span class="lg"><span class="wk" data-w="filtered"></span>Filtered water (bottle filler)</span><span class="lg"><span class="wk" data-w="drinking"></span>Drinking fountain</span></div>
+    <div class="mapkey" id="mapKey"><span class="lg"><svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#1e88e5"/><path d="M14 5 L20 12 H8 Z M14 23 L8 16 H20 Z" fill="#fff"/></svg>Elevator</span><span class="lg"><span class="wk" data-w="filtered"></span>Filtered water (bottle filler)</span><span class="lg"><span class="wk" data-w="drinking"></span>Drinking fountain</span><span class="lg"><span class="fdk" aria-hidden="true">🍴</span>Food</span></div>
     <button type="button" class="upbtn" id="upBtn" aria-pressed="false"><span class="upkey" aria-hidden="true"></span>Show the upper-level walkway</button>
     <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><span class="lg"><i style="height:12px;background:repeating-linear-gradient(90deg,#2b2b2b 0 3px,transparent 3px 7px)"></i>Stairs</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
@@ -756,6 +758,12 @@ function waterGlyph(t){
     ? `<rect x="-3.5" y="-14" width="7" height="4" rx="1" fill="#0288d1"/><path d="M-3 -10 H3 V-7 C 3 -6, 7 -5, 7 -1 V11 C 7 13, 6 14, 4 14 H-4 C -6 14, -7 13, -7 11 V-1 C -7 -5, -3 -6, -3 -7 Z" fill="#0288d1"/><path d="M-4 3 H4 M-4 7 H4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`
     : `<path d="M-12 4 H12 C 12 10, 6 12, 0 12 C -6 12, -12 10, -12 4 Z" fill="#0288d1"/><path d="M-8 5 L-6.5 -0.5 L-4.5 0 L-5 5 Z" fill="#0288d1"/><path d="M-5.5 -5.6 C -3.9 -3.6, -3.7 -1.2, -5.5 -1.2 C -7.3 -1.2, -7.1 -3.6, -5.5 -5.6 Z" fill="#29b6f6"/><path d="M-4 -11.1 C -2.4 -9.1, -2.2 -6.7, -4 -6.7 C -5.8 -6.7, -5.6 -9.1, -4 -11.1 Z" fill="#29b6f6"/><path d="M0.5 -13.6 C 2.1 -11.6, 2.3 -9.2, 0.5 -9.2 C -1.3 -9.2, -1.1 -11.6, 0.5 -13.6 Z" fill="#29b6f6"/><path d="M4.5 -11.1 C 6.1 -9.1, 6.3 -6.7, 4.5 -6.7 C 2.7 -6.7, 2.9 -9.1, 4.5 -11.1 Z" fill="#29b6f6"/>`;
 }
+function foodIcon(x,y,size,count){
+  const sc=size/40;
+  let g=`<g pointer-events="none" transform="translate(${x} ${y}) scale(${sc})"><circle r="19" fill="#fff" stroke="#e65100" stroke-width="2.5"/><text y="8" text-anchor="middle" font-size="22">🍴</text>`;
+  if(count) g+=`<circle cx="15" cy="-15" r="8" fill="#d6008f" stroke="#fff" stroke-width="1.5"/><text x="15" y="-11.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${count}</text>`;
+  return g+`</g>`;
+}
 function waterIcon(x,y,size,t,count,label){
   const sc=size/40;
   let g=`<g pointer-events="none" transform="translate(${x} ${y}) scale(${sc})"><circle r="19" fill="#fff" stroke="#0288d1" stroke-width="2.5"/>${waterGlyph(t)}`;
@@ -774,14 +782,14 @@ const EL_SVG=`<svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1
 function markElevators(root,opt){
   // Put the matching icon in front of words for things that have an icon on the map, so people know what to look for
   if(!root) return;
-  const rules=[[/\b(elevators?)\b/gi,()=>EL_SVG],[/\b(stairs)\b/gi,()=>STAIR_ICO]];
+  const rules=[[/\b(elevators?)\b/gi,()=>EL_SVG],[/\b(stairs)\b/gi,()=>STAIR_ICO],[/\b((?:Women's and Men's |All-gender |Women's |Men's )?restrooms?)\b/gi,()=>'<i class="ico-e" aria-hidden="true">🚻</i>'],[/\b(Eagle's Nest Community Lunch|Laney Cafeteria|Cafeteria|Foodture Hot Meals|Laney Bistro|Bistro|Food Pantry|Community Lunch|Food truck)\b/g,()=>'<i class="ico-e" aria-hidden="true">🍴</i>']];
   if(!(opt&&opt.noWater)) rules.push([/\b(filtered water(?: (?:bottle filler|fountain|station)s?)?|(?:water )?bottle fillers?)\b/gi,()=>waterSvg("filtered",18)],[/\b(drinking fountains?)\b/gi,()=>waterSvg("drinking",18)]);
   const any=new RegExp(rules.map(r=>r[0].source).join("|"),"i");
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const hits=[];
   while(w.nextNode()){ const n=w.currentNode; if(any.test(n.nodeValue) && !n.parentElement.closest("button,.elvwrap,svg,.pace,select,option,textarea,input,label,summary")) hits.push(n); }
   for(const n of hits){ const span=document.createElement("span"); span.className="elvwrap";
     let html=n.nodeValue.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-    const marks=[]; html=html.replace(new RegExp(rules.map(r=>"("+r[0].source+")").join("|"),"gi"),(m,...g)=>{ for(let k=0;k<rules.length;k++){ if(g[k*2]!==undefined){ return "\u0001"+k+"\u0002"+m; } } return m; });
+    const marks=[]; html=html.replace(new RegExp(rules.map(r=>"("+r[0].source+")").join("|"),"gi"),(m,...g)=>{ for(let k=0;k<rules.length;k++){ if(g[k*2]!==undefined){ if(!rules[k][0].ignoreCase && !/^[A-Z]/.test(m)) return m; return "\u0001"+k+"\u0002"+m; } } return m; });
     html=html.replace(/\u0001(\d+)\u0002/g,(m,k)=>rules[+k][1]());
     span.innerHTML=html; n.replaceWith(span); }
 }
@@ -821,6 +829,14 @@ function drawMap(route, from, to){
   }
   // elevators
   for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
+  // food: utensils icon at the top-left of each building with food (count when there's more than one)
+  { const sz=44*Math.max(k,.6), byB={};
+    for(const f of FOOD){ if(f.id==="FTK") continue; byB[f.id]=(byB[f.id]||0)+1; }
+    for(const b in byB){ const r=BLD.find(x=>x[0]===b); if(!r) continue; const sh=r[2];
+      const [bx,by,bw,bh] = r[1]==="r" ? sh : [Math.min(sh[0],sh[2],sh[4]),Math.min(sh[1],sh[3],sh[5]),0,0];
+      // where the food is in each building, from Joyce: Student Center left side, middle; Bistro bottom side, right
+      const at = b==="STU" ? [bx, by+bh/2] : b==="BIS" ? [bx+bw-sz*0.6, by+bh] : [bx+sz*0.2, by+sz*0.2];
+      s+=foodIcon(at[0], at[1], sz, byB[b]>1?byB[b]:0); } }
   // water fountains: zoomed out, one icon per building (with a count); zoomed in, each at its spot
   { const sz=52*Math.max(k,.6), detail=k<=0.6;
     const bbox=id=>{ const b=BLD.find(r=>r[0]===id); if(!b) return null; const sh=b[2];
@@ -869,7 +885,7 @@ function drawMap(route, from, to){
   s+=busIcon("BUSO",425,-100,"62, 96",470,-100);
   s+=busIcon("BUSN",950,105,"62",930,128)+busIcon("BUSS",992,105,"62",992,128);
   // food truck that parks just west of the crosswalk
-  s+=`<g pointer-events="none"><rect x="574" y="17" width="50" height="26" rx="5" fill="#e65100" stroke="#fff" stroke-width="2"/>${svgText(599,31,"🚚",16,"#fff")}</g>`+svgText(535,31,"Food truck",13,"#8a3a00",800);
+  s+=`<g pointer-events="none"><rect x="574" y="17" width="50" height="26" rx="5" fill="#e65100" stroke="#fff" stroke-width="2"/>${svgText(599,31,"🚚",16,"#fff")}</g>`+svgText(535,31,"Food truck",13,"#8a3a00",800)+foodIcon(599,3,26,0);
   // shuttle horseshoe drive off Fallon St, then the flagpole
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#c9ccd1" stroke-width="22"/>`;
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>`;
@@ -1510,7 +1526,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T07:26:38";
+const PAGE_VERSION="2026-12-17T07:52:27";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
