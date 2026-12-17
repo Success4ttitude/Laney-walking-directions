@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 8:20 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 8:43 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -973,7 +973,7 @@ const STOPS=[
   {id:"BUSN",n:"10th St bus stop, campus side",d:"AC Transit 62. Just around the corner from Fallon St"},
   {id:"BUSS",n:"10th St bus stop, across the street",d:"AC Transit 62. Across 10th St from the campus-side stop"},
   {id:"BUSO",n:"Oak St bus stop",d:"AC Transit 62, 96. On Oak St, just around the corner from 8th St, behind Lake Merritt BART"},
-  {id:"SHP",n:"Peralta Shuttle stop",d:"Free shuttle to Berkeley City College, College of Alameda and Merritt, about every 30 min"},
+  {id:"SHP",n:"Peralta Shuttle stop",d:"Free shuttle to Berkeley City College, College of Alameda and Merritt College, about every 30 min"},
   {id:"BARTS",n:"Lake Merritt BART station",d:"Right across Fallon St from the G Building"}
 ];
 /* ---------- Suggest a place form ---------- */
@@ -1244,7 +1244,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T20:20:05";
+const PAGE_VERSION="2026-12-16T20:43:04";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
