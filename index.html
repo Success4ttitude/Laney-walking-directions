@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 1:30 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 1:39 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -305,6 +305,11 @@
     <div class="row">
       <div class="field">
         <label><span class="dot" style="background:#1f9d55"></span>I'm at</label>
+        <div id="locBox" hidden>
+          <div class="btns"><button type="button" class="btn" id="locGo">📍 Use my location</button><button type="button" class="btn ghost" id="locStop" hidden>Stop</button></div>
+          <div class="qd" id="locMsg">Your location stays on your phone. It isn't sent to anyone.</div>
+          <div id="locMark" hidden><input id="locLabel" class="sin" placeholder="Where are you standing? (e.g. G Building front door)"><div class="btns"><a class="btn ghost" id="locSend" href="#">Mark this spot (email to Joyce)</a></div></div>
+        </div>
         <div class="search"><input id="fromQ" class="q" type="search" placeholder="Type a place, office or room (e.g. MESA, G209, parking)" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="fromSugg"><div class="sugg" id="fromSugg" role="listbox"></div></div>
         <div class="or">or choose from the list</div>
         <select id="from"></select>
@@ -945,6 +950,8 @@ function drawMap(route, from, to){
   };
   if(from && from===to) s+=tag(from,"Start","#1f9d55");
   else { s+=tag(from,"Start","#1f9d55"); s+=tag(to,"Destination","#d6008f",true); }
+  if(LOC_ON && myPos){ const q=geoToMap(myPos.lat,myPos.lng), r=Math.max(10,Math.min(400,myPos.acc*GEO_FIT.scale));
+    s+=`<g pointer-events="none"><circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="#1a73e8" fill-opacity="0.15" stroke="#1a73e8" stroke-opacity="0.4" stroke-width="${2*k}"/><circle cx="${q[0]}" cy="${q[1]}" r="${11*k}" fill="#1a73e8" stroke="#fff" stroke-width="${4*k}"/></g>`; }
   s+=`</svg>`;
   const m=document.getElementById("map"); m.innerHTML=s;
   m.querySelectorAll(".bl").forEach(g=>g.addEventListener("click",()=>openPick(g.dataset.id)));
@@ -1022,6 +1029,26 @@ function fill(sel, withOffices, ph){
 fill(fromSel,true,"Choose where you are…"); fill(toSel,true,"Choose a destination…");
 
 const EMAIL="joyce@success4ttitude.com";
+/* ---------- "Use my location" (hidden until Joyce turns it on with ?locate=1; ?locate=0 turns it off) ---------- */
+let LOC_ON=false;
+try{ const qp=new URLSearchParams(location.search).get("locate");
+  if(qp==="1") localStorage.setItem("laney_locate","1"); else if(qp==="0") localStorage.removeItem("laney_locate");
+  LOC_ON=localStorage.getItem("laney_locate")==="1"; }catch(e){}
+const GEO0=[37.7962,-122.2625], M_LAT=111132, M_LNG=111320*Math.cos(GEO0[0]*Math.PI/180);
+const toM=(lat,lng)=>[(lng-GEO0[1])*M_LNG,(lat-GEO0[0])*M_LAT];
+// Fit the drawing to real GPS using the building points both maps share (least squares: x = a·e + b·n + c)
+const GEO_FIT=(()=>{ const P=Object.keys(GEO).filter(k=>PL[k]&&PL[k].at&&PL[k].g==="b"&&PL[k].at[0]>=170&&PL[k].at[0]<=960&&PL[k].at[1]>=48&&PL[k].at[1]<=1018).map(k=>[toM(...GEO[k]),PL[k].at]);
+  const solve=(idx)=>{ let A=[[0,0,0],[0,0,0],[0,0,0]], b=[0,0,0];
+    for(const [[e,n],xy] of P){ const v=[e,n,1]; for(let i=0;i<3;i++){ b[i]+=v[i]*xy[idx]; for(let j=0;j<3;j++) A[i][j]+=v[i]*v[j]; } }
+    for(let i=0;i<3;i++){ let p=i; for(let r=i+1;r<3;r++) if(Math.abs(A[r][i])>Math.abs(A[p][i])) p=r; [A[i],A[p]]=[A[p],A[i]]; [b[i],b[p]]=[b[p],b[i]];
+      for(let r=0;r<3;r++) if(r!==i){ const f=A[r][i]/A[i][i]; for(let c=i;c<3;c++) A[r][c]-=f*A[i][c]; b[r]-=f*b[i]; } }
+    return b.map((x,i)=>x/A[i][i]); };
+  const X=solve(0), Y=solve(1); return {X,Y,scale:Math.sqrt(Math.abs(X[0]*Y[1]-X[1]*Y[0]))}; })();
+const geoToMap=(lat,lng)=>{ const [e,n]=toM(lat,lng); return [GEO_FIT.X[0]*e+GEO_FIT.X[1]*n+GEO_FIT.X[2], GEO_FIT.Y[0]*e+GEO_FIT.Y[1]*n+GEO_FIT.Y[2]]; };
+let myPos=null, locWatch=null, locFirst=true;
+function nearestPlace(lat,lng){ let best=null, bd=1e9; const [e,n]=toM(lat,lng);
+  for(const k in GEO){ if(![...fromSel.options].some(o=>o.value===k)) continue; const [e2,n2]=toM(...GEO[k]); const d=Math.hypot(e-e2,n-n2); if(d<bd){bd=d;best=k;} }
+  return {k:best,d:bd}; }
 function mailHref(f,t,office,isRoute,fromName){
   const route = (f&&t) ? `${fromName||PL[f].n} to ${office||PL[t].n}` : "";
   const subject = isRoute ? `Laney directions: problem with route (${route})` : "Laney directions feedback";
@@ -1632,7 +1659,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T13:30:32";
+const PAGE_VERSION="2026-12-17T13:39:01";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1930,6 +1957,42 @@ window.addEventListener("hashchange",()=>{ readHash(); update(); });
   if(t && PL[t]) toSel.value=t;
   else if(t && parseRoom(t) && !parseRoom(t).bad){ document.getElementById("toRoom").value=t; setRoom("to"); }
   update();
+})();
+(function setupLocate(){
+  if(!LOC_ON) return;
+  const box=document.getElementById("locBox"), go=document.getElementById("locGo"), stop=document.getElementById("locStop"),
+        msg=document.getElementById("locMsg"), mark=document.getElementById("locMark"), send=document.getElementById("locSend");
+  box.hidden=false;
+  if(!("geolocation" in navigator)){ msg.textContent="This phone or browser can't share its location."; go.disabled=true; return; }
+  const say=t=>{ msg.textContent=t; };
+  const end=()=>{ if(locWatch!==null) navigator.geolocation.clearWatch(locWatch); locWatch=null; myPos=null; stop.hidden=true; mark.hidden=true; go.hidden=false;
+    say("Your location stays on your phone. It isn't sent to anyone."); drawMap(...lastDraw); };
+  go.addEventListener("click",()=>{
+    locFirst=true; say("Finding you… (your phone may ask to allow location)");
+    locWatch=navigator.geolocation.watchPosition(p=>{
+      myPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,t:p.timestamp};
+      go.hidden=true; stop.hidden=false; mark.hidden=false;
+      const nb=nearestPlace(myPos.lat,myPos.lng);
+      if(locFirst){ locFirst=false;
+        if(nb.d>250){ say("You're not on campus yet. Use Open in Maps to get here."); }
+        else { clearRoom("from"); fromSel.value=nb.k; altBack=null; update();
+          say(`Looks like you're near ${nameOf(nb.k)}. Not right? Change it below. (GPS is within about ${Math.round(myPos.acc*3.28)} ft.)`); }
+      }
+      drawMap(...lastDraw);
+    },err=>{
+      say(err.code===1?"Location is turned off for this site. You can allow it in your phone's settings, or pick where you are below.":"Couldn't find your location. Try again outside, or pick where you are below.");
+      if(locWatch!==null) navigator.geolocation.clearWatch(locWatch); locWatch=null;
+    },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  });
+  stop.addEventListener("click",end);
+  send.addEventListener("click",()=>{
+    if(!myPos){ return; }
+    const lbl=document.getElementById("locLabel").value.trim()||"(not described)";
+    const q=geoToMap(myPos.lat,myPos.lng), nb=nearestPlace(myPos.lat,myPos.lng);
+    const when=new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
+    const body=`Spot: ${lbl}\nGPS: ${myPos.lat.toFixed(6)}, ${myPos.lng.toFixed(6)}\nAccuracy: about ${Math.round(myPos.acc*3.28)} ft\nApp's map point: ${Math.round(q[0])}, ${Math.round(q[1])}\nNearest building (by GPS): ${nb.k?nameOf(nb.k):"?"} (${Math.round(nb.d*3.28)} ft)\nTime: ${when}\n\nNote: `;
+    send.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Laney directions: calibration spot - "+lbl)}&body=${encodeURIComponent(body)}`;
+  });
 })();
 </script>
 </body>
