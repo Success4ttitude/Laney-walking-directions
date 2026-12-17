@@ -89,6 +89,7 @@
   .navs{font-size:12.5px;color:var(--muted);margin-top:8px}
   .qb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .qb .qbtn:last-child:nth-child(odd){grid-column:1 / -1}
+  #quick{border:2px solid var(--green);background:#f3f8f4}
   .qbtn{min-height:58px;border-radius:12px;border:1px solid #cfc8b8;background:#fff;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;line-height:1.15}
   .qbtn span{font-size:18px}
   .qbtn.on{background:var(--green);border-color:var(--green);color:#fff}
@@ -199,7 +200,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 5:34 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 5:45 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1163,7 +1164,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T17:34:49";
+const PAGE_VERSION="2026-12-16T17:45:59";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
