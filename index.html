@@ -249,7 +249,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 6:41 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 6:48 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -559,8 +559,8 @@ const CHAINS = [
   ["WS","STP"],["WG","GNP"],
   ["W1","ELW","R1a","GCX","R1b","R1c","R1d"],
   ["R1a","R2a","FCX","R3a","R4a"],
-  ["R1b","R2b","STU","R3b","R4b","R5b","R6b"],
-  ["R1c","R2c","R3c","R4c","R5c","R6c"],
+  ["R1b","R2b","STU","R3b","R4b"],["R5b","R6b"],   // no walkway between the Bistro and the construction (wall)
+  ["R1c","R2c","R3c","R4c"],["R5c","R6c"],   // no walkway between the construction and the B Building (wall)
   ["R2a","R2b","R2c","TOW","R2d","R2e"],
   ["R2b","P"],["R2c","P"],["R3b","P"],["R3c","P"],
   ["R3a","R3b","GYM","R3c","CBL","R3d","FOR","ELE","R3e"],
@@ -856,6 +856,8 @@ function drawMap(route, from, to){
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#c9ccd1" stroke-width="22"/>`;
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>`;
   s+=`<g><circle cx="715" cy="98" r="17" fill="#2a6f97" stroke="#fff" stroke-width="2"/>${svgText(715,99,"🚐",17,"#fff")}</g>`+svgText(715,132,"Shuttle",14,"#2a4f66",800);
+  // walls: no walking between the construction by the channel and the Bistro or the B Building
+  for(const x of [475,630]) s+=`<rect x="${x}" y="688" width="25" height="142" fill="#3f444b"/>`;
   s+=`<g><line x1="715" y1="200" x2="715" y2="162" stroke="#5b6672" stroke-width="3"/><path d="M716 162 L740 169 L716 176 Z" fill="#c62828"/><circle cx="715" cy="201" r="4" fill="#5b6672"/></g>`+svgText(758,196,"Flagpole",13,"#3b4550",700);
   // route
   if (route){
@@ -1484,7 +1486,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T06:41:46";
+const PAGE_VERSION="2026-12-17T06:48:59";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
