@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 1:46 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 1:50 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1039,7 +1039,7 @@ const toM=(lat,lng)=>[(lng-GEO0[1])*M_LNG,(lat-GEO0[0])*M_LAT];
 // Fit the drawing to real GPS using the building points both maps share (least squares: x = a·e + b·n + c)
 // Spots Joyce marked on campus: [lat, lng, map x, map y, what it is]. These count much more than the estimated building points.
 const CALIB=[
-  [37.796056,-122.263945,225,152,"Math Lab, west end, middle of the room (G Building, 2nd floor; Dec 17, 2026)"]
+  [37.796056,-122.263945,225,152,"Math Lab, west end, halfway between the courtyard windows and the back wall (G Building, 2nd floor; Dec 17, 2026)"]
 ];
 const CALIB_W=6;
 const GEO_FIT=(()=>{ const P=Object.keys(GEO).filter(k=>PL[k]&&PL[k].at&&PL[k].g==="b"&&PL[k].at[0]>=170&&PL[k].at[0]<=960&&PL[k].at[1]>=48&&PL[k].at[1]<=1018).map(k=>[toM(...GEO[k]),PL[k].at,1]).concat(CALIB.map(c=>[toM(c[0],c[1]),[c[2],c[3]],CALIB_W]));
@@ -1052,7 +1052,7 @@ const GEO_FIT=(()=>{ const P=Object.keys(GEO).filter(k=>PL[k]&&PL[k].at&&PL[k].g
 const geoToMap=(lat,lng)=>{ const [e,n]=toM(lat,lng); return [GEO_FIT.X[0]*e+GEO_FIT.X[1]*n+GEO_FIT.X[2], GEO_FIT.Y[0]*e+GEO_FIT.Y[1]*n+GEO_FIT.Y[2]]; };
 let myPos=null, locWatch=null, locFirst=true;
 function nearestPlace(lat,lng){ let best=null, bd=1e9; const [e,n]=toM(lat,lng);
-  for(const k in GEO){ if(!PL[k]||PL[k].g!=="b"||![...fromSel.options].some(o=>o.value===k)) continue; const [e2,n2]=toM(...GEO[k]); const d=Math.hypot(e-e2,n-n2); if(d<bd){bd=d;best=k;} }
+  for(const k in GEO){ if(!PL[k]||(PL[k].g!=="b"&&PL[k].g!=="e")||![...fromSel.options].some(o=>o.value===k)) continue; const [e2,n2]=toM(...GEO[k]); const d=Math.hypot(e-e2,n-n2); if(d<bd){bd=d;best=k;} }
   return {k:best,d:bd}; }
 function mailHref(f,t,office,isRoute,fromName){
   const route = (f&&t) ? `${fromName||PL[f].n} to ${office||PL[t].n}` : "";
@@ -1664,7 +1664,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T13:46:22";
+const PAGE_VERSION="2026-12-17T13:50:28";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
