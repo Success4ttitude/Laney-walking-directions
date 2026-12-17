@@ -224,7 +224,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 10:04 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 10:08 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -485,7 +485,7 @@ const PL = {
   BUSS:{n:"10th St bus stop (62), across the street",at:[992,105],c:[992,105],g:"t"},
   FTK:{n:"Food truck",at:[600,65],c:[600,30],g:"t"},
   BUSO:{n:"Oak St bus stop (62, 96)",at:[425,-100],c:[425,-100],g:"t"},
-  SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"For current Peralta students (bring your Peralta student ID). Faculty and staff: check peralta.edu/shuttle. Shuttle to College of Alameda (every 30 min, 7:30 AM to 5:00 PM) and to Berkeley City College or Merritt College (7:30 AM to 4:50 PM, about every 50 min). Last shuttles back to Laney leave at 5:25 PM. Runs Monday – Thursday, 7:30 AM – 5:25 PM, while school is in session. Fall 2026 times from peralta.edu/shuttle."},
+  SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"For current Peralta students (bring your Peralta student ID). Faculty and staff: check peralta.edu/shuttle. Shuttle to College of Alameda (every 30 min, 7:30 AM to 5:00 PM) and to Berkeley City College or Merritt College (7:30 AM to 4:50 PM, about every 50 min). Last shuttles back to Laney leave at 5:25 PM. Runs Monday – Thursday, 7:30 AM – 5:25 PM, while school is in session. Fall 2026 times from peralta.edu/shuttle."},
   ELW:{n:"Elevator (northwest, by the G Building)",at:[290,225],c:[305,262],g:"e"},
   ELE:{n:"Elevator (east, by the Forum)",at:[905,532],c:[878,565],g:"e"},
   ELS:{n:"Elevator (southwest, by the E Building)",at:[322,678],c:[338,660],g:"e"}
@@ -1018,18 +1018,18 @@ const FOOD=[
 ];
 // Peralta shuttle, Fall 2026 (from peralta.edu/shuttle): [leaves Laney, leaves the other college]
 const SHUTTLE={
-  coa:{name:"College of Alameda",ride:"about 10 min ride",stop:"On the cul-de-sac section of Campus Loop Road, near Cougar Village and Building H",t:[["7:30 AM","7:45 AM"],["8:00 AM","8:15 AM"],["8:30 AM","8:45 AM"],["9:00 AM","9:15 AM"],["9:30 AM","9:45 AM"],["10:00 AM","10:15 AM"],["10:30 AM","10:45 AM"],["11:00 AM","11:15 AM"],["11:30 AM","11:45 AM"],["12:00 PM","12:15 PM"],["12:30 PM","12:45 PM"],["1:00 PM","1:15 PM"],["1:30 PM","1:45 PM"],["2:00 PM","2:15 PM"],["2:30 PM","2:45 PM"],["3:00 PM","3:15 PM"],["3:30 PM","3:45 PM"],["4:00 PM","4:15 PM"],["4:30 PM","4:45 PM"],["5:00 PM","5:25 PM"]]},
+  coa:{name:"College of Alameda",ride:"about 10 min ride",stop:"On the cul-de-sac section of Campus Loop Road, near Cougar Village and Building H",t:[["7:30 AM","7:45 AM"],["8:00 AM","8:15 AM"],["8:30 AM","8:45 AM"],["9:00 AM","9:15 AM"],["9:30 AM","9:45 AM"],["10:00 AM","10:15 AM"],["10:30 AM","10:45 AM"],["11:00 AM","11:15 AM"],["11:30 AM","11:45 AM"],["12:00 PM","12:15 PM"],["12:30 PM","12:45 PM"],["1:00 PM","1:15 PM"],["1:30 PM","1:45 PM"],["2:00 PM","2:15 PM"],["2:30 PM","2:45 PM"],["3:00 PM","3:15 PM"],["3:30 PM","3:45 PM"],["4:00 PM","4:15 PM"],["4:30 PM","4:45 PM"],["5:00 PM","5:25 PM"]]},
   bcc:{name:"Berkeley City College",ride:"about 20 min ride",stop:"In front of the main entrance on Center Street"},
   mer:{name:"Merritt College",ride:"about 20 min ride",stop:"At the regular bus stop on Margie Lane, just off Campus Drive"}
 };
-SHUTTLE.bcc.t=SHUTTLE.mer.t=[["7:30 AM","7:55 AM"],["8:20 AM","8:45 AM"],["9:10 AM","9:35 AM"],["10:00 AM","10:25 AM"],["10:50 AM","11:15 AM"],["11:40 AM","12:05 PM"],["12:30 PM","12:55 PM"],["1:20 PM","1:45 PM"],["2:10 PM","2:35 PM"],["3:00 PM","3:25 PM"],["3:50 PM","4:15 PM"],["4:50 PM","5:25 PM"]];
+SHUTTLE.bcc.t=SHUTTLE.mer.t=[["7:30 AM","7:55 AM"],["8:20 AM","8:45 AM"],["9:10 AM","9:35 AM"],["10:00 AM","10:25 AM"],["10:50 AM","11:15 AM"],["11:40 AM","12:05 PM"],["12:30 PM","12:55 PM"],["1:20 PM","1:45 PM"],["2:10 PM","2:35 PM"],["3:00 PM","3:25 PM"],["3:50 PM","4:15 PM"],["4:50 PM","5:25 PM"]];
 function shuttleTable(k){ const c=SHUTTLE[k];
   return `<div class="sched"><b>${c.name} (${c.ride})</b><div class="shstop">Stop at ${c.name}: ${c.stop}</div><table><tr><th>Leaves Laney</th><th>Leaves ${c.name}</th></tr>${c.t.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table></div>`; }
 const STOPS=[
   {id:"BUSN",n:"10th St bus stop, campus side",d:"AC Transit 62 · Just around the corner from Fallon St"},
   {id:"BUSS",n:"10th St bus stop, across the street",d:"AC Transit 62 · Across 10th St from the campus-side stop"},
   {id:"BUSO",n:"Oak St bus stop",d:"AC Transit 62, 96 · On Oak St near 8th St, behind Lake Merritt BART"},
-  {id:"SHP",n:"Peralta Shuttle stop",d:"To College of Alameda, Berkeley City College and Merritt College · Mon–Thu · By the flagpole",more:"<p><b>Who can ride:</b> current Peralta students. Faculty and staff: check <a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>peralta.edu/shuttle</a>.</p><p><b>When:</b> Monday – Thursday, 7:30 AM – 5:25 PM, while school is in session (Fall 2026).</p><p><b>How to board:</b> show your Peralta student ID to the driver, and use your phone to create a “Smart-tag” QR code that logs you on the bus.</p><p><b>Where are you going?</b></p><div class='chips shutchips'><button type='button' class='chip' data-shut='coa'>College of Alameda</button><button type='button' class='chip' data-shut='bcc'>Berkeley City College</button><button type='button' class='chip' data-shut='mer'>Merritt College</button></div><div class='shuttbl'></div><p><a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>Peralta shuttle page</a> for any changes.</p>"},
+  {id:"SHP",n:"Peralta Shuttle stop",d:"To College of Alameda, Berkeley City College and Merritt College · Mon–Thu · By the flagpole",more:"<p><b>Who can ride:</b> current Peralta students. Faculty and staff: check <a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>peralta.edu/shuttle</a>.</p><p><b>When:</b> Monday – Thursday, 7:30 AM – 5:25 PM, while school is in session (Fall 2026).</p><p><b>How to board:</b> show your Peralta student ID to the driver, and use your phone to create a “Smart-tag” QR code that logs you on the bus.</p><p><b>Where are you going?</b></p><div class='chips shutchips'><button type='button' class='chip' data-shut='coa'>College of Alameda</button><button type='button' class='chip' data-shut='bcc'>Berkeley City College</button><button type='button' class='chip' data-shut='mer'>Merritt College</button></div><div class='shuttbl'></div><p><a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>Peralta shuttle page</a> for any changes.</p>"},
   {id:"BARTS",n:"Lake Merritt BART station",d:"BART Blue, Green and Orange lines · Across Fallon St from the G Building"}
 ];
 /* ---------- Suggest a place form ---------- */
@@ -1322,7 +1322,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T22:04:58";
+const PAGE_VERSION="2026-12-16T22:08:51";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
