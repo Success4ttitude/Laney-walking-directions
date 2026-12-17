@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 8:56 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 9:03 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -441,7 +441,7 @@ const J = {
 const PL = {
   WEL:{n:"Welcome Center",at:[800,150],c:[865,150],g:"b"},
   ACX:{n:"A Building",at:[800,300],c:[868,350],g:"b",floors:"1st floor: Admissions & Records, Adult Education, Bookstore, Business Office, EOPS / CARE / NextUp / CalWORKs, Tutoring Center. 2nd floor: Cashier's Office, Financial Aid, Gateway to College."},
-  TOW:{n:"Laney Tower",at:[722,378],c:[750,330],g:"b"},
+  TOW:{n:"Laney Tower",at:[722,378],c:[750,330],g:"b",floors:"8th floor: ASLC / Student Clubs (T-850), Meditation & Prayer Room, Lactation Room."},
   LIB:{n:"Library",at:[800,455],c:[722,456],g:"b",floors:"Loan desk: main floor, where you enter. Counseling and the Transfer Center: 3rd floor."},
   STU:{n:"Student Center",at:[490,455],c:[412,456],g:"b",floors:"You enter on the 2nd floor (cafeteria level). 1st floor: Office of the Exec. Vice President. 2nd: Cafeteria / Food Pantry, US Bank ATM. 3rd: A²MEND, Queer Community Center, Umoja-UBAKA. 4th: AAPI LEAD, ASLC / Clubs, Eagles Nest Basic Needs Center, Student Life, Wellness Center, UCRC, Puente."},
   GYM:{n:"Gymnasium",at:[565,532],c:[565,606],g:"b",floors:"Basketball court."},
@@ -487,9 +487,9 @@ const OFFICES = [
   ["Counseling","LIB","3rd floor",""],["Library loan desk","LIB","main floor, where you enter",""],["Transfer Center","LIB","3rd floor",""],
   ["Office of the Exec. Vice President","STU","1st floor",""],["Cafeteria / Food Service","STU","2nd floor",""],["Food Pantry","STU","2nd floor",""],["US Bank ATM","STU","2nd floor",""],
   ["A²MEND","STU","3rd floor",""],["Queer Community Center (QCC)","STU","3rd floor",""],["Umoja-UBAKA","STU","3rd floor",""],
-  ["AAPI LEAD","STU","4th floor",""],["ASLC / Student Clubs","TOW","",""],["Basic Needs / Eagle's Nest","STU","4th floor",""],
+  ["AAPI LEAD","STU","4th floor",""],["ASLC / Student Clubs","TOW","8th floor","T850"],["Lactation Room","TOW","8th floor, across from ASLC (T-850)",""],["Basic Needs / Eagle's Nest","STU","4th floor",""],
   ["Student Activities & Campus Life","STU","4th floor (Room 412)",""],["Wellness Center","STU","4th floor",""],["Undocumented Community Resource Center (UCRC)","STU","4th floor",""],
-  ["Puente","STU","4th floor",""],["Meditation & Prayer Room","STU","4th floor (Room 417)",""],["Peralta Student Health Clinic","STU","4th floor (Room 410)",""],
+  ["Puente","STU","4th floor",""],["Meditation & Prayer Room","TOW","8th floor, across from ASLC (T-850)",""],["Peralta Student Health Clinic","STU","4th floor (Room 410)",""],
   ["Restoring Our Communities (ROC)","EEN","2nd floor","E203"],["Student Accessibility Services (SAS)","EEN","2nd floor","E251"],
   ["Employment Services Center","EEN","2nd floor","E257"],["Veteran Resource Center (VRC)","EEN","2nd floor","E260"],["High Tech Center (SAS)","EEN","2nd floor","E261"],
   ["Culinary Arts: cooking","EEN","lower level","E100"],["Culinary Arts office","EEN","lower level","E107"],["Culinary Arts: baking","EEN","lower level","E110"],
@@ -912,7 +912,7 @@ const ROOMS={
   F:"F150 F160 F170 F170A F170C F170D F200 F201 F202 F203 F204 F205 F251 F252 F253 F254 F255",
   FH:"FH126 FH209B",
   G:"G100 G130 G150 G153 G160 G161 G174 G181 G189 G201 G203 G205 G206 G207 G209 G233 G239 G240 G246 G266 G270 G271 G272 G273 G274",
-  T:"T104 T210 T212 T213 T250 T301"
+  T:"T104 T210 T212 T213 T250 T301 T850"
 };
 const LETTER_NAME={A:"A Building",AC:"Art Center",B:"B Building",C:"C Building",D:"D Building",E:"E Building",EV:"Eagle Village",F:"F Building",FH:"Fieldhouse",G:"G Building",T:"Laney Tower"};
 const ord=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
@@ -1087,7 +1087,7 @@ document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{ q
 
 /* ---------- Type-ahead search ---------- */
 const ALIAS={WEL:"visitor new student start info information photo id",STU:"food eat lunch cafeteria",LIB:"books study",GNP:"parking car visitor",STP:"parking car",EVP:"parking",BUSN:"bus 62",BUSS:"bus 62",BUSO:"bus 62 96 oak",FTK:"food eat lunch vendor",SHP:"bus shuttle",BARTS:"train bart",GYM:"basketball sports",FH:"athletics sports",BIS:"food restaurant eat",ELW:"elevator accessible",ELE:"elevator accessible",ELS:"elevator accessible"};
-const OALIAS={"Cafeteria / Food Service":"food eat lunch breakfast","Food Pantry":"food groceries free","Laney Bistro (restaurant)":"food eat dinner","Welcome Center & Photo ID":"visitor new info information photo id start","Peralta Student Health Clinic":"doctor nurse medical health","Bookstore (Peralta Campus Store)":"books textbooks","Campus Store (Bookstore)":"books textbooks","Meditation & Prayer Room":"pray quiet","Wellness Center":"mental health counseling","US Bank ATM":"money cash bank","Visitor / general parking":"car park","A²MEND":"amend a2mend african american male education network","Fallon St bus stop (AC Transit)":"bus bart ac transit"};
+const OALIAS={"Cafeteria / Food Service":"food eat lunch breakfast","Food Pantry":"food groceries free","Laney Bistro (restaurant)":"food eat dinner","Welcome Center & Photo ID":"visitor new info information photo id start","Peralta Student Health Clinic":"doctor nurse medical health","Bookstore (Peralta Campus Store)":"books textbooks","Campus Store (Bookstore)":"books textbooks","Meditation & Prayer Room":"pray quiet","Lactation Room":"nursing pump baby","Wellness Center":"mental health counseling","US Bank ATM":"money cash bank","Visitor / general parking":"car park","A²MEND":"amend a2mend african american male education network","Fallon St bus stop (AC Transit)":"bus bart ac transit"};
 const norm=x=>(x||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 const SEARCH=[];
 (function buildIndex(){
@@ -1244,7 +1244,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T20:56:39";
+const PAGE_VERSION="2026-12-16T21:03:56";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1354,7 +1354,8 @@ function update(){
   }
   else if(!tr && office){ const last=steps[steps.length-1];
     const fl=floor||"";
-    last.d = (fl && !/^1st|^lower|^main/.test(fl) ? `Go up to the ${fl.replace(/ \(.*\)/,"")} (stairs or elevator)` : (fl?(/^main/.test(fl)?"Go inside; it's on the main floor":`Stay on the ${fl.split(",")[0]}`):"Go inside")) + (oroom?` and look for room ${fmtRoom(oroom)}.`:` and look for ${office}.`)
+    const flMain=fl.split(",")[0], flRest=fl.includes(",")?fl.slice(fl.indexOf(",")+1).trim():"";
+    last.d = (fl && !/^1st|^lower|^main/.test(fl) ? `Go up to the ${flMain.replace(/ \(.*\)/,"")} (stairs or elevator)` : (fl?(/^main/.test(fl)?"Go inside; it's on the main floor":`Stay on the ${flMain}`):"Go inside")) + (oroom?` and look for room ${fmtRoom(oroom)}.`:` and look for ${office}${flRest?", "+flRest.replace(/\.$/,""):""}.`)
       + (/Room \d+/.test(fl)?" "+fl.match(/Room \d+/)[0]+".":"");
     if(/^main/.test(fl)) last.d=`Go inside. The ${office.replace(/^Library /,"")} is on the main floor, where you enter.`; }
   if(tr){ const last=steps[steps.length-1];
