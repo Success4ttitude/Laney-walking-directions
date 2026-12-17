@@ -248,7 +248,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 5:57 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 6:01 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -307,7 +307,7 @@
       <button type="button" class="qbtn" data-q="bus" aria-expanded="false"><span>🚌</span>Taking the bus?</button>
       <button type="button" class="qbtn" data-q="water" aria-expanded="false"><span>💧</span>Need water?</button>
       <button type="button" class="qbtn" data-q="restroom" aria-expanded="false"><span>🚻</span>Need a restroom?</button>
-      <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🎮</span>Take a break</button>
+      <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🚶 🎮</span>Take a break</button>
     </div>
     <div id="qpanel"></div>
     <span class="missing" style="margin-top:10px">Know where something is that's not listed? <a href="#suggest" onclick="openSuggest();return false;">Suggest a location</a></span>
@@ -1455,7 +1455,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T05:57:18";
+const PAGE_VERSION="2026-12-17T06:01:11";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
