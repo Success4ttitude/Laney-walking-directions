@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 7:40 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 8:20 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -407,14 +407,14 @@ const J = {
   R1c:[645,225,"the corner of the Theater site and Laney Tower"],
   R1d:[800,225,"the corner of the A Building near Laney Tower"],
   R2a:[335,378,"the northwest corner of the Student Center"],
-  R2b:[490,378,"the northwest corner of the central plaza"],
-  R2c:[645,378,"the northeast corner of the central plaza"],
+  R2b:[490,378,"the northwest corner of the quad"],
+  R2c:[645,378,"the northeast corner of the quad"],
   R2d:[800,378,"the corner of the Library and the A Building"],
   R2e:[950,378,"the 10th St sidewalk at the A Building"],
-  P:[565,455,"the center of the plaza"],
+  P:[565,455,"the center of the quad"],
   R3a:[335,532,"the southwest corner of the Student Center"],
-  R3b:[490,532,"the southwest corner of the plaza"],
-  R3c:[645,532,"the southeast corner of the plaza"],
+  R3b:[490,532,"the southwest corner of the quad"],
+  R3c:[645,532,"the southeast corner of the quad"],
   R3d:[800,532,"the corner of the Library and the Forum"],
   R3e:[950,532,"the 10th St sidewalk by the Forum"],
   R4a:[335,678,"the corner of the D Building and the E Building"],
@@ -468,6 +468,7 @@ const PL = {
   BARTS:{n:"Lake Merritt BART station",at:[641,-86],c:[520,-82],g:"t"},
   BUSN:{n:"10th St bus stop (62), campus side",at:[950,105],c:[950,105],g:"t"},
   BUSS:{n:"10th St bus stop (62), across the street",at:[992,105],c:[992,105],g:"t"},
+  FTK:{n:"Food truck",at:[600,65],c:[600,30],g:"t"},
   BUSO:{n:"Oak St bus stop (62, 96)",at:[425,-100],c:[425,-100],g:"t"},
   SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"Free shuttle to Berkeley City College, College of Alameda and Merritt College, about every 30 minutes."},
   ELW:{n:"Elevator (northwest, by the G Building)",at:[290,225],c:[305,262],g:"e"},
@@ -507,7 +508,7 @@ const VISITOR_TOP=["Welcome Center & Photo ID","Admissions & Records","Financial
 
 // Walkway chains: consecutive ids are connected
 const CHAINS = [
-  ["F1","BART","F2","F3","F4"],["BARTS","F2"],
+  ["F1","BART","FTK","F2","F3","F4"],["BARTS","F2"],
   ["F2","SH","R1c"],["SH","SHP"],
   ["F3","WEL","R1d","ACX","R2d","LIB","R3d","R4d"],
   ["F4","BUSN","E1","R2e","R3e","R4e","R5e","E6","S3"],["BUSN","BUSS"],["BARTS","OK1","BUSO"],
@@ -582,12 +583,12 @@ function shortest(s,t){
 }
 
 /* ---------- Directions ---------- */
-const nameOf = id => PL[id] ? (PL[id].g==="b"||PL[id].g==="o" ? "the "+PL[id].n.replace(/^the /,"") : PL[id].g==="e" ? "the e"+PL[id].n.slice(1) : /bus stop/.test(PL[id].n) ? "the "+PL[id].n : PL[id].n) : J[id][2];
+const nameOf = id => PL[id] ? (PL[id].g==="b"||PL[id].g==="o" ? "the "+PL[id].n.replace(/^the /,"") : PL[id].g==="e" ? "the e"+PL[id].n.slice(1) : /bus stop|^Food truck/.test(PL[id].n) ? "the "+PL[id].n.replace(/^Food/,"food") : PL[id].n) : J[id][2];
 const plain = id => PL[id] ? PL[id].n : J[id][2];
 function heading(a,b){ const dx=pos[b][0]-pos[a][0], dy=pos[b][1]-pos[a][1], L=Math.hypot(dx,dy); return [dx/L,dy/L]; }
 function towardWord(h){
   const [x,y]=h;
-  if (Math.abs(x)>0.35 && Math.abs(y)>0.35) return "diagonally across the plaza";
+  if (Math.abs(x)>0.35 && Math.abs(y)>0.35) return "diagonally across the quad";
   if (Math.abs(y)>=Math.abs(x)) return y<0 ? "toward Fallon St" : "toward the Lake Channel";
   return x>0 ? "toward 10th St" : "toward 7th St";
 }
@@ -663,7 +664,7 @@ const BLD = [
   ["TOW","p",[655,365,790,245,790,365],"Tower","#1d4f73"],
   ["FCX","r",[200,320,125,275],"F","#1d4f73"],
   ["STU","r",[350,392,125,128],"Student\nCenter","#1d4f73"],
-  [null,"r",[500,392,135,128],"Plaza","#c98d63"],
+  [null,"r",[500,392,135,128],"Quad","#c98d63"],
   ["LIB","r",[655,392,135,128],"Library","#1d4f73"],
   ["DBL","p",[355,668,475,548,475,668],"D","#1d4f73"],
   ["GYM","r",[500,545,130,123],"Gym","#1d4f73"],
@@ -965,6 +966,7 @@ const FOOD=[
   {id:"WEL",n:"Foodture Hot Meals",w:"Welcome Center, Room A-101",h:"",d:"Affordable chef-made hot meals, about $5."},
   {id:"BIS",n:"Laney Bistro",w:"E Building, Room E-116 (ground level, faces the channel)",h:"Wed & Thu, 5–6:30pm",d:"Sit-down restaurant run by culinary arts classes."},
   {id:"STU",n:"Food Pantry (free groceries)",w:"Student Center, 2nd floor (where you enter)",h:"",d:"Run by the Eagle's Nest Basic Needs Center."},
+  {id:"FTK",n:"Food truck",w:"Fallon St, next to the crosswalk by the G Building",h:"",d:"A small food vendor truck that pulls up here."},
   {id:"STU",n:"Eagle's Nest Community Lunch",w:"Student Center, 4th floor",h:"",d:"Free community lunch from the Basic Needs Center. Check with them for days."}
 ];
 const STOPS=[
@@ -1084,7 +1086,7 @@ function renderQuick(){
 document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{ quick = quick===b.dataset.q ? "" : b.dataset.q; renderQuick(); }));
 
 /* ---------- Type-ahead search ---------- */
-const ALIAS={WEL:"visitor new student start info information photo id",STU:"food eat lunch cafeteria",LIB:"books study",GNP:"parking car visitor",STP:"parking car",EVP:"parking",BUSN:"bus 62",BUSS:"bus 62",BUSO:"bus 62 96 oak",SHP:"bus shuttle",BARTS:"train bart",GYM:"basketball sports",FH:"athletics sports",BIS:"food restaurant eat",ELW:"elevator accessible",ELE:"elevator accessible",ELS:"elevator accessible"};
+const ALIAS={WEL:"visitor new student start info information photo id",STU:"food eat lunch cafeteria",LIB:"books study",GNP:"parking car visitor",STP:"parking car",EVP:"parking",BUSN:"bus 62",BUSS:"bus 62",BUSO:"bus 62 96 oak",FTK:"food eat lunch vendor",SHP:"bus shuttle",BARTS:"train bart",GYM:"basketball sports",FH:"athletics sports",BIS:"food restaurant eat",ELW:"elevator accessible",ELE:"elevator accessible",ELS:"elevator accessible"};
 const OALIAS={"Cafeteria / Food Service":"food eat lunch breakfast","Food Pantry":"food groceries free","Laney Bistro (restaurant)":"food eat dinner","Welcome Center & Photo ID":"visitor new info information photo id start","Peralta Student Health Clinic":"doctor nurse medical health","Bookstore (Peralta Campus Store)":"books textbooks","Campus Store (Bookstore)":"books textbooks","Meditation & Prayer Room":"pray quiet","Wellness Center":"mental health counseling","US Bank ATM":"money cash bank","Visitor / general parking":"car park","A²MEND":"amend a2mend african american male education network","Fallon St bus stop (AC Transit)":"bus bart ac transit"};
 const norm=x=>(x||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 const SEARCH=[];
@@ -1242,7 +1244,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T19:40:10";
+const PAGE_VERSION="2026-12-16T20:20:05";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1298,7 +1300,7 @@ const ELNOTE={
   ELE:"Downstairs, the elevator door faces the Gym and the staff parking lot."
 };
 // Which side of the building the entrance is on (from Joyce)
-const ENTRANCE={STU:"The entrance is on the Plaza side",LIB:"The entrance is on the A Building side"};
+const ENTRANCE={STU:"The entrance is on the quad side",LIB:"The entrance is on the A Building side"};
 // Buildings where the main entrance is not on the 1st floor
 const ENTRY_FLOOR={STU:2};
 function floorMove(b,n){   // n = floor number; returns how to get there from the entrance
