@@ -121,6 +121,9 @@
   .qmore .btns{margin-top:8px}
   .app{margin-top:12px;padding:12px;border-radius:10px;background:#fff8e6;border:1px solid #f0dfae;font-size:14px;line-height:1.45}
   .app .btn{margin-top:8px}
+  #feedback .tip{font-size:13px;margin:8px 0 10px}
+  .sdet{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  .sdet summary{cursor:pointer;font-weight:700;color:var(--green);font-size:14.5px;line-height:1.4}
   #suggest h2{margin:0 0 4px;font-size:17px}
   #suggest p{margin:0 0 6px;font-size:14.5px;color:var(--muted);line-height:1.45}
   #suggest label{margin-top:10px}
@@ -228,7 +231,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 4:19 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 4:58 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -346,9 +349,24 @@
     <p class="tip"><b>Keep it on your Home Screen:</b> open the link in Safari (iPhone) or Chrome (Android), tap Share or the ⋮ menu, then choose <b>Add to Home Screen</b>. It will open like an app.<br><b>Post it on campus:</b> pick "Start from here" with a room or building chosen under "I'm at", then press and hold the QR to save it and print it. Anyone who scans it starts at that spot.</p>
   </div>
 
-  <div class="card" id="suggest">
-    <h2>Know a place that should be here?</h2>
-    <p>Tell Joyce where something is, like a water bottle filler, restroom, vending machine or office, and it can be added for everyone.</p>
+  <div class="card" id="feedback">
+    <h2>Something missing or moved?</h2>
+    <p>Offices move and paths close. Please let Joyce know if:</p>
+    <ul class="fb">
+      <li>A place you need <b>isn't on the list</b></li>
+      <li>An office or room <b>has moved</b></li>
+      <li>A step is <b>wrong</b>, or a path is <b>closed</b></li>
+      <li>You have an <b>idea</b> to make this better</li>
+    </ul>
+    <p>Tap the button to send an email. If you've picked a route, it's added to your email automatically.</p>
+    <div class="btns">
+      <a class="btn" id="mail" href="mailto:joyce@success4ttitude.com?subject=Laney%20directions%20feedback">Email Joyce</a>
+      <button class="btn ghost" id="copy" type="button">Copy email address</button>
+    </div>
+    <p class="addr">joyce@success4ttitude.com</p>
+    <details id="suggest" class="sdet">
+      <summary>Know a place that should be here?</summary>
+      <p style="margin-top:6px">Tell Joyce where something is, like a water bottle filler, restroom, vending machine or office, and it can be added for everyone.</p>
     <form id="sform">
       <label for="sType">What is it?</label>
       <select id="sType">
@@ -369,23 +387,7 @@
       <div class="btns" style="margin-top:12px"><button class="btn" type="submit">Send to Joyce</button><button class="btn ghost" type="button" id="sCopy">Copy as text</button></div>
       <p class="tip" id="sMsg">This opens your email app with the details filled in. If it doesn't open, tap "Copy as text" and email it to joyce@success4ttitude.com.</p>
     </form>
-  </div>
-
-  <div class="card" id="feedback">
-    <h2>Something missing or moved?</h2>
-    <p>Offices move and paths close. Please let Joyce know if:</p>
-    <ul class="fb">
-      <li>A place you need <b>isn't on the list</b></li>
-      <li>An office or room <b>has moved</b></li>
-      <li>A step is <b>wrong</b>, or a path is <b>closed</b></li>
-      <li>You have an <b>idea</b> to make this better</li>
-    </ul>
-    <p>Tap the button to send an email. If you've picked a route, it's added to your email automatically.</p>
-    <div class="btns">
-      <a class="btn" id="mail" href="mailto:joyce@success4ttitude.com?subject=Laney%20directions%20feedback">Email Joyce</a>
-      <button class="btn ghost" id="copy" type="button">Copy email address</button>
-    </div>
-    <p class="addr">joyce@success4ttitude.com</p>
+    </details>
   </div>
 
   <div class="card" id="free">
@@ -1061,7 +1063,8 @@ document.getElementById("sCopy").addEventListener("click",e=>{
 });
 function openSuggest(type){
   const t=document.getElementById("sType"); if(type) t.value=type;
-  document.getElementById("suggest").scrollIntoView({behavior:"smooth",block:"start"});
+  const d=document.getElementById("suggest"); d.open=true;
+  d.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 // Filtered water / bottle-filling stations: {id: building id, n: name, w: where in the building}
@@ -1329,7 +1332,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T04:19:05";
+const PAGE_VERSION="2026-12-17T04:58:11";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
