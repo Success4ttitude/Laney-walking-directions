@@ -133,6 +133,11 @@
   .welcome{border:0;background:#6b2d8f;color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.12)}
   .welcome .ts{opacity:.9}
   .welcome .tgo{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;border-radius:10px;background:#fff;color:#6b2d8f;font-size:14px;font-weight:700}
+  .upbtn{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border:2px solid #e8711a;border-radius:10px;background:#fff;color:#a84a08;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+  .upbtn .upkey{width:26px;height:0;border-top:5px dashed #e8711a}
+  .upbtn[aria-pressed="true"]{background:#e8711a;color:#fff}
+  .upbtn[aria-pressed="true"] .upkey{border-top-color:#fff}
+  .uplegend{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.4}
   .modeq{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--ink)}
   .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .mode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:2px solid #cfe2d6;border-radius:12px;background:#eef4f0;color:var(--green);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
@@ -200,7 +205,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 5:45 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 5:52 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -276,6 +281,8 @@
         <button type="button" id="zReset" aria-label="Show whole campus" class="zr">Reset</button>
       </div>
     </div>
+    <button type="button" class="upbtn" id="upBtn" aria-pressed="false"><span class="upkey" aria-hidden="true"></span>Show the upper-level walkway</button>
+    <div class="uplegend" id="upLegend" hidden>Orange dashes: the upper-level walkway, one floor up, around the Student Center and Plaza. Use the blue elevators (⇕) to go between levels. From Laney's ADA Pathways map (2026). Construction can change it, so follow posted signs.</div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
     <div class="hint">Tap a building to choose where you're at, where you want to go, or both. Pinch or use + and − to zoom the map; drag to move around. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
   </div>
@@ -680,6 +687,7 @@ function svgText(x,y,txt,size,fill,weight){
     lines.map((l,i)=>`<tspan x="${x}" dy="${i?size*1.1:0}">${l}</tspan>`).join("")+`</text>`;
 }
 
+let UPPER=false;
 /* Map view (zoom/pan): the visible part of the map, in map units */
 const VB0={x:0,y:-150,w:1000,h:1345};
 let V={...VB0};
@@ -716,6 +724,21 @@ function drawMap(route, from, to){
   }
   // elevators
   for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=`<g><rect x="${x-14}" y="${y-14}" width="28" height="28" rx="6" fill="#1e88e5"/>${svgText(x,y+1,"⇕",20,"#fff")}</g>`; }
+  // upper-level walkway (from Laney's ADA Pathways map)
+  if (UPPER){
+    const segs=[
+      [[305,262],[337,262],[337,232],[487,232],[487,380]],
+      [[340,380],[645,380],[645,532],[340,532],[340,380]],
+      [[487,380],[487,532]],
+      [[487,380],[645,532]],[[487,532],[645,380]],
+      [[340,418],[320,418]],[[340,509],[320,509]],
+      [[642,532],[642,678],[797,678],[797,540],[878,540],[878,565]]
+    ];
+    for(const g of segs){ const pts=g.map(p=>p.join(",")).join(" ");
+      s+=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${12*k}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`;
+      s+=`<polyline points="${pts}" fill="none" stroke="#e8711a" stroke-width="${7*k}" stroke-dasharray="${16*k} ${10*k}" stroke-linejoin="round"/>`; }
+    for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=`<g><rect x="${x-14}" y="${y-14}" width="28" height="28" rx="6" fill="#1e88e5" stroke="#fff" stroke-width="3"/>${svgText(x,y+1,"⇕",20,"#fff")}</g>`; }
+  }
   // transit
   s+=`<line x1="540" y1="-22" x2="540" y2="12" stroke="#5b6672" stroke-width="4" stroke-dasharray="8 7"/>`;
   s+=`<g class="bl" data-id="BARTS"><rect x="430" y="-92" width="220" height="70" rx="10" fill="#0b5ea8" stroke="${to==="BARTS"?"#ff2bd6":from==="BARTS"?"#1f9d55":"#fff"}" stroke-width="${to==="BARTS"||from==="BARTS"?7:2}"/>${svgText(540,-57,"Lake Merritt BART\n(about 1 block)",19,"#fff")}</g>`;
@@ -1145,6 +1168,11 @@ function openMaps(dest,label){
 function closeMaps(){ const o=document.getElementById("msheet"); if(o) o.remove(); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMaps(); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-maps]"); if(b) openMaps(b.dataset.maps,b.dataset.label||"your destination"); });
+document.getElementById("upBtn").addEventListener("click",e=>{
+  UPPER=!UPPER; const b=e.currentTarget; b.setAttribute("aria-pressed",String(UPPER));
+  b.lastChild.textContent = UPPER?"Hide the upper-level walkway":"Show the upper-level walkway";
+  document.getElementById("upLegend").hidden=!UPPER; drawMap(...lastDraw);
+});
 /* ---------- Choose by typing or by map ---------- */
 let MODE=null;
 function setMode(m,scroll){
@@ -1164,7 +1192,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T17:45:59";
+const PAGE_VERSION="2026-12-16T17:52:42";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
