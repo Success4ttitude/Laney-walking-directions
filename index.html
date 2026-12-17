@@ -192,7 +192,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 3:57 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 4:02 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -277,7 +277,7 @@
       <a class="appi" href="https://apps.apple.com/app/id6759546271" target="_blank" rel="noopener"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a2/08/09/a2080918-058d-087b-98de-6a2b367b42d2/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg" alt="" width="52" height="52" loading="lazy"><b>Prof Ortak's Hangman</b><span>Made for Professor Ortak's class and dedicated to his son.</span></a>
       <a class="appi" href="https://apps.apple.com/app/id6759895941" target="_blank" rel="noopener"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4e/8d/a7/4e8da71d-1d9a-2521-805d-c3fafbeded54/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg" alt="" width="52" height="52" loading="lazy"><b>Line 22</b><span>Real-time AC Transit: wait at your stop or walk to the next one. Created as a final project for Johnnie Williams' class.</span></a>
       <a class="appi" href="https://apps.apple.com/app/id6761698848" target="_blank" rel="noopener"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/32/4e/89/324e892d-9998-f21b-0c4b-05014efbd022/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg" alt="" width="52" height="52" loading="lazy"><b>Bouncing Babies by Joyce</b><span>Created as a final project for Professor Ortak's class, based on a game I played as a teenager.</span></a>
-      <a class="appi" href="https://apps.apple.com/app/id6782734983" target="_blank" rel="noopener"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/55/25/d9/5525d947-d274-c10b-d24e-7bfbb7ebb866/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg" alt="" width="52" height="52" loading="lazy"><b>Connect the Dots by Joyce</b><span>A Laney student saw an ad for a game like this, but it was never what was advertised and/or cost money. They asked if it was possible to create with some levels, so I did. I enjoyed writing the poem in the description for the App Store.</span></a>
+      <a class="appi" href="https://apps.apple.com/app/id6782734983" target="_blank" rel="noopener"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/55/25/d9/5525d947-d274-c10b-d24e-7bfbb7ebb866/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg" alt="" width="52" height="52" loading="lazy"><b>Connect the Dots by Joyce</b><span>A Laney student kept seeing ads for a game like this but when they clicked into it, it was either not what was advertised and/or it costs money. They asked if it was possible to make an app like the advertisement with some levels, so I created this app. I enjoyed writing the poem in the App Store description for this game.</span></a>
     </div>
     <p class="andr"><b>Have an Android?</b> These apps are also available for Android, but they need testers before they can be released in the Google Play store. Email Joyce to ask about becoming a tester.</p>
     <div class="btns"><a class="btn" href="mailto:joyce@success4ttitude.com?subject=Android%20app%20tester&body=I%27d%20like%20to%20test%20your%20apps%20on%20Android.%0A%0AMy%20phone%3A%20">Become an Android tester</a></div>
@@ -1124,7 +1124,7 @@ document.getElementById("mapJump").addEventListener("click",()=>{
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T15:57:59";
+const PAGE_VERSION="2026-12-16T16:02:04";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
