@@ -218,7 +218,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 9:13 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 9:21 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1037,8 +1037,7 @@ const RESTROOMS=[
 const RTYPES=[["women","Women's"],["men","Men's"],["allgender","All-gender"]];
 const restSel=new Set();   // empty = show every type
 function restChips(){
-  return `<div class="chips" role="group" aria-label="Restroom type">${RTYPES.map(([k,l])=>`<button type="button" class="chip${restSel.has(k)?" on":""}" data-rt="${k}" aria-pressed="${restSel.has(k)}">${l}</button>`).join("")}</div>
-    <p class="qhint">Tap one or more types, or none to see all.</p>`;
+  return `<div class="chips" role="group" aria-label="Restroom type">${RTYPES.map(([k,l])=>`<button type="button" class="chip${restSel.has(k)?" on":""}" data-rt="${k}" aria-pressed="${restSel.has(k)}">${l}</button>`).join("")}</div>`;
 }
 function bindChips(){
   document.querySelectorAll("#qpanel .chip").forEach(c=>c.addEventListener("click",()=>{
@@ -1267,7 +1266,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T21:13:58";
+const PAGE_VERSION="2026-12-16T21:21:02";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
