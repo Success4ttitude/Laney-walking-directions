@@ -192,7 +192,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 4:17 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 5:23 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -339,6 +339,15 @@
       <button class="btn ghost" id="copy" type="button">Copy email address</button>
     </div>
     <p class="addr">joyce@success4ttitude.com</p>
+  </div>
+
+  <div class="card" id="free">
+    <p>This app is free because the money in someone’s pocket should not determine what they have access to.</p>
+    <p>Also, I do not collect any data because your data is not any of my business.</p>
+    <p>If you want to make a donation out of the kindness of your heart you may do so, whether it is a penny, a dollar, or some other amount.</p>
+    <p><a class="btn" href="https://ko-fi.com/joycesherman" target="_blank" rel="noopener">Donate on Ko-fi</a></p>
+    <p>If you prefer to send kind words, you may do so by emailing <a href="mailto:joyce@success4ttitude.com?subject=Kind%20words%20about%20the%20Laney%20directions%20app">Joyce@Success4ttitude.com</a></p>
+    <p>Thank you for using the app. I hope it made your world better.</p>
   </div>
 
   <div class="foot">
@@ -1124,7 +1133,7 @@ document.getElementById("mapJump").addEventListener("click",()=>{
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T16:17:43";
+const PAGE_VERSION="2026-12-16T17:23:38";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
