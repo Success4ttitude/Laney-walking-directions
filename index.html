@@ -192,7 +192,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 4:08 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 4:17 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -355,7 +355,7 @@
 // Walkway junctions: id: [x, y, description used in turn instructions]
 const J = {
   F1:[180,65,"the corner of Fallon St & 7th St"],
-  F2:[650,65,"the Fallon St walkway east of G Building"],
+  F2:[650,65,"the Fallon St walkway east of the G Building"],
   F3:[800,65,"the Fallon St walkway by the Welcome Center"],
   F4:[950,65,"the corner of Fallon St & 10th St"],
   SH:[650,120,"the walkway by the shuttle stop"],
@@ -363,32 +363,32 @@ const J = {
   W1:[180,225,"the 7th St end of the G Building walkway"],
   WS:[180,280,"the 7th St sidewalk by Staff Parking"],
   WG:[180,735,"the 7th St sidewalk by General Parking"],
-  W5:[180,820,"the southwest corner by E Building"],
-  R1a:[335,225,"the corner of G Building and the Construction Canopy"],
+  W5:[180,820,"the southwest corner by the E Building"],
+  R1a:[335,225,"the corner of the G Building and the Construction Canopy"],
   R1b:[490,225,"the walkway between the Construction Canopy and the Theater site"],
   R1c:[645,225,"the corner of the Theater site and Laney Tower"],
-  R1d:[800,225,"the corner of A Building near Laney Tower"],
+  R1d:[800,225,"the corner of the A Building near Laney Tower"],
   R2a:[335,378,"the northwest corner of the Student Center"],
   R2b:[490,378,"the northwest corner of the central plaza"],
   R2c:[645,378,"the northeast corner of the central plaza"],
-  R2d:[800,378,"the corner of the Library and A Building"],
-  R2e:[950,378,"the 10th St sidewalk at A Building"],
+  R2d:[800,378,"the corner of the Library and the A Building"],
+  R2e:[950,378,"the 10th St sidewalk at the A Building"],
   P:[565,455,"the center of the plaza"],
   R3a:[335,532,"the southwest corner of the Student Center"],
   R3b:[490,532,"the southwest corner of the plaza"],
   R3c:[645,532,"the southeast corner of the plaza"],
   R3d:[800,532,"the corner of the Library and the Forum"],
   R3e:[950,532,"the 10th St sidewalk by the Forum"],
-  R4a:[335,678,"the corner of D Building and E Building"],
-  R4b:[490,678,"the corner of the Gymnasium and D Building"],
-  R4c:[645,678,"the corner of C Building and B Building"],
-  R4d:[800,678,"the corner of the Forum and B Building"],
-  R4e:[950,678,"the 10th St sidewalk by B Building"],
-  R5a:[335,822,"the walkway below E Building"],
+  R4a:[335,678,"the corner of the D Building and the E Building"],
+  R4b:[490,678,"the corner of the Gymnasium and the D Building"],
+  R4c:[645,678,"the corner of the C Building and the B Building"],
+  R4d:[800,678,"the corner of the Forum and the B Building"],
+  R4e:[950,678,"the 10th St sidewalk by the B Building"],
+  R5a:[335,822,"the walkway below the E Building"],
   R5b:[490,822,"the walkway by the Garden"],
   R5c:[645,822,"the corner by the Art Center"],
-  R5d:[800,822,"the walkway between the Art Center and B.E.S.T. Center"],
-  R5e:[950,822,"the 10th St sidewalk by B.E.S.T. Center"],
+  R5d:[800,822,"the walkway between the Art Center and the B.E.S.T. Center"],
+  R5e:[950,822,"the 10th St sidewalk by the B.E.S.T. Center"],
   E6:[950,990,"the 10th St sidewalk by the channel"],
   R6w:[180,965,"the path along the Lake Channel"],
   R6b:[490,965,"the channel-side path"],
@@ -432,9 +432,9 @@ const PL = {
   BUSN:{n:"10th St bus stop (62, 96), north",at:[950,170],c:[975,170],g:"t"},
   BUSS:{n:"10th St bus stop (62, 96), south",at:[950,880],c:[975,880],g:"t"},
   SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"Free shuttle to Berkeley City College, College of Alameda and Merritt College, about every 30 minutes."},
-  ELW:{n:"Elevator (northwest, by G Building)",at:[290,225],c:[305,262],g:"e"},
+  ELW:{n:"Elevator (northwest, by the G Building)",at:[290,225],c:[305,262],g:"e"},
   ELE:{n:"Elevator (east, by the Forum)",at:[905,532],c:[878,565],g:"e"},
-  ELS:{n:"Elevator (southwest, by E Building)",at:[305,678],c:[322,660],g:"e"}
+  ELS:{n:"Elevator (southwest, by the E Building)",at:[305,678],c:[322,660],g:"e"}
 };
 
 // Offices → building (for the "take me to" search)
@@ -589,7 +589,7 @@ function buildSteps(path){
   const dest=path[path.length-1];
   groups.forEach((g,gi)=>{
     const passes = g.nodes.slice(1,-1).filter(n=>PL[n] && PL[n].g!=="e" && PL[n].c).slice(0,2)
-      .map(n=>`${plain(n)} on your ${sideOf(g.h,pos[n],PL[n].c)}`);
+      .map(n=>`${nameOf(n)} on your ${sideOf(g.h,pos[n],PL[n].c)}`);
     const passTxt = passes.length ? `You'll pass ${passes.join(", then ")}.` : "";
     const where = towardWord(g.h);
     let text, icon;
@@ -966,7 +966,7 @@ function renderQuick(){
   const items=(quick==="food"?FOOD:quick==="water"?WATER:quick==="restroom"?RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).map(r=>({...r,n:RTYPES.find(x=>x[0]===r.g)[1]+" restroom"})):STOPS).map(x=>({...x,dist:distFrom(x.id)}));
   if(f) items.sort((a,b)=>(a.dist??1e9)-(b.dist??1e9));
   const dtxt=x=>x.dist==null?"":x.dist===0?"You're here":`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
-  let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:PL[f].n}.</p>`
+  let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:nameOf(f)}.</p>`
             : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
   h+=items.map((x,i)=>`<div class="qitem"><div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${PL[x.id].n}, ${x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}">Directions</button></div>`).join("");
   if(quick==="food"){
@@ -1124,7 +1124,7 @@ document.getElementById("mapJump").addEventListener("click",()=>{
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T16:08:28";
+const PAGE_VERSION="2026-12-16T16:17:43";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1206,7 +1206,7 @@ function update(){
   if(f===t){
     let msg="You're already there! 🎉";
     if(fr||tr){
-      msg=`${fromName} and ${office||PL[t].n} are both in ${PL[t].n}.`;
+      msg=`${fromName} and ${office||PL[t].n} are both in ${nameOf(t)}.`;
       if(tr) msg += tr.floor>0 ? ` Go to the ${ord(tr.floor)} floor and look for room ${tr.label}.` : ` Look for room ${tr.label}.`;
     }
     res.innerHTML=`<div class="empty" style="color:var(--ink)">${msg}</div>`; drawMap(null,f,t); return;
@@ -1217,10 +1217,10 @@ function update(){
   const steps=buildSteps(r.path);
   if(f==="BARTS") steps[0]={icon:"↑",text:"Exit Lake Merritt BART and walk about one block east to Fallon St. Cross Fallon St at the crosswalk to the campus walkway.",d:"About 3 to 5 minutes from the station."};
   if(t==="BARTS"){ const L=steps[steps.length-1]; L.text="Cross Fallon St at the crosswalk and walk about one block west to Lake Merritt BART."; L.d=""; }
-  if(fr && fr.floor>1) steps.unshift({icon:"⇣",text:`Leave room ${fr.label} and go down to the ground floor of ${PL[f].n}.`,d:"Use the stairs or an elevator, then exit the building."});
-  else if(fr) steps.unshift({icon:"⇢",text:`Leave room ${fr.label} and exit ${PL[f].n}.`,d:""});
-  else if(foffice && ENTRY_FLOOR[f] && /^\d/.test(fopt.dataset.floor||"") && parseInt(fopt.dataset.floor)!==ENTRY_FLOOR[f]) steps.unshift({icon:"⇅",text:`Leave ${foffice} and go to the ${ord(ENTRY_FLOOR[f])} floor of ${PL[f].n}, where the entrance is.`,d:"Use the stairs or an elevator, then exit the building."});
-  else if(foffice && !ENTRY_FLOOR[f] && /^[2-9]/.test(fopt.dataset.floor||"")) steps.unshift({icon:"⇣",text:`Leave ${foffice}${fopt.dataset.room?" ("+fmtRoom(fopt.dataset.room)+")":""} and go down to the ground floor of ${PL[f].n}.`,d:"Use the stairs or an elevator, then exit the building."});
+  if(fr && fr.floor>1) steps.unshift({icon:"⇣",text:`Leave room ${fr.label} and go down to the ground floor of ${nameOf(f)}.`,d:"Use the stairs or an elevator, then exit the building."});
+  else if(fr) steps.unshift({icon:"⇢",text:`Leave room ${fr.label} and exit ${nameOf(f)}.`,d:""});
+  else if(foffice && ENTRY_FLOOR[f] && /^\d/.test(fopt.dataset.floor||"") && parseInt(fopt.dataset.floor)!==ENTRY_FLOOR[f]) steps.unshift({icon:"⇅",text:`Leave ${foffice} and go to the ${ord(ENTRY_FLOOR[f])} floor of ${nameOf(f)}, where the entrance is.`,d:"Use the stairs or an elevator, then exit the building."});
+  else if(foffice && !ENTRY_FLOOR[f] && /^[2-9]/.test(fopt.dataset.floor||"")) steps.unshift({icon:"⇣",text:`Leave ${foffice}${fopt.dataset.room?" ("+fmtRoom(fopt.dataset.room)+")":""} and go down to the ground floor of ${nameOf(f)}.`,d:"Use the stairs or an elevator, then exit the building."});
   if(!tr && office && ENTRY_FLOOR[t] && /^\d/.test(floor||"")){ const last=steps[steps.length-1];
     const fm=floorMove(t,parseInt(floor));
     last.d=(fm.startsWith("It's")?`${fm}. Look for ${office}.`:`${fm} and look for ${office}.`)+(/Room \d+/.test(floor)?" "+floor.match(/Room \d+/)[0]+".":"");
@@ -1254,7 +1254,7 @@ function update(){
   h+=`</ol>`;
   let info="";
   if (tr) info = "";
-  else if (office) { const loc=[office.includes(PL[t].n)?"":PL[t].n, oroom?"Room "+fmtRoom(oroom):"", floor?`<b>${floor}</b>`:""].filter(Boolean).join(", ");
+  else if (office) { const loc=[office.includes(PL[t].n)?"":nameOf(t).replace(/^the /,(PL[t].g==="b"&&/^[A-G] Building|^B\.E\.S\.T/.test(PL[t].n))?"the ":""), oroom?"Room "+fmtRoom(oroom):"", floor?`<b>${floor}</b>`:""].filter(Boolean).join(", ");
     info = loc ? `<b>${office}</b>${office.includes(PL[t].n)?":":" is in"} ${loc}.` : ""; }
   else if (PL[t].floors) info = `<b>Inside:</b> ${PL[t].floors}`;
   if (!tr && office && floor && !/^1st|^lower|^main/.test(floor)) info += ` Elevators are marked in blue on the map.`;
