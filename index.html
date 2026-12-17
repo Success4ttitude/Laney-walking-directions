@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 7:36 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 7:40 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -775,7 +775,7 @@ function drawMap(route, from, to){
   s+=busIcon("BUSO",425,-100,"62, 96",470,-100);
   s+=busIcon("BUSN",950,105,"62",930,128)+busIcon("BUSS",992,105,"62",992,128);
   // food truck that parks just west of the crosswalk
-  s+=`<g pointer-events="none"><rect x="574" y="17" width="50" height="26" rx="5" fill="#e65100" stroke="#fff" stroke-width="2"/>${svgText(599,31,"🚚",16,"#fff")}</g>`+svgText(599,-9,"Food truck",13,"#8a3a00",800);
+  s+=`<g pointer-events="none"><rect x="574" y="17" width="50" height="26" rx="5" fill="#e65100" stroke="#fff" stroke-width="2"/>${svgText(599,31,"🚚",16,"#fff")}</g>`+svgText(535,31,"Food truck",13,"#8a3a00",800);
   // shuttle horseshoe drive off Fallon St, then the flagpole
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#c9ccd1" stroke-width="22"/>`;
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>`;
@@ -1242,7 +1242,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T19:36:22";
+const PAGE_VERSION="2026-12-16T19:40:10";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
