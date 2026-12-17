@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 6:58 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 7:03 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -464,7 +464,7 @@ const PL = {
   STP:{n:"Staff Parking",at:[120,280],c:[62,282],g:"t"},
   GNP:{n:"General Parking",at:[120,735],c:[62,735],g:"t"},
   BART:{n:"Fallon St bus stop (AC Transit 18, 88, 62, 96)",at:[540,65],c:[540,28],g:"t"},
-  BARTS:{n:"Lake Merritt BART station",at:[649,-22],c:[540,-82],g:"t"},
+  BARTS:{n:"Lake Merritt BART station",at:[656,-86],c:[540,-82],g:"t"},
   BUSN:{n:"10th St bus stop (62, 96), north",at:[950,170],c:[975,170],g:"t"},
   BUSS:{n:"10th St bus stop (62, 96), south",at:[950,880],c:[975,880],g:"t"},
   SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"Free shuttle to Berkeley City College, College of Alameda and Merritt College, about every 30 minutes."},
@@ -760,9 +760,9 @@ function drawMap(route, from, to){
         
   }
   // transit
-  s+=`<line x1="645" y1="-22" x2="649" y2="12" stroke="#5b6672" stroke-width="4" stroke-dasharray="8 7"/>`;
-  for(let i=0;i<5;i++) s+=`<rect x="637" y="${15+i*6.6}" width="24" height="3.6" fill="#fff"/>`;
-  s+=`<g class="bl" data-id="BARTS"><rect x="430" y="-92" width="220" height="70" rx="10" fill="#0b5ea8" stroke="${to==="BARTS"?"#ff2bd6":from==="BARTS"?"#1f9d55":"#fff"}" stroke-width="${to==="BARTS"||from==="BARTS"?7:2}"/>${svgText(540,-57,"Lake Merritt BART",20,"#fff")+svgText(612,-34,"Exit ↘",13,"#fff",800)}</g>`;
+  s+=`<line x1="656" y1="-86" x2="656" y2="12" stroke="#5b6672" stroke-width="4" stroke-dasharray="8 7"/>`;
+  for(let i=0;i<5;i++) s+=`<rect x="644" y="${15+i*6.6}" width="24" height="3.6" fill="#fff"/>`;
+  s+=`<g class="bl" data-id="BARTS"><rect x="430" y="-92" width="220" height="70" rx="10" fill="#0b5ea8" stroke="${to==="BARTS"?"#ff2bd6":from==="BARTS"?"#1f9d55":"#fff"}" stroke-width="${to==="BARTS"||from==="BARTS"?7:2}"/>${svgText(540,-57,"Lake Merritt BART",20,"#fff")+svgText(614,-80,"Exit ↗",13,"#fff",800)}</g>`;
   s+=`<g class="bl" data-id="BART"><rect x="455" y="14" width="110" height="32" rx="6" fill="#fff" stroke="${to==="BART"?"#ff2bd6":from==="BART"?"#1f9d55":"#333"}" stroke-width="${to==="BART"||from==="BART"?4:1}"/>${svgText(510,31,"🚌 Bus stop",15,"#222",700)}</g>`;
   // shuttle horseshoe drive off Fallon St, then the flagpole
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#c9ccd1" stroke-width="22"/>`;
@@ -1231,7 +1231,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T18:58:05";
+const PAGE_VERSION="2026-12-16T19:03:10";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1330,7 +1330,7 @@ function update(){
   SCALE=corr(f,t,r.len);
   const steps=buildSteps(r.path);
   if(f==="BARTS") steps[0]={icon:"↑",text:"Leave Lake Merritt BART by the exit at the back right corner and walk toward Fallon St. The crosswalk is right there.",d:"Cross Fallon St. You'll be between the G Building and the shuttle horseshoe."};
-  if(t==="BARTS"){ const L=steps[steps.length-1]; L.text="Cross Fallon St at the crosswalk between the G Building and the shuttle horseshoe."; L.d="The Lake Merritt BART entrance is right across the street."; }
+  if(t==="BARTS"){ const L=steps[steps.length-1]; L.text="Cross Fallon St at the crosswalk between the G Building and the shuttle horseshoe."; L.d="Walk along the right side of Lake Merritt BART to the entrance at the back right corner."; }
   if(fr && fr.floor>1) steps.unshift({icon:"⇣",text:`Leave room ${fr.label} and go down to the ground floor of ${nameOf(f)}.`,d:"Use the stairs or an elevator, then exit the building."});
   else if(fr) steps.unshift({icon:"⇢",text:`Leave room ${fr.label} and exit ${nameOf(f)}.`,d:""});
   else if(foffice && ENTRY_FLOOR[f] && /^\d/.test(fopt.dataset.floor||"") && parseInt(fopt.dataset.floor)!==ENTRY_FLOOR[f]) steps.unshift({icon:"⇅",text:`Leave ${foffice} and go to the ${ord(ENTRY_FLOOR[f])} floor of ${nameOf(f)}, where the entrance is.`,d:"Use the stairs or an elevator, then exit the building."});
