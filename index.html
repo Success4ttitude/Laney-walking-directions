@@ -205,7 +205,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 5:57 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 6:08 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -969,6 +969,14 @@ const WATER=[
 ];
 // Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
 const RESTROOMS=[
+  // All-gender restrooms, from Laney's website (Dec 2026)
+  {id:"ACX",g:"allgender",w:"Room A-238, 2nd floor",r:"A238"},
+  {id:"CBL",g:"allgender",w:"Room C-103, 1st floor",r:"C103"},
+  {id:"CBL",g:"allgender",w:"Room C-107, 1st floor",r:"C107"},
+  {id:"FCX",g:"allgender",w:"Room F-110, 1st floor",r:"F110"},
+  {id:"FCX",g:"allgender",w:"Room F-130, 1st floor",r:"F130"},
+  {id:"GCX",g:"allgender",w:"Room G-269, 2nd floor",r:"G269"},
+  {id:"EGV",g:"allgender",w:"Portable 4"}
 ];
 const RTYPES=[["women","Women's"],["men","Men's"],["allgender","All-gender"]];
 const restSel=new Set();   // empty = show every type
@@ -1013,10 +1021,10 @@ function renderQuick(){
   }
   const items=(quick==="food"?FOOD:quick==="water"?WATER:quick==="restroom"?RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).map(r=>({...r,n:RTYPES.find(x=>x[0]===r.g)[1]+" restroom"})):STOPS).map(x=>({...x,dist:distFrom(x.id)}));
   if(f) items.sort((a,b)=>(a.dist??1e9)-(b.dist??1e9));
-  const dtxt=x=>x.dist==null?"":x.dist===0?"You're here":`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
+  const dtxt=x=>x.dist==null?"":x.dist===0?(quick==="restroom"||quick==="water"?"In this building":"You're here"):`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
   let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:nameOf(f)}.</p>`
             : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
-  h+=items.map((x,i)=>`<div class="qitem"><div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${PL[x.id].n}, ${x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}">Directions</button></div>`).join("");
+  h+=items.map((x,i)=>`<div class="qitem"><div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${PL[x.id].n}, ${x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button></div>`).join("");
   if(quick==="food"){
     h+=`<div class="qmore"><b>More places to eat near campus</b> (opens your map app):<div class="btns">
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
@@ -1024,11 +1032,17 @@ function renderQuick(){
   } else if(quick==="bus") {
     h+=`<div class="app"><b>Know when your bus is coming.</b> The <b>Line 22</b> app (by Joyce Sherman) shows real-time AC Transit buses and tells you whether to wait at your stop or walk to the next one to catch an earlier bus.<br><a class="btn" target="_blank" rel="noopener" href="https://apps.apple.com/app/id6759895941">Get Line 22 on the App Store</a></div>`;
   }
-  if(quick==="restroom") h=restChips()+h;
+  if(quick==="restroom"){
+    const missing=RTYPES.filter(([k])=>(!restSel.size||restSel.has(k)) && !RESTROOMS.some(r=>r.g===k)).map(x=>x[1]);
+    if(missing.length) h+=`<p class="qhint">${missing.join(" and ")} restroom locations are coming soon. Know where one is? <a href="#suggest" onclick="openSuggest('Restroom (not sure which type)');return false;">Tell Joyce</a>.</p>`;
+    h=restChips()+h;
+  }
   pn.innerHTML=h;
   if(quick==="restroom") bindChips();
   pn.querySelectorAll(".qgo").forEach(b=>b.addEventListener("click",()=>{
-    clearRoom("to"); toSel.value=b.dataset.id; update(); showNext();
+    clearRoom("to");
+    if(b.dataset.room){ document.getElementById("toRoom").value=b.dataset.room; setRoom("to"); } else { toSel.value=b.dataset.id; update(); }
+    showNext();
   }));
 }
 document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{ quick = quick===b.dataset.q ? "" : b.dataset.q; renderQuick(); }));
@@ -1192,7 +1206,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T17:57:57";
+const PAGE_VERSION="2026-12-16T18:08:39";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
