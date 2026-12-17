@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 6:44 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 6:48 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -757,7 +757,7 @@ function drawMap(route, from, to){
     for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
     const stairs=[[[797,236],[740,236]],[[336,548],[336,598]],[[336,377],[336,335]],[[212,233],[288,233]],[[352,681],[324,681]]];
     for(const g of stairs){ s+=casing(P(g),18)+`<polyline points="${P(g)}" fill="none" stroke="#2b2b2b" stroke-width="${14*k}" stroke-dasharray="${4*k} ${5*k}"/>`; }
-        s+=`<g pointer-events="none"><rect x="${485-92*k}" y="${290-14*k}" width="${184*k}" height="${28*k}" rx="${7*k}" fill="#fff" stroke="#e8711a" stroke-width="${2*k}"/>${svgText(485,290,"Construction class only",13*k,"#a84a08",800)}</g>`;
+        
   }
   // transit
   s+=`<line x1="540" y1="-22" x2="540" y2="12" stroke="#5b6672" stroke-width="4" stroke-dasharray="8 7"/>`;
@@ -1230,7 +1230,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T18:44:57";
+const PAGE_VERSION="2026-12-16T18:48:23";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
