@@ -248,7 +248,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 6:09 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 6:19 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1091,8 +1091,8 @@ const WATER=[
   // From Joyce (Dec 2026)
   // t: "filtered" (bottle filler) or "drinking" (regular drinking fountain); b: building it belongs to; map: exact spot if known; fl: floor label
   {id:"ELS",t:"filtered",b:"",n:"Filtered water fountain",loc:"Ground level, near the bottom of the stairs by the E Building",map:[308,660],fit:26},
-  {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"2nd floor",fl:"2F"},
-  {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F"}
+  {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"2nd floor",fl:"2F",card:"Library 2nd floor-2 locations"},
+  {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F",card:"Library 3rd floor"}
 ];
 // Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
 const RESTROOMS=[
@@ -1219,7 +1219,7 @@ function walkPlaces(){
     const know=PL[id].floors?`${PL[id].n}: ${PL[id].floors}`:extra?`${PL[id].n}: ${extra}`:"";
     out.push({key:"p:"+id,name:PL[id].n,val:id,b:id,fl:0,know,cats:cats.length?cats:["any"]});
   }
-  WATER.forEach((w,i)=>out.push({key:"w:"+i,name:w.n,val:w.id,b:w.id,fl:floorNum(w.w||""),know:`There's a ${w.t==="filtered"?"filtered water bottle filler":"drinking fountain"} ${w.loc?w.loc.charAt(0).toLowerCase()+w.loc.slice(1):"in "+nameOf(w.b)+", "+w.w}.`,cats:["wr"]}));
+  WATER.forEach((w,i)=>out.push({key:"w:"+i,name:w.n,card:w.card,val:w.id,b:w.id,fl:floorNum(w.w||""),know:`There's a ${w.t==="filtered"?"filtered water bottle filler":"drinking fountain"} ${w.loc?w.loc.charAt(0).toLowerCase()+w.loc.slice(1):"in "+nameOf(w.b)+", "+w.w}.`,cats:["wr"]}));
   RESTROOMS.forEach((r,i)=>{ const t=RTYPES.find(x=>x[0]===r.g)[1]; out.push({key:"r:"+i,name:t+" restroom",val:r.id,room:r.r,b:r.id,fl:floorNum(r.w||""),know:`There's an ${t.toLowerCase()} restroom in ${nameOf(r.id)}, ${r.w}.`.replace("an women","a women's").replace("an men","a men's"),cats:["wr"]}); });
   return out;
 }
@@ -1264,13 +1264,16 @@ function renderBreak(pn){
   let h=`<div class="chips breakpick" role="group" aria-label="Kind of break"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}">🚶 Take a walk</button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}">🎮 Play a game</button></div>`;
   if(breakKind==="game") h+=document.getElementById("appsTpl").innerHTML;
   if(breakKind==="walk"){
-    h+=`<p class="qhint" style="color:var(--ink)"><b>Where are you now?</b></p><select id="walkFrom" class="sin" aria-label="Where are you now?">${fromSel.innerHTML}</select>`;
+    h+=`<p class="qhint" style="color:var(--ink)"><b>Where are you now?</b></p>
+      <div class="search"><input id="walkQ" class="q" type="search" placeholder="Type a place, office or room (e.g. MESA, G209, parking)" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="walkSugg" aria-label="Where are you now?" value="${currentLabel("from").replace(/"/g,"&quot;")}"><div class="sugg" id="walkSugg" role="listbox"></div></div>
+      <div class="or">or choose from the list</div>
+      <select id="walkFrom" aria-label="Where are you now? Choose from the list">${fromSel.innerHTML}</select>`;
     h+=`<p class="qhint" style="color:var(--ink)"><b>I have this many minutes:</b></p><div class="chips" role="group" aria-label="Minutes">${WALK_TIMES.map(([m])=>`<button type="button" class="chip${walkTime===m?" on":""}" data-wm="${m}" aria-pressed="${walkTime===m}">About ${m}</button>`).join("")}</div>
       <p class="qhint" style="color:var(--ink)"><b>Only show:</b> <span style="font-weight:400">(optional, leave them all off for everything)</span></p><div class="chips" role="group" aria-label="Kinds of places">${WALK_CATS.map(([k,l])=>`<button type="button" class="chip${walkCats.has(k)?" on":""}" data-wc="${k}" aria-pressed="${walkCats.has(k)}">${l}</button>`).join("")}</div>`;
     if(!fromSel.value) h+=`<p class="qhint">Choose where you are now (at the top), so the walk fits your time.</p>`;
     else h+=`<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="walkGo">${walkPick?"Pick another spot":"Pick something for me, please"}</button></div>`;
     if(walkPick){ const c=walkPick;
-      h+=`<div class="walkcard"><div class="wk1">Your spot: <b>${c.name}</b></div>
+      h+=`<div class="walkcard"><div class="wk1">Your spot: <b>${c.name}</b>${c.card?` (${c.card})`:PL[c.b]&&PL[c.b].g==="b"&&!c.name.startsWith(PL[c.b].n)?` (${PL[c.b].n})`:c.b==="ELS"&&c.name!==PL.ELS.n?" (E Building)":""}</div>
         <div class="qd">About ${c.mins} min: ${c.way} there, ${LOOK} to look around, ${c.way} back${c.longer?". Nothing fit your time from here, so this is the closest spot":""}.</div>
         <details class="wkdk"><summary>Did you know?</summary><p class="wk2">${c.know||"Nothing yet."}</p>
           <div class="chips" role="group" aria-label="Tell Joyce">${(c.know?["Yeah, that matches what I see","Uh oh, something\u2019s wrong","Something\u2019s missing that I\u2019d like to add"]:["Something\u2019s missing that I\u2019d like to add"]).map(x=>`<button type="button" class="chip" data-dk="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
@@ -1291,7 +1294,26 @@ function renderBreak(pn){
       const body=`Place: ${c.name}\nWhat the app says: ${c.know||"Nothing yet."}\nMy answer: ${dk||"(not picked)"}\nDate and time: ${when}\n\nNote: ${pn.querySelector("#dkNote").value.trim()}`;
       ds.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Did you know: "+(dk||"note")+" - "+c.name)}&body=${encodeURIComponent(body)}`; }); }
   { const wf=pn.querySelector("#walkFrom"); if(wf){ wf.value=fromSel.value;
-      wf.addEventListener("change",()=>{ walkPick=null; fromSel.value=wf.value; fromSel.dispatchEvent(new Event("change")); }); } }
+      wf.addEventListener("change",()=>{ walkPick=null; fromSel.value=wf.value; fromSel.dispatchEvent(new Event("change")); }); }
+    const q=pn.querySelector("#walkQ"), box=pn.querySelector("#walkSugg");
+    if(q){ let res=[], act=0;
+      const close=()=>{box.classList.remove("open");q.setAttribute("aria-expanded","false");};
+      const choose=e=>{ if(!e) return; walkPick=null; close();
+        if(e.k==="r"){ document.getElementById("fromRoom").value=e.val; setRoom("from"); }
+        else { clearRoom("from"); fromSel.value=e.val; update(); } };
+      const draw=()=>{ res=searchFor(q.value); act=0;
+        if(!q.value.trim()){ close(); return; }
+        box.innerHTML = res.length ? res.map((e,i)=>`<button type="button" class="sopt${i===0?" act":""}" role="option" data-i="${i}"><b>${e.label}</b>${e.sub?`<span>${e.sub}</span>`:""}</button>`).join("")
+          : `<div class="snone">No matches. Try another word, or choose from the list.</div>`;
+        box.classList.add("open"); q.setAttribute("aria-expanded","true");
+        box.querySelectorAll(".sopt").forEach(b=>b.addEventListener("mousedown",ev=>{ev.preventDefault();choose(res[+b.dataset.i]);})); };
+      q.addEventListener("input",draw);
+      q.addEventListener("focus",()=>{ if(q.value && q.value===currentLabel("from")) q.select(); else if(q.value) draw(); });
+      q.addEventListener("blur",()=>setTimeout(close,150));
+      q.addEventListener("keydown",ev=>{
+        if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); if(!res.length) return; act=(act+(ev.key==="ArrowDown"?1:-1)+res.length)%res.length; box.querySelectorAll(".sopt").forEach((b,i)=>b.classList.toggle("act",i===act)); }
+        else if(ev.key==="Enter"){ ev.preventDefault(); choose(res[act]); }
+        else if(ev.key==="Escape"){ close(); } }); } }
   const go=pn.querySelector("#walkGo"); if(go) go.addEventListener("click",()=>{ walkPick=pickWalk(); renderBreak(pn); });
   const sh=pn.querySelector("#walkShow"); if(sh) sh.addEventListener("click",()=>{ const c=walkPick; altBack=null; clearRoom("to");
     if(c.room){ document.getElementById("toRoom").value=c.room; setRoom("to"); } else { toSel.value=c.val; update(); }
@@ -1459,7 +1481,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T06:09:37";
+const PAGE_VERSION="2026-12-17T06:19:46";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
