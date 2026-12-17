@@ -193,6 +193,9 @@
   .qtabs button{flex:1;padding:10px 6px;font:inherit;font-weight:800;border:0;background:#fff;color:var(--green,#0f5c3a);cursor:pointer}
   .qtabs button[aria-selected="true"]{background:var(--green,#0f5c3a);color:#fff}
   .nextopen .qd{display:block;margin-top:4px}
+  .issues{margin:8px 0}
+  .iss{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:16px;line-height:1.3;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);margin:0}
+  .iss input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--green)}
   .walkcard .wkmore{color:var(--green2);font-weight:600;white-space:nowrap}
   .walkcard .wkdk textarea{width:100%;margin:4px 0 8px}
   .walkcard .wkadd{display:inline-block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--green2)}
@@ -271,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 11:00 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 11:02 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1213,6 +1216,10 @@ function distFrom(id){
   const r=shortest(f,id); return r?r.len*corr(f,id,r.len):null;
 }
 let spotTab="all";
+const REST_ISSUES=["A stall is closed or out of order","No toilet paper","No soap","No paper towels, or the hand dryer isn't working","Sink or faucet isn't working","Toilet is clogged or won't flush","Needs cleaning","Something else (please add a note)"];
+const isRestSpot=(t,lbl)=>RESTROOMS.some(r=>r.id===t&&(r.r||"")===(lbl||""));
+const issuesHtml=()=>`<div class="issues" id="restIssues" hidden><div class="qd">What's wrong? Pick all that apply:</div>${REST_ISSUES.map((x,i)=>`<label class="iss"><input type="checkbox" value="${x}"> ${x}</label>`).join("")}</div>`;
+const pickedIssues=c=>[...c.querySelectorAll("#restIssues input:checked")].map(x=>x.value);
 function renderQuick(){
   const pn=document.getElementById("qpanel");
   document.querySelectorAll(".qbtn").forEach(b=>{const on=b.dataset.q===quick;b.classList.toggle("on",on);b.setAttribute("aria-expanded",on);});
@@ -1618,7 +1625,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T11:00:43";
+const PAGE_VERSION="2026-12-17T11:02:33";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1715,10 +1722,13 @@ function update(){
     if(!sp) curSpot=null;
     if(sp && tr) msg=`This one is in the same building, ${nameOf(t)}.`+(tr.floor>0?` Go to the ${ord(tr.floor)} floor and look for room ${tr.label}.`:` Look for room ${tr.label}.`);
     res.innerHTML=`<div class="empty" style="color:var(--ink)">${msg}</div>`+(sp?`<div class="arrrep"><div class="qd">Is it open?</div>
-      <button type="button" class="btn" data-sp="open">Yes, it's open</button> <button type="button" class="btn" data-sp="closed">It's closed too</button>
-      <div class="nextopen" id="nextOpen" hidden></div></div>`:"");
+      <button type="button" class="btn" data-sp="open">Yes, it's open</button> <button type="button" class="btn" data-sp="wrong">Open, but something's wrong</button> <button type="button" class="btn" data-sp="closed">It's closed too</button>
+      <div class="nextopen" id="nextOpen" hidden></div>${sp.kind==="rest"?issuesHtml()+`<div id="spSendWrap" hidden><textarea id="spNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea><div class="btns"><a class="btn" id="spSend" href="#">Send to Joyce</a></div></div>`:""}</div>`:"");
     if(sp) res.querySelectorAll("[data-sp]").forEach(c=>c.addEventListener("click",()=>{
       const nb=res.querySelector("#nextOpen");
+      const ib=res.querySelector("#restIssues"), sw=res.querySelector("#spSendWrap");
+      if(ib){ ib.hidden=c.dataset.sp!=="wrong"; sw.hidden=c.dataset.sp!=="wrong"; }
+      if(c.dataset.sp==="wrong"){ nb.hidden=true; myClosed=myClosed.filter(k=>k!==sp.key); saveClosed(); return; }
       if(c.dataset.sp==="open"){ myClosed=myClosed.filter(k=>k!==sp.key); saveClosed(); nb.innerHTML=`<span class="qd">Great, enjoy!</span>`; nb.hidden=false; return; }
       if(!myClosed.includes(sp.key)){ myClosed.push(sp.key); saveClosed(); }
       const nx=nextOpen(sp.kind,sp.x);
@@ -1726,6 +1736,9 @@ function update(){
       nb.hidden=false;
       const g=nb.querySelector("#goNext"); if(g) g.addEventListener("click",()=>goToSpot(sp.kind,nx,sp.x.id));
     }));
+    const sps=res.querySelector("#spSend");
+    if(sps) sps.addEventListener("click",()=>{ const when=new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"}); const iss=pickedIssues(res); const pn=spotPlace(sp.kind,sp.x);
+      sps.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Laney directions: Open, but something's wrong - "+pn)}&body=${encodeURIComponent(`Place: ${pn}\nWhat I found: Open, but something's wrong${iss.length?"\nWhat's wrong:\n- "+iss.join("\n- "):""}\nDate and time: ${when}\n\nNote: ${res.querySelector("#spNote").value.trim()}\n\n(If you have a photo, attach it to this email.)`)}`; });
     drawMap(null,f,t); return;
   }
   const r=(altBack&&altBack.f===f&&altBack.t===t)?{path:altBack.path,len:altBack.len}:shortest(f,t);
@@ -1783,9 +1796,11 @@ function update(){
   h+=navHtml(t);
   const spotHere = curSpot && curSpot.x.id===t && ((curSpot.x.r||"")===(room.to?room.to.label:"")) ? curSpot : null;
   if(!spotHere) curSpot=null;
+  const restHere=isRestSpot(t,room.to?room.to.label:"");
   h+=`<div class="arrrep"><b>When you get there, tell Joyce what you found:</b>
-    <div class="chips" role="group" aria-label="What you found">${["Closed when I got there","Open","It's not here / it moved","I learned something"].map(x=>`<button type="button" class="chip" data-ar="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
+    <div class="chips" role="group" aria-label="What you found">${["Closed when I got there","Open",...(restHere?["Open, but something's wrong"]:[]),"It's not here / it moved","I learned something"].map(x=>`<button type="button" class="chip" data-ar="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
     ${spotHere?`<div class="nextopen" id="nextOpen" hidden></div>`:""}
+    ${restHere?issuesHtml():""}
     <textarea id="arNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea>
     <div class="btns"><a class="btn" id="arSend" href="#">Send to Joyce</a></div>
     <p class="qhint">Would you also like to send a photo, like a sign on the door? Awesome, attach it to the email please.</p></div>`;
@@ -1811,6 +1826,7 @@ function update(){
   { const placeName = spotHere ? spotPlace(spotHere.kind,spotHere.x) : office ? office+" ("+PL[t].n+")" : PL[t].n; let pick="";
     res.querySelectorAll("[data-ar]").forEach(c=>c.addEventListener("click",()=>{ pick=c.dataset.ar;
       const nb=res.querySelector("#nextOpen");
+      const ib=res.querySelector("#restIssues"); if(ib) ib.hidden = pick!=="Open, but something's wrong";
       if(spotHere && nb){
         if(pick==="Closed when I got there"){
           if(!myClosed.includes(spotHere.key)){ myClosed.push(spotHere.key); saveClosed(); }
@@ -1818,13 +1834,14 @@ function update(){
           nb.innerHTML = nx ? `<button type="button" class="btn" id="goNext">Take me to the next closest one</button><span class="qd">Next: ${spotPlace(spotHere.kind,nx)}</span>` : `<span class="qd">There are no other open ones listed yet. Please tell Joyce it's closed.</span>`;
           nb.hidden=false;
           const g=nb.querySelector("#goNext"); if(g) g.addEventListener("click",()=>{ goToSpot(spotHere.kind,nx,spotHere.x.id); res.scrollIntoView({behavior:"smooth",block:"start"}); });
-        } else { nb.hidden=true; if(pick==="Open"){ myClosed=myClosed.filter(k=>k!==spotHere.key); saveClosed(); } }
+        } else { nb.hidden=true; if(pick.startsWith("Open")){ myClosed=myClosed.filter(k=>k!==spotHere.key); saveClosed(); } }
       } res.querySelectorAll("[data-ar]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); }); }));
     const send=res.querySelector("#arSend");
     if(send) send.addEventListener("click",e=>{
       const when=new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
       const note=res.querySelector("#arNote").value.trim();
-      const body=`Place: ${placeName}\nWhat I found: ${pick||"(not picked)"}\nDate and time: ${when}\nCame from: ${fromName}\n\nNote: ${note}\n\n(If you have a photo, like a sign on the door, attach it to this email.)`;
+      const iss=pick==="Open, but something's wrong"?pickedIssues(res):[];
+      const body=`Place: ${placeName}\nWhat I found: ${pick||"(not picked)"}${iss.length?"\nWhat's wrong:\n- "+iss.join("\n- "):""}\nDate and time: ${when}\nCame from: ${fromName}\n\nNote: ${note}\n\n(If you have a photo, like a sign on the door, attach it to this email.)`;
       send.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Laney directions: "+(pick||"report")+" - "+placeName)}&body=${encodeURIComponent(body)}`;
     }); }
   res.querySelectorAll("[data-lift]").forEach(b=>b.addEventListener("click",()=>{ lift=b.dataset.lift; try{ localStorage.setItem("laney_lift",lift); }catch(e){} update(); }));
