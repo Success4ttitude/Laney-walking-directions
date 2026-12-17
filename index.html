@@ -169,8 +169,11 @@
   .uplegend .lg i{display:inline-block;width:26px;height:0}
   .uplegend .lg i.lgel{width:20px;height:20px;border-radius:5px;background:#1e88e5;color:#fff;font-style:normal;font-size:13px;text-align:center;line-height:20px}
   svg.elv{display:inline-block!important;width:1.15em!important;height:1.15em!important;vertical-align:-0.2em;margin-right:3px;background:none!important;border-radius:0!important}
-  .mapkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;font-weight:700;color:var(--ink)}
-  .mapkey .lg{display:inline-flex;align-items:center;gap:6px}
+  .mapkey{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:8px;font-size:13px;font-weight:700;color:var(--ink)}
+  .mapkey .lg{display:inline-flex;align-items:center;gap:4px}
+  .mapkey .kbr{flex-basis:100%;height:0}
+  .mapkey .kn{font-weight:400;color:var(--muted)}
+  .mapkey .stairico{border-color:#fff;outline:1px solid #2b2b2b}
   .mapkey svg.wico{width:22px!important;height:22px!important}
   .credit.thanks{background:#eef6f0;border:2px solid #9cc9ab;color:var(--ink)}
   .breakpick{margin-bottom:6px}
@@ -260,7 +263,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 8:22 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 8:34 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -337,7 +340,7 @@
       </div>
     </div>
     <div id="mapBack"></div>
-    <div class="mapkey" id="mapKey"><span class="lg"><svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#1e88e5"/><path d="M14 5 L20 12 H8 Z M14 23 L8 16 H20 Z" fill="#fff"/></svg>Elevator</span><span class="lg"><span class="wk" data-w="filtered"></span>Filtered water (bottle filler)</span><span class="lg"><span class="wk" data-w="drinking"></span>Drinking fountain</span><span class="lg"><span class="fdk" aria-hidden="true">🍴</span>Food</span><span class="lg"><i class="tb tb-bus" aria-hidden="true">🚌</i>Bus stop</span><span class="lg"><i class="tb tb-shuttle" aria-hidden="true">🚐</i>Peralta Shuttle</span><span class="lg"><i class="tb tb-bart" aria-hidden="true">🚇</i>BART</span><span class="lg"><i class="tb tb-truck" aria-hidden="true">🚚</i>Food truck</span></div>
+    <div class="mapkey" id="mapKey"><span class="lg"><svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#1e88e5"/><path d="M14 5 L20 12 H8 Z M14 23 L8 16 H20 Z" fill="#fff"/></svg>Elevator</span><span class="lg"><i class="stairico" aria-hidden="true"></i>Stairs <span class="kn">(turn on upper level walkway to see)</span></span><i class="kbr"></i><span class="lg"><span class="wk" data-w="filtered"></span>Filtered water (bottle filler)</span><span class="lg"><span class="wk" data-w="drinking"></span>Drinking fountain</span><i class="kbr"></i><span class="lg"><span class="fdk" aria-hidden="true">🍴</span>Food</span><span class="lg"><i class="tb tb-truck" aria-hidden="true">🚚</i>Food truck</span><i class="kbr"></i><span class="lg"><i class="tb tb-shuttle" aria-hidden="true">🚐</i>Peralta Shuttle</span><span class="lg"><i class="tb tb-bus" aria-hidden="true">🚌</i>Bus stop</span><span class="lg"><i class="tb tb-bart" aria-hidden="true">🚇</i>BART</span></div>
     <button type="button" class="upbtn" id="upBtn" aria-pressed="false"><span class="upkey" aria-hidden="true"></span>Show the upper-level walkway</button>
     <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><span class="lg"><i style="height:12px;background:repeating-linear-gradient(90deg,#2b2b2b 0 3px,transparent 3px 7px)"></i>Stairs</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
@@ -494,9 +497,9 @@ const J = {
 const PL = {
   WEL:{n:"Welcome Center",at:[800,150],c:[865,150],g:"b"},
   ACX:{n:"A Building",at:[800,300],c:[868,350],g:"b",floors:"1st floor: Admissions & Records, Adult Education, Bookstore, Business Office, EOPS / CARE / NextUp / CalWORKs, Tutoring Center. 2nd floor: Cashier's Office, Financial Aid, Gateway to College."},
-  TOW:{n:"Laney Tower",at:[722,378],c:[750,330],g:"b",floors:"8th floor: ASLC / Student Clubs (T-850), Meditation & Prayer Room, Lactation Room."},
+  TOW:{n:"Laney Tower",at:[722,378],c:[750,330],g:"b",floors:"2nd floor: Wellness Center (T-250). 8th floor: ASLC / Student Clubs (T-850), Meditation & Prayer Room, Lactation Room."},
   LIB:{n:"Library",at:[800,455],c:[722,456],g:"b",floors:"Loan desk: main floor, where you enter. Counseling and the Transfer Center: 3rd floor."},
-  STU:{n:"Student Center",at:[490,455],c:[412,456],g:"b",floors:"You enter on the 2nd floor (cafeteria level). 1st floor: Office of the Exec. Vice President. 2nd: Cafeteria / Food Pantry, US Bank ATM. 3rd: A²MEND, Queer Community Center, Umoja-UBAKA. 4th: AAPI LEAD, ASLC / Clubs, Eagles Nest Basic Needs Center, Student Life, Wellness Center, UCRC, Puente."},
+  STU:{n:"Student Center",at:[490,455],c:[412,456],g:"b",floors:"You enter on the 2nd floor (cafeteria level). 1st floor: Office of the Exec. Vice President. 2nd: Cafeteria / Food Pantry, US Bank ATM. 3rd: A²MEND, Queer Community Center, Umoja-UBAKA. 4th: AAPI LEAD, ASLC / Clubs, Eagles Nest Basic Needs Center, Student Life, Peralta Student Health Clinic (Room 410), UCRC, Puente."},
   GYM:{n:"Gymnasium",at:[565,532],c:[565,606],g:"b",floors:"Basketball court."},
   CBL:{n:"C Building",at:[722,532],c:[722,606],g:"b",floors:"Fitness Center."},
   FOR:{n:"Forum",at:[845,532],c:[845,630],g:"b"},
@@ -542,7 +545,7 @@ const OFFICES = [
   ["Office of the Exec. Vice President","STU","1st floor",""],["Cafeteria / Food Service","STU","2nd floor",""],["Food Pantry","STU","2nd floor",""],["US Bank ATM","STU","2nd floor",""],
   ["A²MEND","STU","3rd floor",""],["Queer Community Center (QCC)","STU","3rd floor",""],["Umoja-UBAKA","STU","3rd floor",""],
   ["AAPI LEAD","STU","4th floor",""],["ASLC / Student Clubs","TOW","8th floor","T850"],["Lactation Room","TOW","8th floor, across from ASLC (T-850)",""],["Basic Needs / Eagle's Nest","STU","4th floor",""],
-  ["Student Activities & Campus Life","STU","4th floor (Room 412)",""],["Wellness Center","STU","4th floor",""],["Undocumented Community Resource Center (UCRC)","STU","4th floor",""],
+  ["Student Activities & Campus Life","STU","4th floor (Room 412)",""],["Wellness Center","TOW","2nd floor","T250"],["Undocumented Community Resource Center (UCRC)","STU","4th floor",""],
   ["Puente","STU","4th floor",""],["Meditation & Prayer Room","TOW","8th floor, across from ASLC (T-850)",""],["Peralta Student Health Clinic","STU","4th floor (Room 410)",""],
   ["Restoring Our Communities (ROC)","EEN","2nd floor","E203"],["Student Accessibility Services (SAS)","EEN","2nd floor","E251"],
   ["Employment Services Center","EEN","2nd floor","E257"],["Veteran Resource Center (VRC)","EEN","2nd floor","E260"],["High Tech Center (SAS)","EEN","2nd floor","E261"],
@@ -896,11 +899,11 @@ function drawMap(route, from, to){
   // shuttle horseshoe drive off Fallon St, then the flagpole
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#c9ccd1" stroke-width="22"/>`;
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>`;
-  for(const [x,y] of [[677,142],[705,159],[753,142]]) s+=svgText(x,y+1,"🚐",15,"#fff");   // three shuttles waiting in the horseshoe
+  for(const [x,y] of [[677,142],[715,160],[753,142]]) s+=svgText(x,y+1,"🚐",15,"#fff");   // three shuttles waiting in the horseshoe
   s+=`<g><circle cx="715" cy="98" r="17" fill="#2a6f97" stroke="#fff" stroke-width="2"/>${svgText(715,99,"🚐",17,"#fff")}</g>`+svgText(715,132,"Shuttle",14,"#2a4f66",800);
   // walls: no walking between the construction by the channel and the Bistro or the B Building
   for(const x of [475,630]) s+=`<rect x="${x}" y="688" width="25" height="142" fill="#3f444b"/>`;
-  s+=`<g><line x1="715" y1="200" x2="715" y2="162" stroke="#5b6672" stroke-width="3"/><path d="M716 162 L740 169 L716 176 Z" fill="#c62828"/><circle cx="715" cy="201" r="4" fill="#5b6672"/></g>`+svgText(758,196,"Flagpole",13,"#3b4550",700);
+  s+=`<g><line x1="715" y1="222" x2="715" y2="184" stroke="#5b6672" stroke-width="3"/><path d="M716 184 L740 191 L716 198 Z" fill="#c62828"/><circle cx="715" cy="223" r="4" fill="#5b6672"/></g>`+svgText(758,218,"Flagpole",13,"#3b4550",700);
   // route
   if (route){
     const pts=route.map(id=>pos[id].join(",")).join(" ");
@@ -1534,7 +1537,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T08:22:38";
+const PAGE_VERSION="2026-12-17T08:34:55";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
