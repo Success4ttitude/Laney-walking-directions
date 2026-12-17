@@ -748,14 +748,14 @@ function drawMap(route, from, to){
     const upper=[
       [[288,233],[643,233]],[[305,233],[305,262]],[[485,233],[485,377]],
       [[336,377],[797,377]],[[336,543],[797,543]],[[336,377],[336,543]],
-      [[485,377],[485,678]],[[643,377],[643,543]],[[797,247],[797,678]],[[352,678],[797,678]],
+      [[485,377],[485,678]],[[643,377],[643,543]],[[797,215],[797,678]],[[352,678],[797,678]],
       [[485,377],[643,543]],[[485,543],[643,377]]
     ];
     for(const g of upper){ s+=casing(P(g),13)+`<polyline points="${P(g)}" fill="none" stroke="#e8711a" stroke-width="${7*k}" stroke-dasharray="${16*k} ${10*k}" stroke-linejoin="round"/>`; }
     const ramps=[[[643,377],[643,240]],[[797,543],[862,543]]];
     for(const g of ramps){ s+=casing(P(g),15)+`<polyline points="${P(g)}" fill="none" stroke="#1f9d55" stroke-width="${9*k}" stroke-linecap="round"/>`; }
     for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
-    const stairs=[[[797,247],[797,212]],[[336,377],[336,335]],[[212,233],[288,233]],[[352,681],[324,681]]];
+    const stairs=[[[336,377],[336,335]],[[212,233],[288,233]],[[352,681],[324,681]]];
     for(const g of stairs){ s+=casing(P(g),18)+`<polyline points="${P(g)}" fill="none" stroke="#2b2b2b" stroke-width="${14*k}" stroke-dasharray="${4*k} ${5*k}"/>`; }
         s+=`<g pointer-events="none"><rect x="${485-92*k}" y="${290-14*k}" width="${184*k}" height="${28*k}" rx="${7*k}" fill="#fff" stroke="#e8711a" stroke-width="${2*k}"/>${svgText(485,290,"Construction class only",13*k,"#a84a08",800)}</g>`;
   }
@@ -1230,7 +1230,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T18:35:14";
+const PAGE_VERSION="2026-12-16T18:35:48";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
