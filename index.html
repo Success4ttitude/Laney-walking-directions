@@ -224,7 +224,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 10:08 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 10:10 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1062,7 +1062,7 @@ function openSuggest(type){
 const WATER=[
   // From Joyce (Dec 2026)
   // t: "filtered" (bottle filler) or "drinking" (regular drinking fountain); b: building it belongs to; map: exact spot if known; fl: floor label
-  {id:"ELS",t:"filtered",b:"",n:"Filtered water fountain",loc:"Ground level, just left of the elevator by the E Building",map:[308,660],fit:26},
+  {id:"ELS",t:"filtered",b:"",n:"Filtered water fountain",loc:"Ground level, near the bottom of the stairs by the E Building",map:[308,660],fit:26},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"2nd floor",fl:"2F"},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F"}
 ];
@@ -1322,7 +1322,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T22:08:51";
+const PAGE_VERSION="2026-12-16T22:10:01";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1373,7 +1373,7 @@ document.getElementById("welcomeBtn").addEventListener("click",()=>{
 
 // How to find each elevator door (from Joyce)
 const ELNOTE={
-  ELS:"Upstairs, come out of the E Building facing Fallon St, and the elevator is ahead of you.",
+  ELS:"Upstairs, come out of the E Building facing Fallon St, and the elevator is ahead of you. Downstairs, it opens inside the E Building's ground-floor hallway.",
   ELW:"Upstairs, stand with your back to the G Building and Fallon St, and the elevator is in front of you.",
   ELE:"Downstairs, the elevator door faces the Gym and the staff parking lot."
 };
