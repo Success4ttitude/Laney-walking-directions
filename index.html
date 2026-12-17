@@ -100,6 +100,14 @@
   .qitem .qi{flex:1;min-width:0}
   .qitem b{font-size:15.5px}
   .qitem .qm{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .qitem .qmore{display:block;margin-top:6px;padding:4px 10px;border:1px solid var(--green);border-radius:8px;background:#fff;color:var(--green);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .qmorebox{font-size:13px;color:var(--ink);margin-top:6px}
+  .qmorebox p{margin:4px 0 8px}
+  .sched{margin:6px 0 10px}
+  .sched b{font-size:13.5px}
+  .sched table{border-collapse:collapse;width:100%;margin-top:4px}
+  .sched th,.sched td{border:1px solid var(--line);padding:3px 6px;text-align:left;font-size:12.5px}
+  .sched th{background:#eef4f0}
   .qitem .qd{font-size:13px;font-weight:700;color:var(--green);white-space:nowrap}
   .qgo{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--green);background:#fff;color:var(--green);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
   .qmore{margin-top:10px;padding:10px;border-radius:10px;background:#eef4f0;font-size:14px}
@@ -209,7 +217,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 9:03 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 9:08 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -970,11 +978,11 @@ const FOOD=[
   {id:"STU",n:"Eagle's Nest Community Lunch",w:"Student Center, 4th floor",h:"",d:"Free community lunch from the Basic Needs Center. Check with them for days."}
 ];
 const STOPS=[
-  {id:"BUSN",n:"10th St bus stop, campus side",d:"AC Transit 62. Just around the corner from Fallon St"},
-  {id:"BUSS",n:"10th St bus stop, across the street",d:"AC Transit 62. Across 10th St from the campus-side stop"},
-  {id:"BUSO",n:"Oak St bus stop",d:"AC Transit 62, 96. On Oak St, just around the corner from 8th St, behind Lake Merritt BART"},
-  {id:"SHP",n:"Peralta Shuttle stop",d:"For current Peralta students, faculty and staff. Show your Peralta student ID or employee badge when you board.<br>Fall 2026 times from Laney (by the flagpole):<br><span style='font-weight:700;color:var(--ink)'>To College of Alameda:</span> every 30 min, 7:30 AM to 5:00 PM (about 10 min ride).<br><span style='font-weight:700;color:var(--ink)'>To Berkeley City College or Merritt College:</span> 7:30, 8:20, 9:10, 10:00, 10:50, 11:40 AM, 12:30, 1:20, 2:10, 3:00, 3:50, 4:50 PM (about 20 min ride).<br>The last shuttles back to Laney leave the other colleges at 5:25 PM. <a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>Full schedule</a>"},
-  {id:"BARTS",n:"Lake Merritt BART station",d:"Right across Fallon St from the G Building"}
+  {id:"BUSN",n:"10th St bus stop, campus side",d:"AC Transit 62 · Just around the corner from Fallon St"},
+  {id:"BUSS",n:"10th St bus stop, across the street",d:"AC Transit 62 · Across 10th St from the campus-side stop"},
+  {id:"BUSO",n:"Oak St bus stop",d:"AC Transit 62, 96 · On Oak St near 8th St, behind Lake Merritt BART"},
+  {id:"SHP",n:"Peralta Shuttle stop",d:"To College of Alameda, Berkeley City College and Merritt College · By the flagpole",more:"<p>For current Peralta students, faculty and staff. Show your Peralta student ID or employee badge when you board. Fall 2026 schedule; the shuttle leaves from the flagpole.</p><div class='sched'><b>College of Alameda (about 10 min ride)</b><table><tr><th>Leaves Laney</th><th>Leaves College of Alameda</th></tr><tr><td>7:30 AM</td><td>7:45 AM</td></tr><tr><td>8:00 AM</td><td>8:15 AM</td></tr><tr><td>8:30 AM</td><td>8:45 AM</td></tr><tr><td>9:00 AM</td><td>9:15 AM</td></tr><tr><td>9:30 AM</td><td>9:45 AM</td></tr><tr><td>10:00 AM</td><td>10:15 AM</td></tr><tr><td>10:30 AM</td><td>10:45 AM</td></tr><tr><td>11:00 AM</td><td>11:15 AM</td></tr><tr><td>11:30 AM</td><td>11:45 AM</td></tr><tr><td>12:00 PM</td><td>12:15 PM</td></tr><tr><td>12:30 PM</td><td>12:45 PM</td></tr><tr><td>1:00 PM</td><td>1:15 PM</td></tr><tr><td>1:30 PM</td><td>1:45 PM</td></tr><tr><td>2:00 PM</td><td>2:15 PM</td></tr><tr><td>2:30 PM</td><td>2:45 PM</td></tr><tr><td>3:00 PM</td><td>3:15 PM</td></tr><tr><td>3:30 PM</td><td>3:45 PM</td></tr><tr><td>4:00 PM</td><td>4:15 PM</td></tr><tr><td>4:30 PM</td><td>4:45 PM</td></tr><tr><td>5:00 PM</td><td>5:25 PM</td></tr></table></div><div class='sched'><b>Berkeley City College or Merritt College (about 20 min ride)</b><table><tr><th>Leaves Laney</th><th>Leaves BCC or Merritt</th></tr><tr><td>7:30 AM</td><td>7:55 AM</td></tr><tr><td>8:20 AM</td><td>8:45 AM</td></tr><tr><td>9:10 AM</td><td>9:35 AM</td></tr><tr><td>10:00 AM</td><td>10:25 AM</td></tr><tr><td>10:50 AM</td><td>11:15 AM</td></tr><tr><td>11:40 AM</td><td>12:05 PM</td></tr><tr><td>12:30 PM</td><td>12:55 PM</td></tr><tr><td>1:20 PM</td><td>1:45 PM</td></tr><tr><td>2:10 PM</td><td>2:35 PM</td></tr><tr><td>3:00 PM</td><td>3:25 PM</td></tr><tr><td>3:50 PM</td><td>4:15 PM</td></tr><tr><td>4:50 PM</td><td>5:25 PM</td></tr></table></div><p><a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>Peralta shuttle page</a> for any changes.</p>"},
+  {id:"BARTS",n:"Lake Merritt BART station",d:"BART Blue, Green and Orange lines · Across Fallon St from the G Building"}
 ];
 /* ---------- Suggest a place form ---------- */
 (function(){
@@ -1062,7 +1070,7 @@ function renderQuick(){
   const dtxt=x=>x.dist==null?"":x.dist===0?(quick==="restroom"||quick==="water"?"In this building":"You're here"):`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
   let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:nameOf(f)}.</p>`
             : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
-  h+=items.map((x,i)=>`<div class="qitem"><div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${PL[x.id].n}, ${x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button></div>`).join("");
+  h+=items.map((x,i)=>`<div class="qitem"><div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${PL[x.id].n}, ${x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button></div>`).join("");
   if(quick==="food"){
     h+=`<div class="qmore"><b>More places to eat near campus</b> (opens your map app):<div class="btns">
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
@@ -1077,6 +1085,7 @@ function renderQuick(){
   }
   pn.innerHTML=h;
   if(quick==="restroom") bindChips();
+  pn.querySelectorAll(".qmore").forEach(b=>b.addEventListener("click",()=>{ const box=b.nextElementSibling, open=box.hidden; box.hidden=!open; b.setAttribute("aria-expanded",String(open)); b.textContent=open?"Hide times":"See all times"; }));
   pn.querySelectorAll(".qgo").forEach(b=>b.addEventListener("click",()=>{
     clearRoom("to");
     if(b.dataset.room){ document.getElementById("toRoom").value=b.dataset.room; setRoom("to"); } else { toSel.value=b.dataset.id; update(); }
@@ -1244,7 +1253,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T21:03:56";
+const PAGE_VERSION="2026-12-16T21:08:43";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
