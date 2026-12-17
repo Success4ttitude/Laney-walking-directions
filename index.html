@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 8:43 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 8:47 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -470,7 +470,7 @@ const PL = {
   BUSS:{n:"10th St bus stop (62), across the street",at:[992,105],c:[992,105],g:"t"},
   FTK:{n:"Food truck",at:[600,65],c:[600,30],g:"t"},
   BUSO:{n:"Oak St bus stop (62, 96)",at:[425,-100],c:[425,-100],g:"t"},
-  SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"Free shuttle to Berkeley City College, College of Alameda and Merritt College, about every 30 minutes."},
+  SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"For current Peralta students, faculty and staff (bring your Peralta ID). Shuttle to College of Alameda (every 30 min, 7:30 AM to 5:00 PM) and to Berkeley City College or Merritt College (7:30 AM to 4:50 PM, about every 50 min). Last shuttles back to Laney leave at 5:25 PM. Fall 2026 times from peralta.edu/shuttle."},
   ELW:{n:"Elevator (northwest, by the G Building)",at:[290,225],c:[305,262],g:"e"},
   ELE:{n:"Elevator (east, by the Forum)",at:[905,532],c:[878,565],g:"e"},
   ELS:{n:"Elevator (southwest, by the E Building)",at:[305,678],c:[322,660],g:"e"}
@@ -973,7 +973,7 @@ const STOPS=[
   {id:"BUSN",n:"10th St bus stop, campus side",d:"AC Transit 62. Just around the corner from Fallon St"},
   {id:"BUSS",n:"10th St bus stop, across the street",d:"AC Transit 62. Across 10th St from the campus-side stop"},
   {id:"BUSO",n:"Oak St bus stop",d:"AC Transit 62, 96. On Oak St, just around the corner from 8th St, behind Lake Merritt BART"},
-  {id:"SHP",n:"Peralta Shuttle stop",d:"Free shuttle to Berkeley City College, College of Alameda and Merritt College, about every 30 min"},
+  {id:"SHP",n:"Peralta Shuttle stop",d:"For current Peralta students, faculty and staff. Show your Peralta student ID or employee badge when you board.<br>Fall 2026 times from Laney (by the flagpole):<br><span style='font-weight:700;color:var(--ink)'>To College of Alameda:</span> every 30 min, 7:30 AM to 5:00 PM (about 10 min ride).<br><span style='font-weight:700;color:var(--ink)'>To Berkeley City College or Merritt College:</span> 7:30, 8:20, 9:10, 10:00, 10:50, 11:40 AM, 12:30, 1:20, 2:10, 3:00, 3:50, 4:50 PM (about 20 min ride).<br>The last shuttles back to Laney leave the other colleges at 5:25 PM. <a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>Full schedule</a>"},
   {id:"BARTS",n:"Lake Merritt BART station",d:"Right across Fallon St from the G Building"}
 ];
 /* ---------- Suggest a place form ---------- */
@@ -1244,7 +1244,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T20:43:04";
+const PAGE_VERSION="2026-12-16T20:47:17";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
