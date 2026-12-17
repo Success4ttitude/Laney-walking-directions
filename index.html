@@ -104,6 +104,7 @@
   .qmorebox{font-size:13px;color:var(--ink);margin-top:6px}
   .qmorebox p{margin:4px 0 8px}
   .sched{margin:6px 0 10px}
+  .shutchips{margin:4px 0 6px}
   .sched b{font-size:13.5px}
   .sched table{border-collapse:collapse;width:100%;margin-top:4px}
   .sched th,.sched td{border:1px solid var(--line);padding:3px 6px;text-align:left;font-size:12.5px}
@@ -217,7 +218,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 9:08 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 9:12 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -977,11 +978,20 @@ const FOOD=[
   {id:"FTK",n:"Food truck",w:"Fallon St, next to the crosswalk by the G Building",h:"",d:"A small food vendor truck that pulls up here."},
   {id:"STU",n:"Eagle's Nest Community Lunch",w:"Student Center, 4th floor",h:"",d:"Free community lunch from the Basic Needs Center. Check with them for days."}
 ];
+// Peralta shuttle, Fall 2026 (from peralta.edu/shuttle): [leaves Laney, leaves the other college]
+const SHUTTLE={
+  coa:{name:"College of Alameda",ride:"about 10 min ride",t:[["7:30 AM","7:45 AM"],["8:00 AM","8:15 AM"],["8:30 AM","8:45 AM"],["9:00 AM","9:15 AM"],["9:30 AM","9:45 AM"],["10:00 AM","10:15 AM"],["10:30 AM","10:45 AM"],["11:00 AM","11:15 AM"],["11:30 AM","11:45 AM"],["12:00 PM","12:15 PM"],["12:30 PM","12:45 PM"],["1:00 PM","1:15 PM"],["1:30 PM","1:45 PM"],["2:00 PM","2:15 PM"],["2:30 PM","2:45 PM"],["3:00 PM","3:15 PM"],["3:30 PM","3:45 PM"],["4:00 PM","4:15 PM"],["4:30 PM","4:45 PM"],["5:00 PM","5:25 PM"]]},
+  bcc:{name:"Berkeley City College",ride:"about 20 min ride"},
+  mer:{name:"Merritt College",ride:"about 20 min ride"}
+};
+SHUTTLE.bcc.t=SHUTTLE.mer.t=[["7:30 AM","7:55 AM"],["8:20 AM","8:45 AM"],["9:10 AM","9:35 AM"],["10:00 AM","10:25 AM"],["10:50 AM","11:15 AM"],["11:40 AM","12:05 PM"],["12:30 PM","12:55 PM"],["1:20 PM","1:45 PM"],["2:10 PM","2:35 PM"],["3:00 PM","3:25 PM"],["3:50 PM","4:15 PM"],["4:50 PM","5:25 PM"]];
+function shuttleTable(k){ const c=SHUTTLE[k];
+  return `<div class="sched"><b>${c.name} (${c.ride})</b><table><tr><th>Leaves Laney</th><th>Leaves ${c.name}</th></tr>${c.t.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table></div>`; }
 const STOPS=[
   {id:"BUSN",n:"10th St bus stop, campus side",d:"AC Transit 62 · Just around the corner from Fallon St"},
   {id:"BUSS",n:"10th St bus stop, across the street",d:"AC Transit 62 · Across 10th St from the campus-side stop"},
   {id:"BUSO",n:"Oak St bus stop",d:"AC Transit 62, 96 · On Oak St near 8th St, behind Lake Merritt BART"},
-  {id:"SHP",n:"Peralta Shuttle stop",d:"To College of Alameda, Berkeley City College and Merritt College · By the flagpole",more:"<p>For current Peralta students, faculty and staff. Show your Peralta student ID or employee badge when you board. Fall 2026 schedule; the shuttle leaves from the flagpole.</p><div class='sched'><b>College of Alameda (about 10 min ride)</b><table><tr><th>Leaves Laney</th><th>Leaves College of Alameda</th></tr><tr><td>7:30 AM</td><td>7:45 AM</td></tr><tr><td>8:00 AM</td><td>8:15 AM</td></tr><tr><td>8:30 AM</td><td>8:45 AM</td></tr><tr><td>9:00 AM</td><td>9:15 AM</td></tr><tr><td>9:30 AM</td><td>9:45 AM</td></tr><tr><td>10:00 AM</td><td>10:15 AM</td></tr><tr><td>10:30 AM</td><td>10:45 AM</td></tr><tr><td>11:00 AM</td><td>11:15 AM</td></tr><tr><td>11:30 AM</td><td>11:45 AM</td></tr><tr><td>12:00 PM</td><td>12:15 PM</td></tr><tr><td>12:30 PM</td><td>12:45 PM</td></tr><tr><td>1:00 PM</td><td>1:15 PM</td></tr><tr><td>1:30 PM</td><td>1:45 PM</td></tr><tr><td>2:00 PM</td><td>2:15 PM</td></tr><tr><td>2:30 PM</td><td>2:45 PM</td></tr><tr><td>3:00 PM</td><td>3:15 PM</td></tr><tr><td>3:30 PM</td><td>3:45 PM</td></tr><tr><td>4:00 PM</td><td>4:15 PM</td></tr><tr><td>4:30 PM</td><td>4:45 PM</td></tr><tr><td>5:00 PM</td><td>5:25 PM</td></tr></table></div><div class='sched'><b>Berkeley City College or Merritt College (about 20 min ride)</b><table><tr><th>Leaves Laney</th><th>Leaves BCC or Merritt</th></tr><tr><td>7:30 AM</td><td>7:55 AM</td></tr><tr><td>8:20 AM</td><td>8:45 AM</td></tr><tr><td>9:10 AM</td><td>9:35 AM</td></tr><tr><td>10:00 AM</td><td>10:25 AM</td></tr><tr><td>10:50 AM</td><td>11:15 AM</td></tr><tr><td>11:40 AM</td><td>12:05 PM</td></tr><tr><td>12:30 PM</td><td>12:55 PM</td></tr><tr><td>1:20 PM</td><td>1:45 PM</td></tr><tr><td>2:10 PM</td><td>2:35 PM</td></tr><tr><td>3:00 PM</td><td>3:25 PM</td></tr><tr><td>3:50 PM</td><td>4:15 PM</td></tr><tr><td>4:50 PM</td><td>5:25 PM</td></tr></table></div><p><a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>Peralta shuttle page</a> for any changes.</p>"},
+  {id:"SHP",n:"Peralta Shuttle stop",d:"To College of Alameda, Berkeley City College and Merritt College · By the flagpole",more:"<p>For current Peralta students, faculty and staff. Show your Peralta student ID or employee badge when you board. Fall 2026 schedule; the shuttle leaves from the flagpole.</p><p><b>Where are you going?</b></p><div class='chips shutchips'><button type='button' class='chip' data-shut='coa'>College of Alameda</button><button type='button' class='chip' data-shut='bcc'>Berkeley City College</button><button type='button' class='chip' data-shut='mer'>Merritt College</button></div><div class='shuttbl'></div><p><a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>Peralta shuttle page</a> for any changes.</p>"},
   {id:"BARTS",n:"Lake Merritt BART station",d:"BART Blue, Green and Orange lines · Across Fallon St from the G Building"}
 ];
 /* ---------- Suggest a place form ---------- */
@@ -1086,6 +1096,10 @@ function renderQuick(){
   pn.innerHTML=h;
   if(quick==="restroom") bindChips();
   pn.querySelectorAll(".qmore").forEach(b=>b.addEventListener("click",()=>{ const box=b.nextElementSibling, open=box.hidden; box.hidden=!open; b.setAttribute("aria-expanded",String(open)); b.textContent=open?"Hide times":"See all times"; }));
+  pn.querySelectorAll("[data-shut]").forEach(c=>c.addEventListener("click",()=>{
+    const box=c.closest(".qmorebox"); box.querySelectorAll("[data-shut]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); });
+    box.querySelector(".shuttbl").innerHTML=shuttleTable(c.dataset.shut);
+  }));
   pn.querySelectorAll(".qgo").forEach(b=>b.addEventListener("click",()=>{
     clearRoom("to");
     if(b.dataset.room){ document.getElementById("toRoom").value=b.dataset.room; setRoom("to"); } else { toSel.value=b.dataset.id; update(); }
@@ -1253,7 +1267,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T21:08:43";
+const PAGE_VERSION="2026-12-16T21:12:43";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
