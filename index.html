@@ -249,7 +249,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 6:48 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 6:52 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1486,7 +1486,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T06:48:59";
+const PAGE_VERSION="2026-12-17T06:52:27";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1636,7 +1636,7 @@ function update(){
     <div class="chips" role="group" aria-label="What you found">${["Closed when I got there","Open","It's not here / it moved","I learned something"].map(x=>`<button type="button" class="chip" data-ar="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
     <textarea id="arNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea>
     <div class="btns"><a class="btn" id="arSend" href="#">Send to Joyce</a></div>
-    <p class="qhint">Would you also like to send a photo, like a sign on the door? Just attach it to the email.</p></div>`;
+    <p class="qhint">Would you also like to send a photo, like a sign on the door? Awesome, attach it to the email please.</p></div>`;
   const onWalk = walkTrip && walkTrip===fromSel.value+"|"+toSel.value+"|"+(room.to?room.to.label:"");
   let backAlt=null;
   if(onWalk){
