@@ -122,9 +122,21 @@
   .sopt span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
   .snone{padding:10px 12px;font-size:14px;color:var(--muted)}
   .or{font-size:12px;color:var(--muted);margin:8px 0 4px}
-  .welcome{display:block;width:100%;text-align:left;margin:0 0 12px;padding:14px 16px;border:0;border-radius:14px;background:#6b2d8f;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 2px 0 rgba(0,0,0,.12)}
-  .welcome .wt{display:block;font-size:18px;font-weight:800;line-height:1.25}
-  .welcome .ws{display:block;font-size:13.5px;opacity:.9;margin-top:4px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+  .tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:12px;border-radius:14px;font-family:inherit;line-height:1.3}
+  .tile .tt{display:block;font-size:16px;font-weight:800}
+  .tile .ts{display:block;font-size:13px;margin:4px 0 10px;flex:1}
+  .tile .btn{min-height:40px;padding:0 12px;font-size:14px;width:100%}
+  .offc{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .offc .ts{color:var(--muted)}
+  .welcome{border:0;background:#6b2d8f;color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .welcome .ts{opacity:.9}
+  .welcome .tgo{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;border-radius:10px;background:#fff;color:#6b2d8f;font-size:14px;font-weight:700}
+  .modeq{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--ink)}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:2px solid #cfe2d6;border-radius:12px;background:#eef4f0;color:var(--green);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+  .mode .mi{font-size:26px}
+  .mode[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
   .welcome:focus-visible{outline:3px solid #f0dfae;outline-offset:2px}
   .credit{font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;line-height:1.5}
   .upd{font-size:12.5px;margin-top:6px;opacity:.9;line-height:1.4}
@@ -180,12 +192,6 @@
   .newver[hidden]{display:none}
   .newver b{display:block;font-size:16px}
   .newver span{display:block;font-size:14px;color:var(--green);font-weight:700;margin-top:2px}
-  .mapjump{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 4px;padding:10px 12px;border:1px solid #cfe2d6;border-radius:12px;background:#eef4f0;color:var(--ink);font-family:inherit;cursor:pointer}
-  .mapjump .mj-ico{font-size:24px}
-  .choosetype{font-size:13px;color:var(--muted);margin:8px 2px 10px;text-align:center}
-  .mapjump b{display:block;font-size:15.5px;color:var(--green)}
-  .mapjump small{display:block;font-size:13px;color:var(--muted)}
-  .mapjump .mj-arrow{margin-left:auto;font-size:22px;color:var(--green);font-weight:800}
   .report{display:inline-block;margin-top:10px;font-size:14px;color:var(--green2)}
 </style>
 </head>
@@ -193,32 +199,34 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 5:28 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 5:34 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
     <b>A newer version of this page is ready.</b><span>Tap here to update.</span>
   </button>
-  <button type="button" class="welcome" id="welcomeBtn">
-    <span class="wt">New to Laney? Start at the Welcome Center</span>
-    <span class="ws">Admissions, Photo ID and campus info · Room A-101 · Tap for directions</span>
-  </button>
-
-  <button type="button" class="homebtn" id="homeBtn">
-    <img src="icon-192.png" alt="" width="40" height="40">
-    <span><b>Add to Home Screen</b><small>Open these directions like an app, with one tap</small></span>
-  </button>
-
-  <div class="gmaps">
-    <span>Coming from off campus? Get directions to Laney (900 Fallon St, Oakland):</span>
-    <div class="btns">
+  <div class="tiles">
+    <div class="tile offc">
+      <span class="tt">Coming from off campus?</span>
+      <span class="ts">Directions to Laney, 900 Fallon St</span>
       <button type="button" class="btn" data-maps="Laney College, 900 Fallon St, Oakland, CA 94607" data-label="Laney College">Open in Maps</button>
+    </div>
+    <button type="button" class="tile welcome" id="welcomeBtn">
+      <span class="tt">New to Laney?</span>
+      <span class="ts">Start at the Welcome Center, Room A-101</span>
+      <span class="tgo">Get directions</span>
+    </button>
+  </div>
+
+  <div class="card" id="modeCard">
+    <div class="modeq">How do you want to choose where you are and where you're going?</div>
+    <div class="modes" role="radiogroup" aria-label="How to choose">
+      <button type="button" class="mode" data-mode="type" aria-pressed="false"><span class="mi" aria-hidden="true">⌨️</span>Type it in</button>
+      <button type="button" class="mode" data-mode="map" aria-pressed="false"><span class="mi" aria-hidden="true">🗺️</span>Use the map</button>
     </div>
   </div>
 
-  <div class="card">
-      <button type="button" class="mapjump" id="mapJump"><span class="mj-ico" aria-hidden="true">🗺️</span><span><b>Pick on the campus map</b><small>Tap the buildings where you are and where you're going</small></span><span aria-hidden="true" class="mj-arrow">↓</span></button>
-    <div class="choosetype">Or type or choose below</div>
+  <div class="card" id="pickCard" hidden>
     <div class="row">
       <div class="field">
         <label><span class="dot" style="background:#1f9d55"></span>I'm at</label>
@@ -285,6 +293,11 @@
     <div class="btns"><a class="btn" href="mailto:joyce@success4ttitude.com?subject=Android%20app%20tester&body=I%27d%20like%20to%20test%20your%20apps%20on%20Android.%0A%0AMy%20phone%3A%20">Become an Android tester</a></div>
     <p class="addr">joyce@success4ttitude.com</p>
   </div></template>
+
+  <button type="button" class="homebtn" id="homeBtn">
+    <img src="icon-192.png" alt="" width="40" height="40">
+    <span><b>Add to Home Screen</b><small>Open these directions like an app, with one tap</small></span>
+  </button>
 
   <div class="card" id="share">
     <h2>Share these walking directions</h2>
@@ -1093,6 +1106,9 @@ function openPick(id){
 
 // After a destination is picked: if the start isn't set yet, take people to "I'm at"; otherwise to the directions
 function showNext(){
+  if(!MODE) setMode("type",false);
+  if(MODE==="map"){ const el=fromSel.value?document.getElementById("result"):document.getElementById("mapCard"); if(el&&el.scrollIntoView) el.scrollIntoView({behavior:"smooth",block:"start"});
+    if(!fromSel.value){ const h=document.getElementById("mapHint"); if(h) h.textContent="Now tap the building you're at."; } return; }
   const el = fromSel.value ? document.getElementById("result") : document.getElementById("fromQ").closest(".card");
   if(el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth",block:"start"});
   if(!fromSel.value){ const n=document.getElementById("fromNote"); if(n){ n.className="roomnote"; n.textContent="Now choose where you are, or use Open in Maps below for live GPS."; } }
@@ -1128,14 +1144,26 @@ function openMaps(dest,label){
 function closeMaps(){ const o=document.getElementById("msheet"); if(o) o.remove(); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMaps(); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-maps]"); if(b) openMaps(b.dataset.maps,b.dataset.label||"your destination"); });
-document.getElementById("mapJump").addEventListener("click",()=>{
-  const c=document.getElementById("mapCard"); if(c.scrollIntoView) c.scrollIntoView({behavior:"smooth",block:"start"});
-  const h=document.getElementById("mapHint"); if(h && !fromSel.value && !toSel.value) h.textContent="Tap the building you're at, then the building you want to go to.";
-});
+/* ---------- Choose by typing or by map ---------- */
+let MODE=null;
+function setMode(m,scroll){
+  MODE=m; try{ localStorage.setItem("laney_mode",m); }catch(e){}
+  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));
+  const pick=document.getElementById("pickCard"), map=document.getElementById("mapCard"), res=document.getElementById("result"),
+        quick=document.getElementById("quick"), mode=document.getElementById("modeCard");
+  pick.hidden = m!=="type";
+  if(m==="map"){ mode.after(map); map.after(res); res.after(quick); }
+  else { mode.after(pick); pick.after(quick); quick.after(res); res.after(map); }
+  const h=document.getElementById("mapHint");
+  if(m==="map" && h && !fromSel.value && !toSel.value) h.textContent="Tap the building you're at, then the building you want to go to.";
+  if(scroll && mode.scrollIntoView) mode.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode,true)));
+(function(){ let m=null; try{ m=localStorage.getItem("laney_mode"); }catch(e){} if(m==="type"||m==="map") setMode(m,false); })();
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T17:28:13";
+const PAGE_VERSION="2026-12-16T17:34:49";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1196,6 +1224,7 @@ function floorMove(b,n){   // n = floor number; returns how to get there from th
 }
 
 function update(){
+  try{ if(!MODE && fromSel.value && toSel.value) setMode("type",false); }catch(e){}
   try{ renderQR(); }catch(e){}
   try{ ["from","to"].forEach(w=>{ const q=document.getElementById(w+"Q"); if(document.activeElement!==q) q.value=currentLabel(w); }); }catch(e){}
   try{ if(quick) renderQuick(); }catch(e){}
