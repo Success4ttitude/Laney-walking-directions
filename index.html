@@ -164,6 +164,23 @@
   .mapkey .lg{display:inline-flex;align-items:center;gap:6px}
   .mapkey svg.wico{width:22px!important;height:22px!important}
   .credit.thanks{background:#eef6f0;border:2px solid #9cc9ab;color:var(--ink)}
+  .breakpick{margin-bottom:6px}
+  .walkcard{margin-top:12px;padding:12px;border:2px solid #9cc9ab;border-radius:12px;background:#fff}
+  .walkcard .wk1{font-size:16px;color:var(--ink)}
+  .walkcard .wk2{font-size:14px;color:var(--ink);margin:8px 0}
+  .walkcard .wkdk{margin:10px 0}
+  .walkcard .wkdk summary{display:inline-block;cursor:pointer;font-weight:700;font-size:15px;color:#fff;background:var(--green,#145c3a);padding:8px 14px;border-radius:999px;list-style:none}
+  .walkcard .wkdk summary::-webkit-details-marker{display:none}
+  .walkcard .wkdk .chips{margin:8px 0}
+  .walkcard .wkdk textarea{width:100%;margin:4px 0 8px}
+  .walkcard .wkadd{display:inline-block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--green2)}
+  .arrrep{margin:14px 0 8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f7faf8;font-size:14px;color:var(--ink)}
+  .arrrep .chips{margin:8px 0}
+  .arrrep textarea{width:100%;margin:4px 0 8px}
+  .arrrep .qhint{margin-top:10px}
+  .backbtn{margin:4px 0 14px}
+  .backbtn .btns{margin:6px 0 0}
+  .backt{margin:2px 0 8px;color:var(--muted)}
   .modeq{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--ink)}
   .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .mode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:2px solid #cfe2d6;border-radius:12px;background:#eef4f0;color:var(--green);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
@@ -231,7 +248,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 4:58 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 5:57 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -491,6 +508,7 @@ const PL = {
   BARTS:{n:"Lake Merritt BART station",at:[641,-86],c:[520,-82],g:"t"},
   BUSN:{n:"10th St bus stop (62), campus side",at:[950,105],c:[950,105],g:"t"},
   BUSS:{n:"10th St bus stop (62), across the street",at:[992,105],c:[992,105],g:"t"},
+  QUAD:{n:"Quad",at:[565,455],c:[565,455],g:"q"},
   FTK:{n:"Food truck",at:[600,65],c:[600,30],g:"t"},
   BUSO:{n:"Oak St bus stop (62, 96)",at:[425,-100],c:[425,-100],g:"t"},
   SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"For current Peralta students (bring your Peralta student ID). Faculty and staff: check peralta.edu/shuttle. Shuttle to College of Alameda (every 30 min, 7:30 AM to 5:00 PM) and to Berkeley City College or Merritt College (7:30 AM to 4:50 PM, about every 50 min). Last shuttles back to Laney leave at 5:25 PM. Runs Monday – Thursday, 7:30 AM – 5:25 PM, while school is in session. Fall 2026 times from peralta.edu/shuttle."},
@@ -531,6 +549,7 @@ const VISITOR_TOP=["Welcome Center & Photo ID","Admissions & Records","Financial
 
 // Walkway chains: consecutive ids are connected
 const CHAINS = [
+  ["QUAD","P"],
   ["F1","BART","FTK","F2","F3","F4"],["BARTS","F2"],
   ["F2","SH","R1c"],["SH","SHP"],
   ["F3","WEL","R1d","ACX","R2d","LIB","R3d","R4d"],
@@ -606,7 +625,7 @@ function shortest(s,t){
 }
 
 /* ---------- Directions ---------- */
-const nameOf = id => PL[id] ? (PL[id].g==="b"||PL[id].g==="o" ? "the "+PL[id].n.replace(/^the /,"") : PL[id].g==="e" ? "the e"+PL[id].n.slice(1) : /bus stop|^Food truck/.test(PL[id].n) ? "the "+PL[id].n.replace(/^Food/,"food") : PL[id].n) : J[id][2];
+const nameOf = id => PL[id] ? (PL[id].g==="b"||PL[id].g==="o"||PL[id].g==="q" ? "the "+PL[id].n.replace(/^the /,"") : PL[id].g==="e" ? "the e"+PL[id].n.slice(1) : /bus stop|^Food truck/.test(PL[id].n) ? "the "+PL[id].n.replace(/^Food/,"food") : PL[id].n) : J[id][2];
 const plain = id => PL[id] ? PL[id].n : J[id][2];
 function heading(a,b){ const dx=pos[b][0]-pos[a][0], dy=pos[b][1]-pos[a][1], L=Math.hypot(dx,dy); return [dx/L,dy/L]; }
 function towardWord(h){
@@ -923,7 +942,7 @@ document.getElementById("zReset").addEventListener("click",()=>{ V={...VB0}; red
 
 /* ---------- UI ---------- */
 const fromSel=document.getElementById("from"), toSel=document.getElementById("to");
-const groupsDef=[["b","Buildings"],["o","Fields & across the channel"],["t","Parking & transit"],["e","Elevators"]];
+const groupsDef=[["b","Buildings"],["q","Outdoor spots"],["o","Fields & across the channel"],["t","Parking & transit"],["e","Elevators"]];
 const fmtRoom=r=>r.replace(/^(AC|FH|EV|[A-GT])/,"$1-");
 function fill(sel, withOffices, ph){
   let h=`<option value="">${ph}</option>`;
@@ -1115,7 +1134,7 @@ function renderQuick(){
   document.querySelectorAll(".qbtn").forEach(b=>{const on=b.dataset.q===quick;b.classList.toggle("on",on);b.setAttribute("aria-expanded",on);});
   if(!quick){ pn.innerHTML=""; return; }
   const f=fromSel.value.split("~")[0];
-  if(quick==="apps"){ pn.innerHTML=document.getElementById("appsTpl").innerHTML; return; }
+  if(quick==="apps"){ renderBreak(pn); return; }
   if(quick==="restroom" && !RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).length){
     const label=restSel.size?[...restSel].map(k=>RTYPES.find(x=>x[0]===k)[1]).join(" or ")+" restroom":"Restroom";
     pn.innerHTML=restChips()+`<p class="qhint" style="color:var(--ink)"><b>${label} locations are coming soon.</b></p>
@@ -1171,6 +1190,110 @@ function renderQuick(){
   }));
 }
 document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{ quick = quick===b.dataset.q ? "" : b.dataset.q; renderQuick(); }));
+
+/* ---------- Take a break: a short walk to discover something on campus ---------- */
+let breakKind="", walkTime=10, walkPick=null, walkTrip="";
+const walkCats=new Set();
+const WALK_TIMES=[[10,6,10],[15,11,15],[20,16,20]];
+const LOOK=2;  // minutes to look around at the spot
+const WALK_CATS=[["out","Outdoors"],["svc","Offices & services"],["food","Food"],["quiet","Quiet spaces"],["wr","Water & restrooms"]];
+const QUIET=["Meditation & Prayer Room","Lactation Room","Library loan desk","Wellness Center"];
+const WALK_NOTE={"Meditation & Prayer Room":"This is a quiet space. Please be respectful of anyone using it.","Lactation Room":"This is a private space for nursing parents."};
+const OUTDOOR_IDS=["QUAD","GAR","BASE","FB","SHP","FTK","BUSN","BUSS","BUSO","BARTS","STP","GNP","EVP"];
+const floorNum=f=>{ if(!f) return 0; const m=/(\d+)(st|nd|rd|th) floor/.exec(f); if(m) return +m[1]-1; if(/lower level/i.test(f)) return 1; return 0; };
+function walkPlaces(){
+  const out=[];
+  for(const [o,b,f,r] of OFFICES){
+    if(PL[b].g!=="b") continue;   // fields, parking and stops are already listed as places
+    const cats=[]; if(QUIET.includes(o)) cats.push("quiet");
+    if(FOOD.some(x=>x.n===o)||/Cafeteria|Food Pantry|Bistro|Eagle's Nest/.test(o)) cats.push("food");
+    if(!cats.length) cats.push("svc");
+    out.push({key:"o:"+o,name:o,val:`${b}~${o.replace(/[^A-Za-z0-9]/g,"")}`,b,fl:floorNum(f)||(r&&/\d/.test(r)?Math.max(0,parseInt(r.replace(/^\D+/,"")[0])-1):0),
+      know:`${o} is in ${nameOf(b)}${r?", Room "+fmtRoom(r):""}${f?", "+f.replace(/ \\(.*\\)/,""):""}.`,cats});
+  }
+  for(const id of Object.keys(PL)){ const g=PL[id].g;
+    const cats=OUTDOOR_IDS.includes(id)?["out"]:[];
+    if(id==="FTK") cats.push("food");
+    const extra=(STOPS.find(x=>x.id===id)||FOOD.find(x=>x.id===id&&x.n===PL[id].n)||{}).d||"";
+    const know=PL[id].floors?`${PL[id].n}: ${PL[id].floors}`:extra?`${PL[id].n}: ${extra}`:"";
+    out.push({key:"p:"+id,name:PL[id].n,val:id,b:id,fl:0,know,cats:cats.length?cats:["any"]});
+  }
+  WATER.forEach((w,i)=>out.push({key:"w:"+i,name:w.n,val:w.id,b:w.id,fl:floorNum(w.w||""),know:`There's a ${w.t==="filtered"?"filtered water bottle filler":"drinking fountain"} ${w.loc?w.loc.charAt(0).toLowerCase()+w.loc.slice(1):"in "+nameOf(w.b)+", "+w.w}.`,cats:["wr"]}));
+  RESTROOMS.forEach((r,i)=>{ const t=RTYPES.find(x=>x[0]===r.g)[1]; out.push({key:"r:"+i,name:t+" restroom",val:r.id,room:r.r,b:r.id,fl:floorNum(r.w||""),know:`There's an ${t.toLowerCase()} restroom in ${nameOf(r.id)}, ${r.w}.`.replace("an women","a women's").replace("an men","a men's"),cats:["wr"]}); });
+  return out;
+}
+/* A different way back: avoid the walkways used on the way there, stay off the streets. */
+const NO_ALT=new Set(["BARTS","OK1","BUSO","BUSS"]);
+function altPath(s,t,used){
+  const d={},prev={},done=new Set(); Object.keys(pos).forEach(k=>d[k]=Infinity); d[s]=0;
+  while(true){ let u=null,best=Infinity; for(const k in d) if(!done.has(k)&&d[k]<best){best=d[k];u=k;}
+    if(u===null||u===t) break; done.add(u);
+    for(const v of (adj[u]||[])){ if(NO_ALT.has(v)&&v!==t) continue;
+      const w=dist(u,v)*(used.has(u+">"+v)||used.has(v+">"+u)?6:1); if(d[u]+w<d[v]){d[v]=d[u]+w;prev[v]=u;} } }
+  if(d[t]===Infinity) return null;
+  const path=[t]; while(path[0]!==s) path.unshift(prev[path[0]]);
+  let len=0; for(let i=1;i<path.length;i++) len+=dist(path[i-1],path[i]);
+  return {path,len};
+}
+function walkingMins(f,t,len,fl){ const sv=SCALE; SCALE=1; const m=walkMin(ft(len*corr(f,t,len)))+Math.ceil((fl||0)*P().floor); SCALE=sv; return m; }
+let altBack=null;
+function roundTrip(f,c){
+  const t=c.b; if(!PL[t]&&!J[t]) return null;
+  let len=0; if(f!==t){ const r=shortest(f,t); if(!r) return null; len=r.len*corr(f,t,r.len); }
+  const sv=SCALE; SCALE=1; const oneWay=(f===t?0:walkMin(ft(len)))+Math.ceil(c.fl*P().floor); SCALE=sv;
+  return 2*oneWay+LOOK;
+}
+function pickWalk(){
+  const f=fromSel.value.split("~")[0]; if(!f) return null;
+  const [m,lo,hi]=WALK_TIMES.find(x=>x[0]===walkTime);
+  let recent=[]; try{ recent=JSON.parse(localStorage.getItem("laney_walk_recent")||"[]"); }catch(e){}
+  const pool=walkPlaces().filter(c=>!walkCats.size||c.cats.some(k=>walkCats.has(k))).filter(c=>c.b!==f||c.fl>0)
+    .map(c=>({...c,mins:roundTrip(f,c)})).filter(c=>c.mins!=null).map(c=>({...c,way:(c.mins-LOOK)/2}));
+  let fit=pool.filter(c=>c.mins>=lo&&c.mins<=hi&&!recent.includes(c.key));
+  if(!fit.length) fit=pool.filter(c=>c.mins>=lo&&c.mins<=hi);
+  if(!fit.length) fit=pool.filter(c=>c.mins<=hi&&!recent.includes(c.key)).sort((a,b)=>b.mins-a.mins).slice(0,5);
+  let longer=false;
+  if(!fit.length){ const min=Math.min(...pool.map(c=>c.mins)); fit=pool.filter(c=>c.mins===min); longer=true; }
+  if(!fit.length) return null;
+  const c=fit[Math.floor(Math.random()*fit.length)];
+  recent=[c.key,...recent.filter(k=>k!==c.key)].slice(0,8); try{ localStorage.setItem("laney_walk_recent",JSON.stringify(recent)); }catch(e){}
+  return {...c,longer};
+}
+function renderBreak(pn){
+  let h=`<div class="chips breakpick" role="group" aria-label="Kind of break"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}">🚶 Take a walk</button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}">🎮 Play a game</button></div>`;
+  if(breakKind==="game") h+=document.getElementById("appsTpl").innerHTML;
+  if(breakKind==="walk"){
+    h+=`<p class="qhint" style="color:var(--ink)"><b>I have this many minutes:</b></p><div class="chips" role="group" aria-label="Minutes">${WALK_TIMES.map(([m])=>`<button type="button" class="chip${walkTime===m?" on":""}" data-wm="${m}" aria-pressed="${walkTime===m}">About ${m}</button>`).join("")}</div>
+      <p class="qhint" style="color:var(--ink)"><b>Only show:</b> <span style="font-weight:400">(optional, leave them all off for everything)</span></p><div class="chips" role="group" aria-label="Kinds of places">${WALK_CATS.map(([k,l])=>`<button type="button" class="chip${walkCats.has(k)?" on":""}" data-wc="${k}" aria-pressed="${walkCats.has(k)}">${l}</button>`).join("")}</div>`;
+    if(!fromSel.value) h+=`<p class="qhint">Pick where you are ("I'm at") first, so the walk fits your time.</p>`;
+    else h+=`<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="walkGo">${walkPick?"Pick another spot":"Pick something for me, please"}</button></div>`;
+    if(walkPick){ const c=walkPick;
+      h+=`<div class="walkcard"><div class="wk1">Your spot: <b>${c.name}</b></div>
+        <div class="qd">About ${c.mins} min: ${c.way} there, ${LOOK} to look around, ${c.way} back${c.longer?". Nothing fit your time from here, so this is the closest spot":""}.</div>
+        <details class="wkdk"><summary>Did you know?</summary><p class="wk2">${c.know||"Nothing yet."}</p>
+          <div class="chips" role="group" aria-label="Tell Joyce">${(c.know?["Yeah, that matches what I see","Uh oh, something\u2019s wrong","Something\u2019s missing that I\u2019d like to add"]:["Something\u2019s missing that I\u2019d like to add"]).map(x=>`<button type="button" class="chip" data-dk="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
+          <textarea id="dkNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea>
+          <div class="btns"><a class="btn" id="dkSend" href="#">Send to Joyce</a></div></details>
+        ${WALK_NOTE[c.name]?`<p class="wk2">${WALK_NOTE[c.name]}</p>`:""}
+        <div class="btns"><button type="button" class="btn" id="walkShow">Show me the way</button></div>
+        <p class="qhint">When you're ready to head back, there's a button under the directions.</p></div>`;
+    }
+  }
+  pn.innerHTML=h;
+  pn.querySelectorAll("[data-bk]").forEach(b=>b.addEventListener("click",()=>{ breakKind=breakKind===b.dataset.bk?"":b.dataset.bk; renderBreak(pn); }));
+  pn.querySelectorAll("[data-wm]").forEach(b=>b.addEventListener("click",()=>{ walkTime=+b.dataset.wm; walkPick=null; renderBreak(pn); }));
+  pn.querySelectorAll("[data-wc]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.wc; walkCats.has(k)?walkCats.delete(k):walkCats.add(k); walkPick=null; renderBreak(pn); }));
+  { let dk=""; pn.querySelectorAll("[data-dk]").forEach(c=>c.addEventListener("click",()=>{ dk=c.dataset.dk; pn.querySelectorAll("[data-dk]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); }); }));
+    const ds=pn.querySelector("#dkSend"); if(ds) ds.addEventListener("click",()=>{ const c=walkPick;
+      const when=new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
+      const body=`Place: ${c.name}\nWhat the app says: ${c.know||"Nothing yet."}\nMy answer: ${dk||"(not picked)"}\nDate and time: ${when}\n\nNote: ${pn.querySelector("#dkNote").value.trim()}`;
+      ds.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Did you know: "+(dk||"note")+" - "+c.name)}&body=${encodeURIComponent(body)}`; }); }
+  const go=pn.querySelector("#walkGo"); if(go) go.addEventListener("click",()=>{ walkPick=pickWalk(); renderBreak(pn); });
+  const sh=pn.querySelector("#walkShow"); if(sh) sh.addEventListener("click",()=>{ const c=walkPick; altBack=null; clearRoom("to");
+    if(c.room){ document.getElementById("toRoom").value=c.room; setRoom("to"); } else { toSel.value=c.val; update(); }
+    walkTrip=fromSel.value+"|"+toSel.value+"|"+(room.to?room.to.label:""); update(); showNext(); });
+}
+
 
 /* ---------- Type-ahead search ---------- */
 const ALIAS={WEL:"visitor new student start info information photo id",STU:"food eat lunch cafeteria",LIB:"books study",GNP:"parking car visitor",STP:"parking car",EVP:"parking",BUSN:"bus 62",BUSS:"bus 62",BUSO:"bus 62 96 oak",FTK:"food eat lunch vendor",SHP:"bus shuttle",BARTS:"train bart",GYM:"basketball sports",FH:"athletics sports",BIS:"food restaurant eat",ELW:"elevator accessible",ELE:"elevator accessible",ELS:"elevator accessible"};
@@ -1332,7 +1455,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T04:58:11";
+const PAGE_VERSION="2026-12-17T05:57:18";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1426,7 +1549,7 @@ function update(){
     }
     res.innerHTML=`<div class="empty" style="color:var(--ink)">${msg}</div>`; drawMap(null,f,t); return;
   }
-  const r=shortest(f,t);
+  const r=(altBack&&altBack.f===f&&altBack.t===t)?{path:altBack.path,len:altBack.len}:shortest(f,t);
   if(!r){ res.innerHTML=`<div class="empty">Sorry, no route found.</div>`; drawMap(null,f,t); return; }
   SCALE=corr(f,t,r.len);
   const steps=buildSteps(r.path);
@@ -1478,13 +1601,42 @@ function update(){
   if (info) h+=`<div class="info">${info}</div>`;
   if(PL[t].g==="b"||PL[t].g==="o") h+=`<div class="indoor">These directions take you to the building entrance. Inside, follow the floor and room signs.</div>`;
   h+=navHtml(t);
+  h+=`<div class="arrrep"><b>When you get there, tell Joyce what you found:</b>
+    <div class="chips" role="group" aria-label="What you found">${["Closed when I got there","Open","It's not here / it moved","I learned something"].map(x=>`<button type="button" class="chip" data-ar="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
+    <textarea id="arNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea>
+    <div class="btns"><a class="btn" id="arSend" href="#">Send to Joyce</a></div>
+    <p class="qhint">Would you also like to send a photo, like a sign on the door? Just attach it to the email.</p></div>`;
+  const onWalk = walkTrip && walkTrip===fromSel.value+"|"+toSel.value+"|"+(room.to?room.to.label:"");
+  let backAlt=null;
+  if(onWalk){
+    const used=new Set(); for(let i=1;i<r.path.length;i++) used.add(r.path[i-1]+">"+r.path[i]);
+    const a=altPath(t,f,used);
+    if(a && a.path.some((v,i)=>i>0 && !used.has(v+">"+a.path[i-1]))) backAlt=a;
+    const fl=walkPick?walkPick.fl:0, same=walkingMins(t,f,r.len,fl);
+    h+=`<div class="backbtn"><p class="qhint" style="color:var(--ink)"><b>Ready to head back?</b></p><div class="btns"><button type="button" class="btn" id="headBack">I'd like to head back the same way that I came</button></div><div class="qd backt">About ${same} ${same===1?"minute":"minutes"}</div>`;
+    if(backAlt){ const am=walkingMins(t,f,backAlt.len,fl), dm=am-same;
+      h+=`<div class="btns"><button type="button" class="btn" id="headAlt">I'd like to take a different path back</button></div><div class="qd backt">About ${am} ${am===1?"minute":"minutes"} (${dm>0?`${dm} ${dm===1?"minute":"minutes"} longer`:"about the same time"})</div>`; }
+    h+=`</div>`;
+  }
   h+=`<a class="report" href="${mailHref(f,t,office,true,fromName)}">Wrong step, closed path, or office moved? Tell Joyce</a>`;
   res.innerHTML=h; markElevators(res);
+  { const back=alt=>{ walkTrip=""; altBack=alt?{f:t,t:f,path:alt.path,len:alt.len}:null; document.getElementById("swap").click(); res.scrollIntoView({behavior:"smooth",block:"start"}); };
+    const hb=res.querySelector("#headBack"); if(hb) hb.addEventListener("click",()=>back(null));
+    const ha=res.querySelector("#headAlt"); if(ha&&backAlt) ha.addEventListener("click",()=>back(backAlt)); }
+  { const placeName = office ? office+" ("+PL[t].n+")" : PL[t].n; let pick="";
+    res.querySelectorAll("[data-ar]").forEach(c=>c.addEventListener("click",()=>{ pick=c.dataset.ar; res.querySelectorAll("[data-ar]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); }); }));
+    const send=res.querySelector("#arSend");
+    if(send) send.addEventListener("click",e=>{
+      const when=new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
+      const note=res.querySelector("#arNote").value.trim();
+      const body=`Place: ${placeName}\nWhat I found: ${pick||"(not picked)"}\nDate and time: ${when}\nCame from: ${fromName}\n\nNote: ${note}\n\n(If you have a photo, like a sign on the door, attach it to this email.)`;
+      send.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Laney directions: "+(pick||"report")+" - "+placeName)}&body=${encodeURIComponent(body)}`;
+    }); }
   res.querySelectorAll("[data-pace]").forEach(b=>b.addEventListener("click",()=>{ pace=b.dataset.pace; try{ localStorage.setItem("laney_pace",pace); }catch(e){} update(); }));
   drawMap(r.path,f,t);
 }
-fromSel.addEventListener("change",()=>{clearRoom("from");update();});
-toSel.addEventListener("change",()=>{clearRoom("to");update();});
+fromSel.addEventListener("change",()=>{altBack=null;clearRoom("from");update();});
+toSel.addEventListener("change",()=>{altBack=null;clearRoom("to");update();});
 document.getElementById("swap").addEventListener("click",()=>{
   const f=fromSel.value, t=toSel.value;
   const fi=document.getElementById("fromRoom"), ti=document.getElementById("toRoom"), tmp=fi.value;
