@@ -209,7 +209,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 7:03 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 7:36 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -391,7 +391,9 @@
 // Walkway junctions: id: [x, y, description used in turn instructions]
 const J = {
   F1:[180,65,"the corner of Fallon St & 7th St"],
-  F2:[650,65,"the Fallon St walkway east of the G Building"],
+  BART:[540,65,"the Fallon St walkway by the G Building"],
+  OK1:[641,-100,"the corner of Oak St & 9th St"],
+  F2:[643,65,"the Fallon St walkway east of the G Building"],
   F3:[800,65,"the Fallon St walkway by the Welcome Center"],
   F4:[950,65,"the corner of Fallon St & 10th St"],
   SH:[650,120,"the walkway by the shuttle stop"],
@@ -463,10 +465,10 @@ const PL = {
   EVP:{n:"Event Parking",at:[235,1070],c:[235,1120],g:"t"},
   STP:{n:"Staff Parking",at:[120,280],c:[62,282],g:"t"},
   GNP:{n:"General Parking",at:[120,735],c:[62,735],g:"t"},
-  BART:{n:"Fallon St bus stop (AC Transit 18, 88, 62, 96)",at:[540,65],c:[540,28],g:"t"},
-  BARTS:{n:"Lake Merritt BART station",at:[656,-86],c:[540,-82],g:"t"},
-  BUSN:{n:"10th St bus stop (62, 96), north",at:[950,170],c:[975,170],g:"t"},
-  BUSS:{n:"10th St bus stop (62, 96), south",at:[950,880],c:[975,880],g:"t"},
+  BARTS:{n:"Lake Merritt BART station",at:[641,-86],c:[520,-82],g:"t"},
+  BUSN:{n:"10th St bus stop (62), campus side",at:[950,105],c:[950,105],g:"t"},
+  BUSS:{n:"10th St bus stop (62), across the street",at:[992,105],c:[992,105],g:"t"},
+  BUSO:{n:"Oak St bus stop (62, 96)",at:[425,-100],c:[425,-100],g:"t"},
   SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"Free shuttle to Berkeley City College, College of Alameda and Merritt College, about every 30 minutes."},
   ELW:{n:"Elevator (northwest, by the G Building)",at:[290,225],c:[305,262],g:"e"},
   ELE:{n:"Elevator (east, by the Forum)",at:[905,532],c:[878,565],g:"e"},
@@ -499,7 +501,7 @@ const OFFICES = [
   ["Office of Instruction","EGV","","EV3"],["Office of the President","EGV","","EV5"],
   ["Child Center","CHD","",""],["Fieldhouse","FH","",""],["Baseball Field","BASE","",""],["Football Field","FB","",""],["District Office","DO","",""],
   ["Visitor / general parking","GNP","",""],["Staff parking","STP","",""],["Event parking","EVP","",""],
-  ["Fallon St bus stop (AC Transit)","BART","",""],["Lake Merritt BART station","BARTS","",""],["Peralta Shuttle stop","SHP","",""]
+  ["Lake Merritt BART station","BARTS","",""],["Peralta Shuttle stop","SHP","",""]
 ];
 const VISITOR_TOP=["Welcome Center & Photo ID","Admissions & Records","Financial Aid","Counseling","Library loan desk","Bookstore (Peralta Campus Store)","Cafeteria / Food Service","Student Accessibility Services (SAS)","Tutoring Center"];
 
@@ -508,7 +510,7 @@ const CHAINS = [
   ["F1","BART","F2","F3","F4"],["BARTS","F2"],
   ["F2","SH","R1c"],["SH","SHP"],
   ["F3","WEL","R1d","ACX","R2d","LIB","R3d","R4d"],
-  ["F4","BUSN","E1","R2e","R3e","R4e","R5e","BUSS","E6","S3"],
+  ["F4","BUSN","E1","R2e","R3e","R4e","R5e","E6","S3"],["BUSN","BUSS"],["BARTS","OK1","BUSO"],
   ["F1","W1","WS","WG","W5","R6w","S1"],
   ["WS","STP"],["WG","GNP"],
   ["W1","ELW","R1a","GCX","R1b","R1c","R1d"],
@@ -526,7 +528,7 @@ const CHAINS = [
 ];
 
 // Approximate GPS positions of each place (estimated from the campus map and OpenStreetMap), for handing off to phone map apps
-const GEO={"WEL":[37.797321,-122.263235],"ACX":[37.797072,-122.262496],"TOW":[37.796839,-122.262888],"LIB":[37.796669,-122.262604],"STU":[37.79597,-122.263006],"GYM":[37.796224,-122.262389],"CBL":[37.796585,-122.262282],"FOR":[37.796733,-122.261971],"DBL":[37.795843,-122.262507],"EEN":[37.795371,-122.262418],"BIS":[37.795504,-122.262244],"BCX":[37.796521,-122.261681],"FCX":[37.795724,-122.263215],"GCX":[37.796373,-122.263934],"ART":[37.796118,-122.261279],"BST":[37.796657,-122.261102],"EGV":[37.796452,-122.260965],"GAR":[37.795555,-122.261828],"STP":[37.794422,-122.26398],"GNP":[37.793267,-122.262807],"BART":[37.796766,-122.264042],"BUSN":[37.797532,-122.263021],"BUSS":[37.796741,-122.26103],"SHP":[37.797035,-122.263533],"ELW":[37.796076,-122.263677],"ELE":[37.796852,-122.262217],"ELS":[37.795661,-122.26255],"BASE":[37.793988,-122.25991],"FH":[37.793691,-122.258676],"FB":[37.794454,-122.258676],"EVP":[37.79297,-122.260607]};
+const GEO={"WEL":[37.797321,-122.263235],"ACX":[37.797072,-122.262496],"TOW":[37.796839,-122.262888],"LIB":[37.796669,-122.262604],"STU":[37.79597,-122.263006],"GYM":[37.796224,-122.262389],"CBL":[37.796585,-122.262282],"FOR":[37.796733,-122.261971],"DBL":[37.795843,-122.262507],"EEN":[37.795371,-122.262418],"BIS":[37.795504,-122.262244],"BCX":[37.796521,-122.261681],"FCX":[37.795724,-122.263215],"GCX":[37.796373,-122.263934],"ART":[37.796118,-122.261279],"BST":[37.796657,-122.261102],"EGV":[37.796452,-122.260965],"GAR":[37.795555,-122.261828],"STP":[37.794422,-122.26398],"GNP":[37.793267,-122.262807],"BUSN":[37.797532,-122.263021],"SHP":[37.797035,-122.263533],"ELW":[37.796076,-122.263677],"ELE":[37.796852,-122.262217],"ELS":[37.795661,-122.26255],"BASE":[37.793988,-122.25991],"FH":[37.793691,-122.258676],"FB":[37.794454,-122.258676],"EVP":[37.79297,-122.260607]};
 const GEO_Q={BARTS:"Lake Merritt BART Station, Oakland, CA",CHD:"Laney College Child Development Center, Oakland, CA",DO:"333 East 8th Street, Oakland, CA 94606"};
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 // On iPhone, web Google Maps links can be handed to Apple Maps, so open the Google Maps app directly
@@ -580,7 +582,7 @@ function shortest(s,t){
 }
 
 /* ---------- Directions ---------- */
-const nameOf = id => id==="BART" ? "the Fallon St bus stop" : PL[id] ? (PL[id].g==="b"||PL[id].g==="o" ? "the "+PL[id].n.replace(/^the /,"") : PL[id].g==="e" ? "the e"+PL[id].n.slice(1) : PL[id].n) : J[id][2];
+const nameOf = id => PL[id] ? (PL[id].g==="b"||PL[id].g==="o" ? "the "+PL[id].n.replace(/^the /,"") : PL[id].g==="e" ? "the e"+PL[id].n.slice(1) : /bus stop/.test(PL[id].n) ? "the "+PL[id].n : PL[id].n) : J[id][2];
 const plain = id => PL[id] ? PL[id].n : J[id][2];
 function heading(a,b){ const dx=pos[b][0]-pos[a][0], dy=pos[b][1]-pos[a][1], L=Math.hypot(dx,dy); return [dx/L,dy/L]; }
 function towardWord(h){
@@ -637,7 +639,9 @@ function buildSteps(path){
       text = `At ${nameOf(at)}, ${t.txt}` + (where.startsWith("diag")? " and cut "+where : ` ${where}`);
       icon=t.icon;
     }
-    steps.push({icon, text:text+".", d:`Walk about ${ft(g.len)} ft. ${passTxt}`.trim()});
+    const crosses=(a,b)=>g.nodes.some((n,i)=>i>0&&((n===a&&g.nodes[i-1]===b)||(n===b&&g.nodes[i-1]===a)));
+    const cross = crosses("F2","BARTS") ? "Cross Fallon St at the crosswalk between the G Building and the shuttle horseshoe. " : crosses("BUSN","BUSS") ? "Cross 10th St. " : "";
+    steps.push({icon, text:text+".", d:`${cross}Walk about ${ft(g.len)} ft. ${passTxt}`.trim()});
   });
   const lastG=groups[groups.length-1];
   const P=PL[dest];
@@ -760,10 +764,18 @@ function drawMap(route, from, to){
         
   }
   // transit
-  s+=`<line x1="656" y1="-86" x2="656" y2="12" stroke="#5b6672" stroke-width="4" stroke-dasharray="8 7"/>`;
-  for(let i=0;i<5;i++) s+=`<rect x="644" y="${15+i*6.6}" width="24" height="3.6" fill="#fff"/>`;
-  s+=`<g class="bl" data-id="BARTS"><rect x="430" y="-92" width="220" height="70" rx="10" fill="#0b5ea8" stroke="${to==="BARTS"?"#ff2bd6":from==="BARTS"?"#1f9d55":"#fff"}" stroke-width="${to==="BARTS"||from==="BARTS"?7:2}"/>${svgText(540,-57,"Lake Merritt BART",20,"#fff")+svgText(614,-80,"Exit ↗",13,"#fff",800)}</g>`;
-  s+=`<g class="bl" data-id="BART"><rect x="455" y="14" width="110" height="32" rx="6" fill="#fff" stroke="${to==="BART"?"#ff2bd6":from==="BART"?"#1f9d55":"#333"}" stroke-width="${to==="BART"||from==="BART"?4:1}"/>${svgText(510,31,"🚌 Bus stop",15,"#222",700)}</g>`;
+  s+=`<line x1="641" y1="-86" x2="641" y2="12" stroke="#5b6672" stroke-width="4" stroke-dasharray="8 7"/>`;
+  for(let i=0;i<5;i++) s+=`<rect x="633" y="${15+i*6.6}" width="24" height="3.6" fill="#fff"/>`;
+  s+=`<g class="bl" data-id="BARTS"><rect x="410" y="-92" width="220" height="70" rx="10" fill="#0b5ea8" stroke="${to==="BARTS"?"#ff2bd6":from==="BARTS"?"#1f9d55":"#fff"}" stroke-width="${to==="BARTS"||from==="BARTS"?7:2}"/>${svgText(520,-57,"Lake Merritt BART",20,"#fff")+svgText(594,-80,"Exit ↗",13,"#fff",800)}</g>`;
+  // streets around Lake Merritt BART (the station fills the block: 8th to 9th St, Fallon to Oak St)
+  s+=`<rect x="0" y="-140" width="1000" height="30" fill="#c9ccd1"/>`+svgText(200,-125,"Oak St",16,"#3b4550");
+  s+=`<rect x="378" y="-140" width="26" height="152" fill="#c9ccd1"/><text x="391" y="-60" font-size="15" font-weight="700" fill="#3b4550" text-anchor="middle" transform="rotate(-90 391 -60)">8th St</text>`;
+  s+=`<rect x="660" y="-140" width="26" height="152" fill="#c9ccd1"/><text x="673" y="-60" font-size="15" font-weight="700" fill="#3b4550" text-anchor="middle" transform="rotate(-90 673 -60)">9th St</text>`;
+  const busIcon=(id,x,y,lab,lx,ly)=>`<g class="bl" data-id="${id}"><circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${to===id?"#ff2bd6":from===id?"#1f9d55":"#333"}" stroke-width="${to===id||from===id?4:1.5}"/>${svgText(x,y+1,"🚌",13,"#222")}</g>`+svgText(lx,ly,lab,12,"#222",800);
+  s+=busIcon("BUSO",425,-100,"62, 96",470,-100);
+  s+=busIcon("BUSN",950,105,"62",930,128)+busIcon("BUSS",992,105,"62",992,128);
+  // food truck that parks just west of the crosswalk
+  s+=`<g pointer-events="none"><rect x="574" y="17" width="50" height="26" rx="5" fill="#e65100" stroke="#fff" stroke-width="2"/>${svgText(599,31,"🚚",16,"#fff")}</g>`+svgText(599,-9,"Food truck",13,"#8a3a00",800);
   // shuttle horseshoe drive off Fallon St, then the flagpole
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#c9ccd1" stroke-width="22"/>`;
   s+=`<path d="M668 48 V118 A47 42 0 0 0 762 118 V48" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>`;
@@ -782,7 +794,6 @@ function drawMap(route, from, to){
   const tag=(id,txt,col,flag)=>{
     if(!id||!PL[id]) return "";
     const b=BLD.find(r=>r[0]===id); let x=PL[id].c[0], top=PL[id].c[1]-10;
-    if(id==="BART") x=510;
     if(b){ const sh=b[2]; if(b[1]==="r"){ x=sh[0]+sh[2]/2; top=sh[1]; } else { const ys=[sh[1],sh[3],sh[5]], xs=[sh[0],sh[2],sh[4]]; top=Math.min(...ys); x=xs[ys.indexOf(top)]; } }
     const w=txt.length*13+34+(flag?30:0), h=40, below=id==="BART";
     // local coordinates: anchor at (0,0); tag above the building (below for the bus stop)
@@ -957,9 +968,9 @@ const FOOD=[
   {id:"STU",n:"Eagle's Nest Community Lunch",w:"Student Center, 4th floor",h:"",d:"Free community lunch from the Basic Needs Center. Check with them for days."}
 ];
 const STOPS=[
-  {id:"BART",n:"Fallon St bus stop",d:"AC Transit 18, 88, 62, 96"},
-  {id:"BUSN",n:"10th St bus stop (north)",d:"AC Transit 62, 96"},
-  {id:"BUSS",n:"10th St bus stop (south)",d:"AC Transit 62, 96"},
+  {id:"BUSN",n:"10th St bus stop, campus side",d:"AC Transit 62. Just around the corner from Fallon St"},
+  {id:"BUSS",n:"10th St bus stop, across the street",d:"AC Transit 62. Across 10th St from the campus-side stop"},
+  {id:"BUSO",n:"Oak St bus stop",d:"AC Transit 62, 96. On Oak St, just around the corner from 8th St, behind Lake Merritt BART"},
   {id:"SHP",n:"Peralta Shuttle stop",d:"Free shuttle to Berkeley City College, College of Alameda and Merritt, about every 30 min"},
   {id:"BARTS",n:"Lake Merritt BART station",d:"Right across Fallon St from the G Building"}
 ];
@@ -1073,7 +1084,7 @@ function renderQuick(){
 document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{ quick = quick===b.dataset.q ? "" : b.dataset.q; renderQuick(); }));
 
 /* ---------- Type-ahead search ---------- */
-const ALIAS={WEL:"visitor new student start info information photo id",STU:"food eat lunch cafeteria",LIB:"books study",GNP:"parking car visitor",STP:"parking car",EVP:"parking",BART:"bus ac transit bart",BUSN:"bus",BUSS:"bus",SHP:"bus shuttle",BARTS:"train bart",GYM:"basketball sports",FH:"athletics sports",BIS:"food restaurant eat",ELW:"elevator accessible",ELE:"elevator accessible",ELS:"elevator accessible"};
+const ALIAS={WEL:"visitor new student start info information photo id",STU:"food eat lunch cafeteria",LIB:"books study",GNP:"parking car visitor",STP:"parking car",EVP:"parking",BUSN:"bus 62",BUSS:"bus 62",BUSO:"bus 62 96 oak",SHP:"bus shuttle",BARTS:"train bart",GYM:"basketball sports",FH:"athletics sports",BIS:"food restaurant eat",ELW:"elevator accessible",ELE:"elevator accessible",ELS:"elevator accessible"};
 const OALIAS={"Cafeteria / Food Service":"food eat lunch breakfast","Food Pantry":"food groceries free","Laney Bistro (restaurant)":"food eat dinner","Welcome Center & Photo ID":"visitor new info information photo id start","Peralta Student Health Clinic":"doctor nurse medical health","Bookstore (Peralta Campus Store)":"books textbooks","Campus Store (Bookstore)":"books textbooks","Meditation & Prayer Room":"pray quiet","Wellness Center":"mental health counseling","US Bank ATM":"money cash bank","Visitor / general parking":"car park","A²MEND":"amend a2mend african american male education network","Fallon St bus stop (AC Transit)":"bus bart ac transit"};
 const norm=x=>(x||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 const SEARCH=[];
@@ -1231,7 +1242,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T19:03:10";
+const PAGE_VERSION="2026-12-16T19:36:22";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1330,7 +1341,7 @@ function update(){
   SCALE=corr(f,t,r.len);
   const steps=buildSteps(r.path);
   if(f==="BARTS") steps[0]={icon:"↑",text:"Leave Lake Merritt BART by the exit at the back right corner and walk toward Fallon St. The crosswalk is right there.",d:"Cross Fallon St. You'll be between the G Building and the shuttle horseshoe."};
-  if(t==="BARTS"){ const L=steps[steps.length-1]; L.text="Cross Fallon St at the crosswalk between the G Building and the shuttle horseshoe."; L.d="Walk along the right side of Lake Merritt BART to the entrance at the back right corner."; }
+  if(t==="BARTS"){ const L=steps[steps.length-1]; const P=steps[steps.length-2]; if(P&&P.d) P.d=P.d.replace("Cross Fallon St at the crosswalk between the G Building and the shuttle horseshoe. ",""); L.text="Cross Fallon St at the crosswalk between the G Building and the shuttle horseshoe."; L.d="Walk along the right side of Lake Merritt BART to the entrance at the back right corner."; }
   if(fr && fr.floor>1) steps.unshift({icon:"⇣",text:`Leave room ${fr.label} and go down to the ground floor of ${nameOf(f)}.`,d:"Use the stairs or an elevator, then exit the building."});
   else if(fr) steps.unshift({icon:"⇢",text:`Leave room ${fr.label} and exit ${nameOf(f)}.`,d:""});
   else if(foffice && ENTRY_FLOOR[f] && /^\d/.test(fopt.dataset.floor||"") && parseInt(fopt.dataset.floor)!==ENTRY_FLOOR[f]) steps.unshift({icon:"⇅",text:`Leave ${foffice} and go to the ${ord(ENTRY_FLOOR[f])} floor of ${nameOf(f)}, where the entrance is.`,d:"Use the stairs or an elevator, then exit the building."});
