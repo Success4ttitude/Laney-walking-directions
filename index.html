@@ -222,7 +222,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 9:57 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 10:01 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -778,7 +778,8 @@ function drawMap(route, from, to){
     const bbox=id=>{ const b=BLD.find(r=>r[0]===id); if(!b) return null; const sh=b[2];
       if(b[1]==="r") return [sh[0],sh[1],sh[2],sh[3]]; const xs=[sh[0],sh[2],sh[4]], ys=[sh[1],sh[3],sh[5]]; return [Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]; };
     if(!detail){
-      const groups={}; for(const w of WATER){ const key=w.b+"|"+w.t; (groups[key]=groups[key]||[]).push(w); }
+      for(const w of WATER) if(w.map) s+=waterIcon(w.map[0],w.map[1],sz,w.t,0,"");
+      const groups={}; for(const w of WATER){ if(w.map) continue; const key=w.b+"|"+w.t; (groups[key]=groups[key]||[]).push(w); }
       let n=0; for(const key in groups){ const [b,t]=key.split("|"), bb=bbox(b); if(!bb) continue;
         const off=Object.keys(groups).filter(x=>x.startsWith(b+"|")).indexOf(key);
         s+=waterIcon(bb[0]+bb[2]-sz*0.55-off*sz*1.1, bb[1]+sz*0.55, sz, t, groups[key].length>1?groups[key].length:0, ""); }
@@ -1059,7 +1060,7 @@ function openSuggest(type){
 const WATER=[
   // From Joyce (Dec 2026)
   // t: "filtered" (bottle filler) or "drinking" (regular drinking fountain); b: building it belongs to; map: exact spot if known; fl: floor label
-  {id:"ELS",t:"filtered",b:"EEN",n:"Filtered water fountain",loc:"Ground level, just left of the elevator by the E Building",map:[300,660]},
+  {id:"ELS",t:"filtered",b:"",n:"Filtered water fountain",loc:"Ground level, just left of the elevator by the E Building",map:[292,660]},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"2nd floor",fl:"2F"},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F"}
 ];
@@ -1319,7 +1320,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T21:57:24";
+const PAGE_VERSION="2026-12-16T22:01:59";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
