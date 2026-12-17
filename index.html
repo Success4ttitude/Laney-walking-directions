@@ -218,7 +218,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 9:21 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 9:29 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -482,7 +482,7 @@ const PL = {
   SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"For current Peralta students, faculty and staff (bring your Peralta ID). Shuttle to College of Alameda (every 30 min, 7:30 AM to 5:00 PM) and to Berkeley City College or Merritt College (7:30 AM to 4:50 PM, about every 50 min). Last shuttles back to Laney leave at 5:25 PM. Runs Monday through Thursday while school is in session. Fall 2026 times from peralta.edu/shuttle."},
   ELW:{n:"Elevator (northwest, by the G Building)",at:[290,225],c:[305,262],g:"e"},
   ELE:{n:"Elevator (east, by the Forum)",at:[905,532],c:[878,565],g:"e"},
-  ELS:{n:"Elevator (southwest, by the E Building)",at:[305,678],c:[322,660],g:"e"}
+  ELS:{n:"Elevator (southwest, by the E Building)",at:[322,678],c:[338,660],g:"e"}
 };
 
 // Offices → building (for the "take me to" search)
@@ -755,6 +755,8 @@ function drawMap(route, from, to){
   }
   // elevators
   for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
+  // filtered water fountains outdoors
+  for (const w of WATER){ if(!w.map) continue; const [x,y]=w.map, r=11*Math.max(k,.6); s+=`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#0288d1" stroke-width="${2*Math.max(k,.6)}"/><path d="M${x} ${y-r*0.62} C ${x+r*0.55} ${y-r*0.05}, ${x+r*0.5} ${y+r*0.55}, ${x} ${y+r*0.55} C ${x-r*0.5} ${y+r*0.55}, ${x-r*0.55} ${y-r*0.05}, ${x} ${y-r*0.62} Z" fill="#0288d1"/></g>`; }
   // upper-level walkway (Joyce's walk-through + Laney's ADA Pathways map)
   if (UPPER){
     const casing=(pts,w)=>`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${w*k}" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
@@ -1022,6 +1024,10 @@ function openSuggest(type){
 
 // Filtered water / bottle-filling stations: {id: building id, n: name, w: where in the building}
 const WATER=[
+  // From Joyce (Dec 2026)
+  {id:"ELS",n:"Filtered water fountain",loc:"Upper level, just left of the elevator by the E Building",map:[306,660]},
+  {id:"LIB",n:"Filtered water fountain",w:"2nd floor"},
+  {id:"LIB",n:"Filtered water fountain",w:"3rd floor"}
 ];
 // Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
 const RESTROOMS=[
@@ -1079,7 +1085,7 @@ function renderQuick(){
   const dtxt=x=>x.dist==null?"":x.dist===0?(quick==="restroom"||quick==="water"?"In this building":"You're here"):`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
   let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:nameOf(f)}.</p>`
             : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
-  h+=items.map((x,i)=>`<div class="qitem"><div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${PL[x.id].n}, ${x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button></div>`).join("");
+  h+=items.map((x,i)=>`<div class="qitem"><div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button></div>`).join("");
   if(quick==="food"){
     h+=`<div class="qmore"><b>More places to eat near campus</b> (opens your map app):<div class="btns">
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
@@ -1266,7 +1272,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T21:21:02";
+const PAGE_VERSION="2026-12-16T21:29:17";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
