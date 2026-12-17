@@ -180,8 +180,9 @@
   .newver[hidden]{display:none}
   .newver b{display:block;font-size:16px}
   .newver span{display:block;font-size:14px;color:var(--green);font-weight:700;margin-top:2px}
-  .mapjump{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:12px 0 4px;padding:10px 12px;border:1px solid #cfe2d6;border-radius:12px;background:#eef4f0;color:var(--ink);font-family:inherit;cursor:pointer}
+  .mapjump{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 4px;padding:10px 12px;border:1px solid #cfe2d6;border-radius:12px;background:#eef4f0;color:var(--ink);font-family:inherit;cursor:pointer}
   .mapjump .mj-ico{font-size:24px}
+  .choosetype{font-size:13px;color:var(--muted);margin:8px 2px 10px;text-align:center}
   .mapjump b{display:block;font-size:15.5px;color:var(--green)}
   .mapjump small{display:block;font-size:13px;color:var(--muted)}
   .mapjump .mj-arrow{margin-left:auto;font-size:22px;color:var(--green);font-weight:800}
@@ -192,7 +193,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 5:23 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 5:28 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -216,6 +217,8 @@
   </div>
 
   <div class="card">
+      <button type="button" class="mapjump" id="mapJump"><span class="mj-ico" aria-hidden="true">🗺️</span><span><b>Pick on the campus map</b><small>Tap the buildings where you are and where you're going</small></span><span aria-hidden="true" class="mj-arrow">↓</span></button>
+    <div class="choosetype">Or type or choose below</div>
     <div class="row">
       <div class="field">
         <label><span class="dot" style="background:#1f9d55"></span>I'm at</label>
@@ -237,7 +240,6 @@
       <div class="roompick"><select id="toLetter" aria-label="Room: building letter"></select><select id="toRoomSel" aria-label="Room number" disabled><option value="">Room #</option></select></div>
         <input class="room" id="toRoom" hidden placeholder="Room not listed? Type it, e.g. B203" autocomplete="off" autocapitalize="characters">
       <div class="roomnote" id="toNote"></div>
-      <button type="button" class="mapjump" id="mapJump"><span class="mj-ico" aria-hidden="true">🗺️</span><span><b>Or pick on the campus map</b><small>Tap the buildings where you are and where you're going</small></span><span aria-hidden="true" class="mj-arrow">↓</span></button>
       <span class="missing">Can't find what you need, or something has moved? <a href="#feedback" onclick="document.getElementById('feedback').scrollIntoView({behavior:'smooth'});return false;">Tell Joyce</a></span>
     </div>
   </div>
@@ -1133,7 +1135,7 @@ document.getElementById("mapJump").addEventListener("click",()=>{
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T17:23:38";
+const PAGE_VERSION="2026-12-16T17:28:13";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
