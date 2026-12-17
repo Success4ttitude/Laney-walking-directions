@@ -109,6 +109,10 @@
   .sched table{border-collapse:collapse;width:100%;margin-top:4px}
   .sched th,.sched td{border:1px solid var(--line);padding:3px 6px;text-align:left;font-size:12.5px}
   .sched th{background:#eef4f0}
+  svg.wico{display:inline-block!important;background:none!important;border-radius:0!important;max-width:none}
+  .qitem svg.wico{flex:none;margin-top:2px;width:40px!important;height:40px!important}
+  .chip svg.wico{vertical-align:middle;margin-right:4px;width:22px!important;height:22px!important}
+  .chip:has(svg.wico){display:inline-flex;align-items:center}
   .qitem .qd{font-size:13px;font-weight:700;color:var(--green);white-space:nowrap}
   .qgo{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--green);background:#fff;color:var(--green);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
   .qmore{margin-top:10px;padding:10px;border-radius:10px;background:#eef4f0;font-size:14px}
@@ -218,7 +222,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 9:29 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 9:57 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -275,7 +279,7 @@
     <div class="qb">
       <button type="button" class="qbtn" data-q="food" aria-expanded="false"><span>🍴</span>Hungry?</button>
       <button type="button" class="qbtn" data-q="bus" aria-expanded="false"><span>🚌</span>Taking the bus?</button>
-      <button type="button" class="qbtn" data-q="water" aria-expanded="false"><span>💧</span>Refill water</button>
+      <button type="button" class="qbtn" data-q="water" aria-expanded="false"><span>💧</span>Need water?</button>
       <button type="button" class="qbtn" data-q="restroom" aria-expanded="false"><span>🚻</span>Need a restroom?</button>
       <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🎮</span>Take a break</button>
     </div>
@@ -341,7 +345,7 @@
     <form id="sform">
       <label for="sType">What is it?</label>
       <select id="sType">
-        <option>Water bottle filler / fountain</option><option>Women's restroom</option><option>Men's restroom</option><option>All-gender restroom</option><option>Restroom (not sure which type)</option>
+        <option>Water bottle filler / fountain</option><option>Drinking fountain</option><option>Women's restroom</option><option>Men's restroom</option><option>All-gender restroom</option><option>Restroom (not sure which type)</option>
         <option>Food or vending machine</option><option>Office or service</option><option>Elevator or stairs</option>
         <option>Charging station / study space</option><option>Other</option>
       </select>
@@ -706,6 +710,20 @@ function svgText(x,y,txt,size,fill,weight){
 }
 
 let UPPER=false;
+// Water icons: water bottle = filtered (bottle filler); fountain with water drops = drinking fountain
+function waterGlyph(t){
+  return t==="filtered"
+    ? `<rect x="-3.5" y="-14" width="7" height="4" rx="1" fill="#0288d1"/><path d="M-3 -10 H3 V-7 C 3 -6, 7 -5, 7 -1 V11 C 7 13, 6 14, 4 14 H-4 C -6 14, -7 13, -7 11 V-1 C -7 -5, -3 -6, -3 -7 Z" fill="#0288d1"/><path d="M-4 3 H4 M-4 7 H4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`
+    : `<path d="M-12 4 H12 C 12 10, 6 12, 0 12 C -6 12, -12 10, -12 4 Z" fill="#0288d1"/><path d="M-8 5 L-6.5 -0.5 L-4.5 0 L-5 5 Z" fill="#0288d1"/><path d="M-6 0 C -5 -13, 6 -9, 6 1" fill="none" stroke="#4fc3f7" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2.5 2.5"/>`;
+}
+function waterIcon(x,y,size,t,count,label){
+  const sc=size/40;
+  let g=`<g pointer-events="none" transform="translate(${x} ${y}) scale(${sc})"><circle r="19" fill="#fff" stroke="#0288d1" stroke-width="2.5"/>${waterGlyph(t)}`;
+  if(count) g+=`<circle cx="15" cy="-15" r="8" fill="#d6008f" stroke="#fff" stroke-width="1.5"/><text x="15" y="-11.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${count}</text>`;
+  if(label) g+=`<rect x="-12" y="20" width="24" height="13" rx="4" fill="#0288d1"/><text x="0" y="30" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${label}</text>`;
+  return g+`</g>`;
+}
+const waterSvg=(t,px)=>`<svg class="wico" viewBox="-21 -21 42 42" width="${px}" height="${px}" aria-hidden="true"><circle r="19" fill="#fff" stroke="#0288d1" stroke-width="2.5"/>${waterGlyph(t)}</svg>`;
 // Elevator icon: blue tile with up and down arrows (same icon on the map and in the directions)
 function elIcon(x,y,size,halo){
   const h=size/2, sc=size/28;
@@ -755,8 +773,23 @@ function drawMap(route, from, to){
   }
   // elevators
   for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
-  // filtered water fountains outdoors
-  for (const w of WATER){ if(!w.map) continue; const [x,y]=w.map, r=11*Math.max(k,.6); s+=`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#0288d1" stroke-width="${2*Math.max(k,.6)}"/><path d="M${x} ${y-r*0.62} C ${x+r*0.55} ${y-r*0.05}, ${x+r*0.5} ${y+r*0.55}, ${x} ${y+r*0.55} C ${x-r*0.5} ${y+r*0.55}, ${x-r*0.55} ${y-r*0.05}, ${x} ${y-r*0.62} Z" fill="#0288d1"/></g>`; }
+  // water fountains: zoomed out, one icon per building (with a count); zoomed in, each at its spot
+  { const sz=52*Math.max(k,.6), detail=k<=0.6;
+    const bbox=id=>{ const b=BLD.find(r=>r[0]===id); if(!b) return null; const sh=b[2];
+      if(b[1]==="r") return [sh[0],sh[1],sh[2],sh[3]]; const xs=[sh[0],sh[2],sh[4]], ys=[sh[1],sh[3],sh[5]]; return [Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]; };
+    if(!detail){
+      const groups={}; for(const w of WATER){ const key=w.b+"|"+w.t; (groups[key]=groups[key]||[]).push(w); }
+      let n=0; for(const key in groups){ const [b,t]=key.split("|"), bb=bbox(b); if(!bb) continue;
+        const off=Object.keys(groups).filter(x=>x.startsWith(b+"|")).indexOf(key);
+        s+=waterIcon(bb[0]+bb[2]-sz*0.55-off*sz*1.1, bb[1]+sz*0.55, sz, t, groups[key].length>1?groups[key].length:0, ""); }
+    } else {
+      const seen={};
+      for(const w of WATER){ if(w.map){ s+=waterIcon(w.map[0],w.map[1],sz,w.t,0,""); continue; }
+        const bb=bbox(w.b); if(!bb) continue; const i=seen[w.b]=(seen[w.b]||0)+1;
+        const tot=WATER.filter(x=>!x.map&&x.b===w.b).length;
+        s+=waterIcon(bb[0]+bb[2]-sz*0.55-(tot-i)*sz*1.1, bb[1]+sz*0.55, sz, w.t, 0, w.fl||""); }
+    }
+  }
   // upper-level walkway (Joyce's walk-through + Laney's ADA Pathways map)
   if (UPPER){
     const casing=(pts,w)=>`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${w*k}" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
@@ -1025,9 +1058,10 @@ function openSuggest(type){
 // Filtered water / bottle-filling stations: {id: building id, n: name, w: where in the building}
 const WATER=[
   // From Joyce (Dec 2026)
-  {id:"ELS",n:"Filtered water fountain",loc:"Upper level, just left of the elevator by the E Building",map:[306,660]},
-  {id:"LIB",n:"Filtered water fountain",w:"2nd floor"},
-  {id:"LIB",n:"Filtered water fountain",w:"3rd floor"}
+  // t: "filtered" (bottle filler) or "drinking" (regular drinking fountain); b: building it belongs to; map: exact spot if known; fl: floor label
+  {id:"ELS",t:"filtered",b:"EEN",n:"Filtered water fountain",loc:"Ground level, just left of the elevator by the E Building",map:[300,660]},
+  {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"2nd floor",fl:"2F"},
+  {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F"}
 ];
 // Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
 const RESTROOMS=[
@@ -1045,8 +1079,16 @@ const restSel=new Set();   // empty = show every type
 function restChips(){
   return `<div class="chips" role="group" aria-label="Restroom type">${RTYPES.map(([k,l])=>`<button type="button" class="chip${restSel.has(k)?" on":""}" data-rt="${k}" aria-pressed="${restSel.has(k)}">${l}</button>`).join("")}</div>`;
 }
+const WTYPES=[["filtered","Filtered (bottle filler)"],["drinking","Drinking fountain"]];
+const watSel=new Set();
+function waterChips(){
+  return `<div class="chips" role="group" aria-label="Water type">${WTYPES.map(([k,l])=>`<button type="button" class="chip${watSel.has(k)?" on":""}" data-wt="${k}" aria-pressed="${watSel.has(k)}">${waterSvg(k,22)} ${l}</button>`).join("")}</div>`;
+}
 function bindChips(){
-  document.querySelectorAll("#qpanel .chip").forEach(c=>c.addEventListener("click",()=>{
+  document.querySelectorAll("#qpanel .chip[data-wt]").forEach(c=>c.addEventListener("click",()=>{
+    const k=c.dataset.wt; watSel.has(k)?watSel.delete(k):watSel.add(k); renderQuick();
+  }));
+  document.querySelectorAll("#qpanel .chip[data-rt]").forEach(c=>c.addEventListener("click",()=>{
     const k=c.dataset.rt; restSel.has(k)?restSel.delete(k):restSel.add(k); renderQuick();
   }));
 }
@@ -1080,12 +1122,12 @@ function renderQuick(){
       <button type="button" class="btn" onclick="openSuggest('Water bottle filler / fountain')">Tell Joyce where one is</button>`;
     return;
   }
-  const items=(quick==="food"?FOOD:quick==="water"?WATER:quick==="restroom"?RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).map(r=>({...r,n:RTYPES.find(x=>x[0]===r.g)[1]+" restroom"})):STOPS).map(x=>({...x,dist:distFrom(x.id)}));
+  const items=(quick==="food"?FOOD:quick==="water"?WATER.filter(w=>!watSel.size||watSel.has(w.t)):quick==="restroom"?RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).map(r=>({...r,n:RTYPES.find(x=>x[0]===r.g)[1]+" restroom"})):STOPS).map(x=>({...x,dist:distFrom(x.id)}));
   if(f) items.sort((a,b)=>(a.dist??1e9)-(b.dist??1e9));
   const dtxt=x=>x.dist==null?"":x.dist===0?(quick==="restroom"||quick==="water"?"In this building":"You're here"):`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
   let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:nameOf(f)}.</p>`
             : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
-  h+=items.map((x,i)=>`<div class="qitem"><div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button></div>`).join("");
+  h+=items.map((x,i)=>`<div class="qitem">${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div><button type="button" class="qgo" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button></div>`).join("");
   if(quick==="food"){
     h+=`<div class="qmore"><b>More places to eat near campus</b> (opens your map app):<div class="btns">
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
@@ -1093,13 +1135,18 @@ function renderQuick(){
   } else if(quick==="bus") {
     h+=`<div class="app"><b>Know when your bus is coming.</b> The <b>Line 22</b> app (by Joyce Sherman) shows real-time AC Transit buses and tells you whether to wait at your stop or walk to the next one to catch an earlier bus.<br><a class="btn" target="_blank" rel="noopener" href="https://apps.apple.com/app/id6759895941">Get Line 22 on the App Store</a></div>`;
   }
+  if(quick==="water"){
+    const missing=WTYPES.filter(([k])=>(!watSel.size||watSel.has(k)) && !WATER.some(w=>w.t===k)).map(x=>x[1]);
+    if(missing.length) h+=`<p class="qhint">${missing.join(" and ")} locations are coming soon. Know where one is? <a href="#suggest" onclick="openSuggest('Drinking fountain');return false;">Tell Joyce</a>.</p>`;
+    h=waterChips()+h;
+  }
   if(quick==="restroom"){
     const missing=RTYPES.filter(([k])=>(!restSel.size||restSel.has(k)) && !RESTROOMS.some(r=>r.g===k)).map(x=>x[1]);
     if(missing.length) h+=`<p class="qhint">${missing.join(" and ")} restroom locations are coming soon. Know where one is? <a href="#suggest" onclick="openSuggest('Restroom (not sure which type)');return false;">Tell Joyce</a>.</p>`;
     h=restChips()+h;
   }
   pn.innerHTML=h;
-  if(quick==="restroom") bindChips();
+  if(quick==="restroom"||quick==="water") bindChips();
   pn.querySelectorAll(".qmore").forEach(b=>b.addEventListener("click",()=>{ const box=b.nextElementSibling, open=box.hidden; box.hidden=!open; b.setAttribute("aria-expanded",String(open)); b.textContent=open?"Hide times":"See all times"; }));
   pn.querySelectorAll("[data-shut]").forEach(c=>c.addEventListener("click",()=>{
     const box=c.closest(".qmorebox"); box.querySelectorAll("[data-shut]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); });
@@ -1272,7 +1319,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T21:29:17";
+const PAGE_VERSION="2026-12-16T21:57:24";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
