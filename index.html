@@ -192,7 +192,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 4:06 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 4:08 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -355,36 +355,36 @@
 // Walkway junctions: id: [x, y, description used in turn instructions]
 const J = {
   F1:[180,65,"the corner of Fallon St & 7th St"],
-  F2:[650,65,"the Fallon St walkway east of G Complex"],
+  F2:[650,65,"the Fallon St walkway east of G Building"],
   F3:[800,65,"the Fallon St walkway by the Welcome Center"],
   F4:[950,65,"the corner of Fallon St & 10th St"],
   SH:[650,120,"the walkway by the shuttle stop"],
   E1:[950,225,"the 10th St sidewalk"],
-  W1:[180,225,"the 7th St end of the G Complex walkway"],
+  W1:[180,225,"the 7th St end of the G Building walkway"],
   WS:[180,280,"the 7th St sidewalk by Staff Parking"],
   WG:[180,735,"the 7th St sidewalk by General Parking"],
-  W5:[180,820,"the southwest corner by E Complex"],
-  R1a:[335,225,"the corner of G Complex and the Construction Canopy"],
+  W5:[180,820,"the southwest corner by E Building"],
+  R1a:[335,225,"the corner of G Building and the Construction Canopy"],
   R1b:[490,225,"the walkway between the Construction Canopy and the Theater site"],
   R1c:[645,225,"the corner of the Theater site and Laney Tower"],
-  R1d:[800,225,"the corner of A Complex near Laney Tower"],
+  R1d:[800,225,"the corner of A Building near Laney Tower"],
   R2a:[335,378,"the northwest corner of the Student Center"],
   R2b:[490,378,"the northwest corner of the central plaza"],
   R2c:[645,378,"the northeast corner of the central plaza"],
-  R2d:[800,378,"the corner of the Library and A Complex"],
-  R2e:[950,378,"the 10th St sidewalk at A Complex"],
+  R2d:[800,378,"the corner of the Library and A Building"],
+  R2e:[950,378,"the 10th St sidewalk at A Building"],
   P:[565,455,"the center of the plaza"],
   R3a:[335,532,"the southwest corner of the Student Center"],
   R3b:[490,532,"the southwest corner of the plaza"],
   R3c:[645,532,"the southeast corner of the plaza"],
   R3d:[800,532,"the corner of the Library and the Forum"],
   R3e:[950,532,"the 10th St sidewalk by the Forum"],
-  R4a:[335,678,"the corner of D Building and E Complex"],
+  R4a:[335,678,"the corner of D Building and E Building"],
   R4b:[490,678,"the corner of the Gymnasium and D Building"],
-  R4c:[645,678,"the corner of C Building and B Complex"],
-  R4d:[800,678,"the corner of the Forum and B Complex"],
-  R4e:[950,678,"the 10th St sidewalk by B Complex"],
-  R5a:[335,822,"the walkway below E Complex"],
+  R4c:[645,678,"the corner of C Building and B Building"],
+  R4d:[800,678,"the corner of the Forum and B Building"],
+  R4e:[950,678,"the 10th St sidewalk by B Building"],
+  R5a:[335,822,"the walkway below E Building"],
   R5b:[490,822,"the walkway by the Garden"],
   R5c:[645,822,"the corner by the Art Center"],
   R5d:[800,822,"the walkway between the Art Center and B.E.S.T. Center"],
@@ -402,7 +402,7 @@ const J = {
 // Places: id: {n: name, at:[x,y] entrance on walkway, c:[x,y] building center, g: group, floors: extra info}
 const PL = {
   WEL:{n:"Welcome Center",at:[800,150],c:[865,150],g:"b"},
-  ACX:{n:"A Complex",at:[800,300],c:[868,350],g:"b",floors:"1st floor: Admissions & Records, Adult Education, Bookstore, Business Office, EOPS / CARE / NextUp / CalWORKs, Tutoring Center. 2nd floor: Cashier's Office, Financial Aid, Gateway to College."},
+  ACX:{n:"A Building",at:[800,300],c:[868,350],g:"b",floors:"1st floor: Admissions & Records, Adult Education, Bookstore, Business Office, EOPS / CARE / NextUp / CalWORKs, Tutoring Center. 2nd floor: Cashier's Office, Financial Aid, Gateway to College."},
   TOW:{n:"Laney Tower",at:[722,378],c:[750,330],g:"b"},
   LIB:{n:"Library",at:[800,455],c:[722,456],g:"b",floors:"Loan desk: main floor, where you enter. Counseling and the Transfer Center: 3rd floor."},
   STU:{n:"Student Center",at:[490,455],c:[412,456],g:"b",floors:"You enter on the 2nd floor (cafeteria level). 1st floor: Office of the Exec. Vice President. 2nd: Cafeteria / Food Pantry, US Bank ATM. 3rd: A²MEND, Queer Community Center, Umoja-UBAKA. 4th: AAPI LEAD, ASLC / Clubs, Eagles Nest Basic Needs Center, Student Life, Wellness Center, UCRC, Puente."},
@@ -410,11 +410,11 @@ const PL = {
   CBL:{n:"C Building",at:[722,532],c:[722,606],g:"b",floors:"Fitness Center."},
   FOR:{n:"Forum",at:[845,532],c:[845,630],g:"b"},
   DBL:{n:"D Building",at:[412,678],c:[440,630],g:"b",floors:"Lecture Hall."},
-  EEN:{n:"E Complex",at:[260,678],c:[262,749],g:"b",floors:"Restoring Our Communities (ROC), Student Accessibility Services (SAS), Testing & High Tech Center (HTC), Veteran Resource Center (VRC). Culinary Arts is on the lower level (cooking E-100, baking E-110, office E-107)."},
+  EEN:{n:"E Building",at:[260,678],c:[262,749],g:"b",floors:"Restoring Our Communities (ROC), Student Accessibility Services (SAS), Testing & High Tech Center (HTC), Veteran Resource Center (VRC). Culinary Arts is on the lower level (cooking E-100, baking E-110, office E-107)."},
   BIS:{n:"Laney Bistro",at:[412,822],c:[412,762],g:"b"},
-  BCX:{n:"B Complex",at:[722,678],c:[797,749],g:"b",floors:"The Town Salon (Cosmetology)."},
-  FCX:{n:"F Complex",at:[335,455],c:[262,457],g:"b",floors:"Student Tech Support."},
-  GCX:{n:"G Complex",at:[420,225],c:[415,152],g:"b",floors:"Math Lab, MESA."},
+  BCX:{n:"B Building",at:[722,678],c:[797,749],g:"b",floors:"The Town Salon (Cosmetology)."},
+  FCX:{n:"F Building",at:[335,455],c:[262,457],g:"b",floors:"Student Tech Support."},
+  GCX:{n:"G Building",at:[420,225],c:[415,152],g:"b",floors:"Math Lab, MESA."},
   ART:{n:"Art Center / FabLab",at:[722,822],c:[722,892],g:"b"},
   BST:{n:"B.E.S.T. Center",at:[877,822],c:[877,863],g:"b"},
   EGV:{n:"Eagle Village",at:[800,953],c:[877,953],g:"b",floors:"Office of Instruction (EV-3), Office of the President (EV-5)."},
@@ -432,9 +432,9 @@ const PL = {
   BUSN:{n:"10th St bus stop (62, 96), north",at:[950,170],c:[975,170],g:"t"},
   BUSS:{n:"10th St bus stop (62, 96), south",at:[950,880],c:[975,880],g:"t"},
   SHP:{n:"Peralta Shuttle stop",at:[700,120],c:[715,120],g:"t",floors:"Free shuttle to Berkeley City College, College of Alameda and Merritt College, about every 30 minutes."},
-  ELW:{n:"Elevator (northwest, by G Complex)",at:[290,225],c:[305,262],g:"e"},
+  ELW:{n:"Elevator (northwest, by G Building)",at:[290,225],c:[305,262],g:"e"},
   ELE:{n:"Elevator (east, by the Forum)",at:[905,532],c:[878,565],g:"e"},
-  ELS:{n:"Elevator (southwest, by E Complex)",at:[305,678],c:[322,660],g:"e"}
+  ELS:{n:"Elevator (southwest, by E Building)",at:[305,678],c:[322,660],g:"e"}
 };
 
 // Offices → building (for the "take me to" search)
@@ -605,7 +605,7 @@ function buildSteps(path){
   });
   const lastG=groups[groups.length-1];
   const P=PL[dest];
-  let arrive = `Arrive at ${nameOf(dest).replace(/\b([A-Z]) Complex$/,"$1 Building")}`;
+  let arrive = `Arrive at ${nameOf(dest)}`;
   if (P.c && (P.g==="b"||P.g==="o")) arrive += `. It's on your ${sideOf(lastG.h,pos[dest],P.c)}`;
   if (ENTRANCE[dest]) arrive += `. ${ENTRANCE[dest]}`;
   steps.push({icon:"●", text:arrive+".", d:"", arrive:true});
@@ -829,7 +829,7 @@ const ROOMS={
   G:"G100 G130 G150 G153 G160 G161 G174 G181 G189 G201 G203 G205 G206 G207 G209 G233 G239 G240 G246 G266 G270 G271 G272 G273 G274",
   T:"T104 T210 T212 T213 T250 T301"
 };
-const LETTER_NAME={A:"A Complex",AC:"Art Center",B:"B Complex",C:"C Building",D:"D Building",E:"E Complex",EV:"Eagle Village",F:"F Complex",FH:"Fieldhouse",G:"G Complex",T:"Laney Tower"};
+const LETTER_NAME={A:"A Building",AC:"Art Center",B:"B Building",C:"C Building",D:"D Building",E:"E Building",EV:"Eagle Village",F:"F Building",FH:"Fieldhouse",G:"G Building",T:"Laney Tower"};
 const ord=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
 function parseRoom(s){
   const c=(s||"").toUpperCase().replace(/^ROOM/,"").replace(/[\s\-\.]/g,"");
@@ -1124,7 +1124,7 @@ document.getElementById("mapJump").addEventListener("click",()=>{
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T16:06:25";
+const PAGE_VERSION="2026-12-16T16:08:28";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1174,7 +1174,7 @@ document.getElementById("welcomeBtn").addEventListener("click",()=>{
 });
 
 // Which side of the building the entrance is on (from Joyce)
-const ENTRANCE={STU:"The entrance is on the Plaza side",LIB:"The entrance is on the A Complex side"};
+const ENTRANCE={STU:"The entrance is on the Plaza side",LIB:"The entrance is on the A Building side"};
 // Buildings where the main entrance is not on the 1st floor
 const ENTRY_FLOOR={STU:2};
 function floorMove(b,n){   // n = floor number; returns how to get there from the entrance
