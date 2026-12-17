@@ -252,7 +252,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 7:19 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 7:26 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -601,7 +601,10 @@ const PACES={
 let lift="stairs"; try{ if(localStorage.getItem("laney_lift")==="elevator") lift="elevator"; }catch(e){}
 // Elevator: about 2 min waiting for it to come + about 1 min to ride, each time you take it
 const ELEV_MIN=3;
-const floorTime=n=> !n ? 0 : lift==="elevator" ? ELEV_MIN : Math.ceil(n*P().floor);
+const floorTimeBy=(mode,n)=> !n ? 0 : mode==="elevator" ? ELEV_MIN : Math.ceil(n*P().floor);
+const floorTime=n=>floorTimeBy(lift,n);
+// Stairs/Elevator buttons; t = {stairs:"…",elevator:"…"} extra text such as the time for each
+const liftChips=(cls,t)=>`<div class="pace${cls?" "+cls:""}" role="radiogroup" aria-label="Stairs or elevator"><span>Stairs or elevator?</span>${[["stairs","Stairs"],["elevator","Elevator"]].map(([k,l])=>`<button type="button" class="chip${k===lift?" on":""}" data-lift="${k}" aria-pressed="${k===lift}">${k==="stairs"?STAIR_ICO:EL_SVG} ${l}${t&&t[k]?` · ${t[k]}`:""}</button>`).join("")}</div>`;
 let pace="regular"; try{ const p=localStorage.getItem("laney_pace"); if(PACES[p]) pace=p; }catch(e){}
 const P=()=>PACES[pace];
 // Temporary safety margin until routes are timed on campus: +50% walking time, at least 1 extra minute
@@ -1264,6 +1267,10 @@ function roundTrip(f,c){
   const sv=SCALE; SCALE=1; const oneWay=(f===t?0:walkMin(ft(len)))+floorTime(c.fl); SCALE=sv;
   return 2*oneWay+LOOK;
 }
+// Times for both ways up, so the card and buttons can show stairs and elevator side by side
+function withBoth(f,c){ const keep=lift, by={};
+  for(const m of ["stairs","elevator"]){ lift=m; by[m]=roundTrip(f,c); } lift=keep;
+  const mins=by[lift]; return {...c,mins,way:(mins-LOOK)/2,minsBy:by}; }
 function pickWalk(){
   const f=fromSel.value.split("~")[0]; if(!f) return null;
   const [m,lo,hi]=WALK_TIMES.find(x=>x[0]===walkTime);
@@ -1278,7 +1285,7 @@ function pickWalk(){
   if(!fit.length) return null;
   const c=fit[Math.floor(Math.random()*fit.length)];
   recent=[c.key,...recent.filter(k=>k!==c.key)].slice(0,8); try{ localStorage.setItem("laney_walk_recent",JSON.stringify(recent)); }catch(e){}
-  return {...c,longer};
+  return {...withBoth(f,c),longer};
 }
 function renderBreak(pn){
   let h=`<div class="chips breakpick" role="group" aria-label="Kind of break"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}">🚶 Take a walk</button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}">🎮 Play a game</button></div>`;
@@ -1289,13 +1296,13 @@ function renderBreak(pn){
       <div class="or">or choose from the list</div>
       <select id="walkFrom" aria-label="Where are you now? Choose from the list">${fromSel.innerHTML}</select>`;
     h+=`<p class="qhint" style="color:var(--ink)"><b>I have this many minutes:</b></p><div class="chips" role="group" aria-label="Minutes">${WALK_TIMES.map(([m])=>`<button type="button" class="chip${walkTime===m?" on":""}" data-wm="${m}" aria-pressed="${walkTime===m}">About ${m}</button>`).join("")}</div>
-<div class="pace walklift" role="radiogroup" aria-label="Stairs or elevator"><span>Stairs or elevator?</span>${[["stairs","Stairs"],["elevator","Elevator"]].map(([k,l])=>`<button type="button" class="chip${k===lift?" on":""}" data-lift="${k}" aria-pressed="${k===lift}">${k==="stairs"?STAIR_ICO:EL_SVG} ${l}</button>`).join("")}</div>
+${liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+walkPick.minsBy.stairs+" min",elevator:"about "+walkPick.minsBy.elevator+" min"}:null)}
       <p class="qhint" style="color:var(--ink)"><b>Only show:</b> <span style="font-weight:400">(optional, leave them all off for everything)</span></p><div class="chips" role="group" aria-label="Kinds of places">${WALK_CATS.map(([k,l])=>`<button type="button" class="chip${walkCats.has(k)?" on":""}" data-wc="${k}" aria-pressed="${walkCats.has(k)}">${l}</button>`).join("")}</div>`;
     if(!fromSel.value) h+=`<p class="qhint">Choose where you are now (at the top), so the walk fits your time.</p>`;
     else h+=`<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="walkGo">${walkPick?"Pick another spot":"Pick something for me, please"}</button></div>`;
     if(walkPick){ const c=walkPick;
       h+=`<div class="walkcard"><div class="wk1">Your spot: <b>${c.name}</b>${c.card?` (${c.card})`:PL[c.b]&&PL[c.b].g==="b"&&!c.name.startsWith(PL[c.b].n)?` (${PL[c.b].n})`:c.b==="ELS"&&c.name!==PL.ELS.n?" (E Building)":""}</div>
-        <div class="qd">About ${c.mins} min: ${c.way} there, ${LOOK} to look around, ${c.way} back${c.fl?` (${lift==="elevator"?"by elevator, including the wait":"by stairs"})`:""}${c.longer?". Nothing fit your time from here, so this is the closest spot":""}.</div>
+        <div class="qd">About ${c.mins} min: ${c.way} there, ${LOOK} to look around, ${c.way} back${c.fl?` (${lift==="elevator"?`by elevator, including the wait; about ${c.minsBy.stairs} min by stairs`:`by stairs; about ${c.minsBy.elevator} min by elevator, including the wait`})`:""}${c.longer?". Nothing fit your time from here, so this is the closest spot":""}.</div>
         <details class="wkdk"><summary>Did you know?</summary><p class="wk2">${c.know||"Nothing yet."}${c.more?` <a class="wkmore" href="${c.more}" target="_blank" rel="noopener">More information</a>`:""}</p>
           <div class="chips" role="group" aria-label="Tell Joyce">${(c.know?["Yeah, that matches what I see","Uh oh, something\u2019s wrong","Something\u2019s missing that I\u2019d like to add"]:["Something\u2019s missing that I\u2019d like to add"]).map(x=>`<button type="button" class="chip" data-dk="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
           <textarea id="dkNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea>
@@ -1307,7 +1314,7 @@ function renderBreak(pn){
   }
   pn.innerHTML=h; markElevators(pn);
   pn.querySelectorAll("[data-bk]").forEach(b=>b.addEventListener("click",()=>{ breakKind=breakKind===b.dataset.bk?"":b.dataset.bk; renderBreak(pn); }));
-  pn.querySelectorAll("[data-lift]").forEach(b=>b.addEventListener("click",()=>{ lift=b.dataset.lift; try{ localStorage.setItem("laney_lift",lift); }catch(e){} walkPick=null; renderBreak(pn); }));
+  pn.querySelectorAll("[data-lift]").forEach(b=>b.addEventListener("click",()=>{ lift=b.dataset.lift; try{ localStorage.setItem("laney_lift",lift); }catch(e){} if(walkPick){ walkPick={...withBoth(fromSel.value.split("~")[0],walkPick),longer:walkPick.longer}; } renderBreak(pn); }));
   pn.querySelectorAll("[data-wm]").forEach(b=>b.addEventListener("click",()=>{ walkTime=+b.dataset.wm; walkPick=null; renderBreak(pn); }));
   pn.querySelectorAll("[data-wc]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.wc; walkCats.has(k)?walkCats.delete(k):walkCats.add(k); walkPick=null; renderBreak(pn); }));
   { let dk=""; pn.querySelectorAll("[data-dk]").forEach(c=>c.addEventListener("click",()=>{ dk=c.dataset.dk; pn.querySelectorAll("[data-dk]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); }); }));
@@ -1503,7 +1510,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T07:19:16";
+const PAGE_VERSION="2026-12-17T07:26:38";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1627,12 +1634,14 @@ function update(){
   const tFloor = tr ? tr.floor : floorNum(floor);
   const lvl=(b,n)=>n==null||n===0?0:Math.abs(n-(ENTRY_FLOOR[b]||1));
   const floors=lvl(f,fFloor)+lvl(t,tFloor);
-  const floorMin = floorTime(lvl(f,fFloor))+floorTime(lvl(t,tFloor));
+  const stMin = floorTimeBy("stairs",lvl(f,fFloor))+floorTimeBy("stairs",lvl(t,tFloor));
+  const elMin = floorTimeBy("elevator",lvl(f,fFloor))+floorTimeBy("elevator",lvl(t,tFloor));
+  const floorMin = lift==="elevator" ? elMin : stMin;
   const inside = (tr||office) ? P().room : 0;           // finding the room once inside
   const outside = (fr||foffice) ? P().room : 0;         // getting from the room out of the starting building
   const total = mins + floorMin + inside + outside;
-  const parts=[]; if(outside) parts.push(`${outside} min to get out of the building`); parts.push(PAD?`${mins} min walking (includes extra time while routes are being checked)`:`${mins} min walking`); if(floors) parts.push(lift==="elevator" ? `${floorMin} min for the elevator (includes waiting for it)` : `${floorMin} min for ${floors===1?"1 floor":floors+" floors"} of stairs`); if(inside) parts.push(`${inside} min to find the room`);
-  let h=`${floors?`<div class="pace" role="radiogroup" aria-label="Stairs or elevator"><span>Stairs or elevator?</span>${[["stairs","Stairs"],["elevator","Elevator"]].map(([k,l])=>`<button type="button" class="chip${k===lift?" on":""}" data-lift="${k}" aria-pressed="${k===lift}">${k==="stairs"?STAIR_ICO:EL_SVG} ${l}</button>`).join("")}</div>`:""}<div class="pace" role="radiogroup" aria-label="Walking pace"><span>Walking pace:</span>${Object.entries(PACES).map(([k,v])=>`<button type="button" class="chip${k===pace?" on":""}" data-pace="${k}" aria-pressed="${k===pace}">${v.label}</button>`).join("")}</div>
+  const parts=[]; if(outside) parts.push(`${outside} min to get out of the building`); parts.push(PAD?`${mins} min walking (includes extra time while routes are being checked)`:`${mins} min walking`); const flTxt=floors===1?"1 floor":floors+" floors"; if(floors) parts.push(lift==="elevator" ? `${elMin} min for the elevator, including the wait (or ${stMin} min for ${flTxt} of stairs)` : `${stMin} min for ${flTxt} of stairs (or ${elMin} min by elevator, including the wait)`); if(inside) parts.push(`${inside} min to find the room`);
+  let h=`${floors?liftChips("",{stairs:stMin+" min",elevator:elMin+" min"}):""}<div class="pace" role="radiogroup" aria-label="Walking pace"><span>Walking pace:</span>${Object.entries(PACES).map(([k,v])=>`<button type="button" class="chip${k===pace?" on":""}" data-pace="${k}" aria-pressed="${k===pace}">${v.label}</button>`).join("")}</div>
     <div class="summary"><span class="big">About ${total} min to get there</span><span class="small">about ${feet} ft · ${fromName} → ${office? office : PL[t].n}</span></div>
     <div class="leave"><span>${parts.join(" + ")}.</span></div><ol class="steps">`;
   for (const st of steps) h+=`<li data-icon="${st.icon}" class="${st.arrive?"arrive":""}">${st.text}${st.d?`<span class="d">${st.d}</span>`:""}</li>`;
