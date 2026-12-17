@@ -205,7 +205,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 5:52 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 5:57 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -536,7 +536,7 @@ function navHtml(t){
   if(!d) return "";
   return `<div class="nav"><div class="navt">Want live GPS? Get walking directions to the ${PL[t].n} in your phone's map app:</div>
     <div class="btns"><button type="button" class="btn" data-maps="${d}" data-label="${PL[t].n}">Open in Maps</button></div>
-    <div class="navs">Gets you to the building. Locations are approximate, so use the floor and room details here once you arrive.</div></div>`;
+    <div class="navs">${PL[t].g==="b"||PL[t].g==="o"?"Gets you to the building. Locations are approximate, so use the floor and room details here once you arrive.":"Locations are approximate."}</div></div>`;
 }
 const FT_PER_UNIT = 0.92;   // calibrated against real building positions (OpenStreetMap); the official map's scale bar gave 0.82, about 10% short
 // Walking pace choices: feet per minute, and minutes per floor of stairs or elevator
@@ -1192,7 +1192,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T17:52:42";
+const PAGE_VERSION="2026-12-16T17:57:57";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1328,7 +1328,7 @@ function update(){
   else if (PL[t].floors) info = `<b>Inside:</b> ${PL[t].floors}`;
   if (!tr && office && floor && !/^1st|^lower|^main/.test(floor)) info += ` Elevators are marked in blue on the map.`;
   if (info) h+=`<div class="info">${info}</div>`;
-  h+=`<div class="indoor">These directions take you to the building entrance. Inside, follow the floor and room signs.</div>`;
+  if(PL[t].g==="b"||PL[t].g==="o") h+=`<div class="indoor">These directions take you to the building entrance. Inside, follow the floor and room signs.</div>`;
   h+=navHtml(t);
   h+=`<a class="report" href="${mailHref(f,t,office,true,fromName)}">Wrong step, closed path, or office moved? Tell Joyce</a>`;
   res.innerHTML=h;
