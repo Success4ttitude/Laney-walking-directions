@@ -157,6 +157,10 @@
   .uplegend .lg i{display:inline-block;width:26px;height:0}
   .uplegend .lg i.lgel{width:20px;height:20px;border-radius:5px;background:#1e88e5;color:#fff;font-style:normal;font-size:13px;text-align:center;line-height:20px}
   svg.elv{display:inline-block!important;width:1.15em!important;height:1.15em!important;vertical-align:-0.2em;margin-right:3px;background:none!important;border-radius:0!important}
+  .mapkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;font-weight:700;color:var(--ink)}
+  .mapkey .lg{display:inline-flex;align-items:center;gap:6px}
+  .mapkey svg.wico{width:22px!important;height:22px!important}
+  .credit.thanks{background:#eef6f0;border:2px solid #9cc9ab;color:var(--ink)}
   .modeq{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--ink)}
   .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .mode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:2px solid #cfe2d6;border-radius:12px;background:#eef4f0;color:var(--green);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
@@ -224,7 +228,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 10:14 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 4:19 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -300,8 +304,9 @@
         <button type="button" id="zReset" aria-label="Show whole campus" class="zr">Reset</button>
       </div>
     </div>
+    <div class="mapkey" id="mapKey"><span class="lg"><svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#1e88e5"/><path d="M14 5 L20 12 H8 Z M14 23 L8 16 H20 Z" fill="#fff"/></svg>Elevator</span><span class="lg"><span class="wk" data-w="filtered"></span>Filtered water (bottle filler)</span><span class="lg"><span class="wk" data-w="drinking"></span>Drinking fountain</span></div>
     <button type="button" class="upbtn" id="upBtn" aria-pressed="false"><span class="upkey" aria-hidden="true"></span>Show the upper-level walkway</button>
-    <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><span class="lg"><i style="height:12px;background:repeating-linear-gradient(90deg,#2b2b2b 0 3px,transparent 3px 7px)"></i>Stairs</span><span class="lg"><svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#1e88e5"/><path d="M14 5 L20 12 H8 Z M14 23 L8 16 H20 Z" fill="#fff"/></svg>Elevator</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
+    <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><span class="lg"><i style="height:12px;background:repeating-linear-gradient(90deg,#2b2b2b 0 3px,transparent 3px 7px)"></i>Stairs</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
     <div class="hint">Tap a building to choose where you're at, where you want to go, or both. Pinch or use + and − to zoom the map; drag to move around. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
   </div>
@@ -393,6 +398,7 @@
   </div>
 
   <div class="foot">
+    <p class="credit thanks">This is a collaborative effort by the students, staff, and faculty of Laney College made for the students, staff, and faculty of Laney College. This truly is a special place. Because we work together, we make it better for us all. As a wise man said, diversity is our strength, unity is our goal.</p>
     <p class="credit"><b>Made by Joyce Sherman.</b> Not an official Laney College website. Based on Laney's public campus map and directory (Dec 2026). Locations can change, so follow posted signs.</p>
     <b>Campus Security:</b> (510) 466-7236, or ext. 7236 from any campus phone. For emergencies, call 911.<br><br>
     Routes follow the ground-level walkways shown on Laney's official campus map (updated Aug 2026). Construction zones can close paths, so always follow posted detour signs. Distances and times are estimates.
@@ -1303,6 +1309,7 @@ document.getElementById("upBtn").addEventListener("click",e=>{
   b.lastChild.textContent = UPPER?"Hide the upper-level walkway":"Show the upper-level walkway";
   document.getElementById("upLegend").hidden=!UPPER; drawMap(...lastDraw);
 });
+document.querySelectorAll("#mapKey .wk").forEach(el=>{ el.outerHTML=waterSvg(el.dataset.w,22); });
 /* ---------- Choose by typing or by map ---------- */
 let MODE=null;
 function setMode(m,scroll){
@@ -1322,7 +1329,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T22:14:44";
+const PAGE_VERSION="2026-12-17T04:19:05";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
