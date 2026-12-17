@@ -192,7 +192,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 16, 2026, 4:03 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 16, 2026, 4:06 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -605,7 +605,7 @@ function buildSteps(path){
   });
   const lastG=groups[groups.length-1];
   const P=PL[dest];
-  let arrive = `Arrive at ${nameOf(dest)}`;
+  let arrive = `Arrive at ${nameOf(dest).replace(/\b([A-Z]) Complex$/,"$1 Building")}`;
   if (P.c && (P.g==="b"||P.g==="o")) arrive += `. It's on your ${sideOf(lastG.h,pos[dest],P.c)}`;
   if (ENTRANCE[dest]) arrive += `. ${ENTRANCE[dest]}`;
   steps.push({icon:"●", text:arrive+".", d:"", arrive:true});
@@ -1124,7 +1124,7 @@ document.getElementById("mapJump").addEventListener("click",()=>{
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-16T16:03:29";
+const PAGE_VERSION="2026-12-16T16:06:25";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1248,8 +1248,8 @@ function update(){
   const leave = total + buffer;
   const parts=[]; if(outside) parts.push(`${outside} min to get out of the building`); parts.push(PAD?`${mins} min walking (includes extra time while routes are being checked)`:`${mins} min walking`); if(floors) parts.push(`${floorMin} min for ${floors===1?"1 floor":floors+" floors"} of stairs or elevator`); if(inside) parts.push(`${inside} min to find the room`);
   let h=`<div class="pace" role="radiogroup" aria-label="Walking pace"><span>Walking pace:</span>${Object.entries(PACES).map(([k,v])=>`<button type="button" class="chip${k===pace?" on":""}" data-pace="${k}" aria-pressed="${k===pace}">${v.label}</button>`).join("")}</div>
-    <div class="summary"><span class="big">${total} min</span><span class="small">about ${feet} ft · ${fromName} → ${office? office : PL[t].n}</span></div>
-    <div class="leave"><b>Going to a class or meeting? Leave ${leave} minutes before.</b><span>${parts.join(" + ")}, plus ${buffer} min to spare so you arrive a little early.</span></div><ol class="steps">`;
+    <div class="summary"><span class="big">Leave ${leave} min before</span><span class="small">about ${feet} ft · ${fromName} → ${office? office : PL[t].n}</span></div>
+    <div class="leave"><span>${parts.join(" + ")}, plus ${buffer} min to spare so you arrive a little early.</span></div><ol class="steps">`;
   for (const st of steps) h+=`<li data-icon="${st.icon}" class="${st.arrive?"arrive":""}">${st.text}${st.d?`<span class="d">${st.d}</span>`:""}</li>`;
   h+=`</ol>`;
   let info="";
