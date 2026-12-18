@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 8:34 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 8:38 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1207,7 +1207,7 @@ const WATER=[
   {id:"ELS",t:"filtered",b:"",n:"Filtered water fountain",loc:"Ground level, near the bottom of the stairs by the E Building",map:[308,660],fit:26},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"2nd floor",fl:"2F",card:"Library 2nd floor-2 locations",map:[722,392],fit:40},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F",card:"Library 3rd floor",map:[722,520],fit:40},
-  {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the men's restroom, around the corner from the Math Lab",fl:"2F",card:"G Building 2nd floor",r:"G213",check:true,map:[316,172],fit:30}
+  {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the men's restroom, around the corner from the Math Lab",fl:"2F",card:"G Building 2nd floor",r:"G213",check:true,map:[326,155],fit:26}
 ];
 // Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
 const RESTROOMS=[
@@ -1693,7 +1693,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T20:34:52";
+const PAGE_VERSION="2026-12-17T20:38:24";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
