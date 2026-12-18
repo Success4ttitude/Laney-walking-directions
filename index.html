@@ -11,6 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="Walk Laney">
 <meta name="description" content="A campus wayfinding tool for Laney College in Oakland. Pick your current spot and a destination building or office, and it draws the walking route on a simplified campus map and lists turn-by-turn steps with distance and time. Works like an indoor or campus navigation app.">
 <style>
+  /* avoid leaving one or two words alone on the last line */
+  p,li,span,div,a,summary,label,b{text-wrap:pretty}
+  h1,h2,h3,.tt{text-wrap:balance}
+
   :root{color-scheme:light}
   :root{
     --green:#0f5b3a; --green2:#1f7a50; --ink:#1b2430; --muted:#5b6672; --bg:#f6f4ee;
@@ -310,7 +314,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 12:50 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 12:55 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2004,7 +2008,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T12:50:17";
+const PAGE_VERSION="2026-12-18T12:55:45";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
