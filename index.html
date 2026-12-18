@@ -157,7 +157,9 @@
   .tile .btn{min-height:40px;padding:0 12px;font-size:14px;width:100%}
   .offc{background:#fff;border:1px solid var(--line);color:var(--ink)}
   .offc .ts{color:var(--muted)}
-  .welcome{border:0;background:#6b2d8f;color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .welcome .tlink{color:#fff;font-size:13px;font-weight:700;margin:-4px 0 10px;text-decoration:underline}.welcome .tlink span{display:inline-block;transform:scaleX(-1);text-decoration:none}
+  .welcome .tgo{border:0;font-family:inherit;cursor:pointer}
+  .welcome{border:0;background:#6b2d8f;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.12)}
   .welcome .ts{opacity:.9}
   .welcome .tgo{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;border-radius:10px;background:#fff;color:#6b2d8f;font-size:14px;font-weight:700}
   .upbtn{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border:2px solid #e8711a;border-radius:10px;background:#fff;color:#a84a08;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
@@ -308,7 +310,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 12:24 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 12:30 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -320,11 +322,12 @@
       <span class="ts">Laney College<br>900 Fallon Street<br>Oakland, CA 94607</span>
       <button type="button" class="btn" data-maps="Laney College, 900 Fallon St, Oakland, CA 94607" data-label="Laney College">Open in Maps</button>
     </div>
-    <button type="button" class="tile welcome" id="welcomeBtn">
+    <div class="tile welcome">
       <span class="tt">New to Laney?</span>
-      <span class="ts">Start at the Welcome Center, Room A-101, by the flagpole and shuttle stop on Fallon St. The tall triangle building behind it is Laney Tower.</span>
-      <span class="tgo">Get directions</span>
-    </button>
+      <span class="ts">Start at the<br>Welcome Center<br>Room A-101<br>By the flagpole</span>
+      <a class="tlink" href="https://laney.edu/welcome_center" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">🦅</span> About the Welcome Center</a>
+      <button type="button" class="tgo" id="welcomeBtn">Get directions</button>
+    </div>
   </div>
 
   <div class="card" id="modeCard">
@@ -448,25 +451,54 @@
     </div>
     <p class="addr">joyce@success4ttitude.com</p>
     <details id="suggest" class="sdet">
-      <summary>Know a place that should be here?</summary>
-      <p style="margin-top:6px">Tell Joyce where something is, like a water bottle filler, restroom, vending machine or office, and it can be added for everyone.</p>
+      <summary>Know something that should be here?</summary>
+      <p style="margin-top:6px">Tell Joyce about a place, a club meeting, an event, or hours that are missing or wrong, and it can be added for everyone.</p>
     <form id="sform">
       <label for="sType">What is it?</label>
       <select id="sType">
+        <optgroup label="On campus">
         <option>Water bottle filler / fountain</option><option>Drinking fountain</option><option>Women's restroom</option><option>Men's restroom</option><option>All-gender restroom</option><option>Restroom (not sure which type)</option>
         <option>Food or vending machine</option><option>Office or service</option><option>Elevator or stairs</option>
-        <option>Charging station / study space</option><option>Other</option>
+        <option>Charging station / study space</option>
+        </optgroup>
+        <optgroup label="Clubs, events and hours">
+        <option>Club or group meeting place</option><option>Event</option><option>Days and hours for a place</option>
+        </optgroup>
+        <optgroup label="Getting around">
+        <option>Bus, BART or shuttle</option><option>Nearby place off campus</option>
+        </optgroup>
+        <optgroup label="Something else">
+        <option>Something listed here is wrong</option><option>Other</option>
+        </optgroup>
       </select>
-      <label for="sName">Name (optional)</label>
+      <label for="sName" id="sNameLab">Name (optional)</label>
       <input id="sName" class="sin" placeholder="e.g. Financial Aid, bottle filler">
-      <label for="sBldg">Building</label>
-      <select id="sBldg"></select>
-      <label for="sFloor">Floor</label>
-      <select id="sFloor"><option value="">Not sure</option><option>Ground / 1st floor</option><option>2nd floor</option><option>3rd floor</option><option>4th floor</option><option>Lower level</option><option>Outdoors</option></select>
-      <label for="sNear">What is it near?</label>
+      <div id="sOnCampus">
+        <label for="sBldg">Building</label>
+        <select id="sBldg"></select>
+        <div id="sAddrBox" hidden>
+          <label for="sAddr">Address</label>
+          <input id="sAddr" class="sin" placeholder="e.g. 125 14th St, Oakland, CA 94612" autocomplete="off">
+        </div>
+        <div id="sInside">
+          <label for="sFloor">Floor</label>
+          <select id="sFloor"><option value="">Not sure</option><option>Ground / 1st floor</option><option>2nd floor</option><option>3rd floor</option><option>4th floor</option><option>5th floor</option><option>6th floor</option><option>7th floor</option><option>8th floor</option><option>Lower level</option><option>Upper level</option><option>Outdoors</option></select>
+          <label for="sRoom">Room number (optional)</label>
+          <input id="sRoom" class="sin" placeholder="e.g. T-201" autocomplete="off">
+        </div>
+      </div>
+      <label for="sNear">What is it near? (optional)</label>
       <input id="sNear" class="sin" placeholder="e.g. next to room G-209, by the elevator">
+      <div id="sWhenBox" hidden>
+        <label for="sWhen">Days and times</label>
+        <input id="sWhen" class="sin" placeholder="e.g. Tuesdays 12:15 – 1:15 PM">
+      </div>
+      <label for="sLink">Link (optional)</label>
+      <input id="sLink" class="sin" type="url" placeholder="e.g. a Laney page or a Discord invite" autocomplete="off">
       <label for="sNote">Anything else? (optional)</label>
-      <textarea id="sNote" class="sin" rows="2" placeholder="Hours, whether it works, etc."></textarea>
+      <textarea id="sNote" class="sin" rows="2" placeholder="Whether it works, what's wrong, etc."></textarea>
+      <label for="sWho">Your name or contact (optional, not shown in the app)</label>
+      <input id="sWho" class="sin" placeholder="So Joyce can ask a question">
       <div class="btns" style="margin-top:12px"><button class="btn" type="submit">Send to Joyce</button><button class="btn ghost" type="button" id="sCopy">Copy as text</button></div>
       <p class="tip" id="sMsg">This opens your email app with the details filled in. If it doesn't open, tap "Copy as text" and email it to joyce@success4ttitude.com.</p>
     </form>
@@ -1259,16 +1291,25 @@ const STOPS=[
 (function(){
   const sb=document.getElementById("sBldg");
   const ids=Object.keys(PL).filter(k=>PL[k].g==="b"||PL[k].g==="o").sort((a,b)=>PL[a].n.localeCompare(PL[b].n));
-  sb.innerHTML=`<option value="">Not sure / outdoors</option>`+ids.map(k=>`<option>${PL[k].n}</option>`).join("");
+  sb.innerHTML=`<option value="">Not sure</option><option>Outdoors (Quad, walkways)</option><option>Off campus (type the address)</option>`+ids.map(k=>`<option>${PL[k].n}</option>`).join("");
+  const st=document.getElementById("sType");
+  const sync=()=>{ const t=st.value, b=sb.value, off=t==="Nearby place off campus"||/^Off campus/.test(b);
+    document.getElementById("sAddrBox").hidden=!off; document.getElementById("sInside").hidden=off||/^Outdoors/.test(b);
+    document.getElementById("sWhenBox").hidden=!/Club|Event|Days and hours|Food|Office|Bus|Nearby/.test(t);
+    if(t==="Nearby place off campus" && !/^Off campus/.test(b)) sb.value="Off campus (type the address)";
+    document.getElementById("sNameLab").textContent=/Club|Event|Nearby/.test(t)?"Name":"Name (optional)";
+    document.getElementById("sName").placeholder=t==="Club or group meeting place"?"e.g. Latinx Student Club":t==="Event"?"e.g. Spring Club Rush":t==="Nearby place off campus"?"e.g. Oakland Public Library":"e.g. Financial Aid, bottle filler"; };
+  st.addEventListener("change",sync); sb.addEventListener("change",sync); sync(); window.suggestSync=sync;
   document.getElementById("sMsg").textContent=`This opens your email app with the details filled in. If it doesn't open, tap "Copy as text" and email it to ${EMAIL}.`;
 })();
 function suggestText(){
   const v=id=>document.getElementById(id).value.trim();
-  return `What: ${v("sType")}${v("sName")?" ("+v("sName")+")":""}\nBuilding: ${v("sBldg")||"Not sure"}\nFloor: ${v("sFloor")||"Not sure"}\nNear: ${v("sNear")||"-"}\nNotes: ${v("sNote")||"-"}\n`;
+  const off=!document.getElementById("sAddrBox").hidden, inside=!document.getElementById("sInside").hidden, when=!document.getElementById("sWhenBox").hidden;
+  return `What: ${v("sType")}${v("sName")?" ("+v("sName")+")":""}\n`+(off?`Address: ${v("sAddr")||"-"}\n`:`Building: ${v("sBldg")||"Not sure"}\n`)+(inside&&!off?`Floor: ${v("sFloor")||"Not sure"}\nRoom: ${v("sRoom")||"-"}\n`:"")+`Near: ${v("sNear")||"-"}\n`+(when?`Days and times: ${v("sWhen")||"-"}\n`:"")+`Link: ${v("sLink")||"-"}\nNotes: ${v("sNote")||"-"}\nFrom: ${v("sWho")||"-"}\n`;
 }
 document.getElementById("sform").addEventListener("submit",e=>{
   e.preventDefault();
-  const subj="Laney directions: new location ("+document.getElementById("sType").value+")";
+  const subj="Laney directions: "+document.getElementById("sType").value;
   location.href=`mailto:${EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(suggestText())}`;
   document.getElementById("sMsg").textContent="Thanks! If your email app didn't open, tap \"Copy as text\" and email it to "+EMAIL+".";
 });
@@ -1277,7 +1318,7 @@ document.getElementById("sCopy").addEventListener("click",e=>{
   try{ navigator.clipboard.writeText(suggestText()+"\nSend to: "+EMAIL).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy as text",1800);},()=>{b.textContent="Couldn't copy";}); }catch(err){ b.textContent="Couldn't copy"; }
 });
 function openSuggest(type){
-  const t=document.getElementById("sType"); if(type) t.value=type;
+  const t=document.getElementById("sType"); if(type) t.value=type; if(window.suggestSync) suggestSync();
   const d=document.getElementById("suggest"); d.open=true;
   d.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -1963,7 +2004,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T12:24:18";
+const PAGE_VERSION="2026-12-18T12:30:39";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
