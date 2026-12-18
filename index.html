@@ -310,7 +310,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 12:30 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 12:34 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2004,7 +2004,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T12:30:39";
+const PAGE_VERSION="2026-12-18T12:34:07";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -2362,7 +2362,7 @@ joyceLinks(document.body);
 // Put a small icon in front of each link to another site: the eagle for Laney and Peralta pages
 function linkIcons(root){
   root.querySelectorAll('a[target="_blank"]').forEach(a=>{
-    if(a.classList.contains("btn")||a.closest(".newsrow,.lkrow,.app,#feedback")||a.dataset.ic) return;
+    if(a.classList.contains("btn")||a.classList.contains("appi")||a.closest(".newsrow,.lkrow,.app,.applist,#feedback")||a.dataset.ic) return;
     const ic=linkIcon(a.href); a.dataset.ic="1";
     const sp=document.createElement("span"); sp.className="lki"; sp.setAttribute("aria-hidden","true"); sp.textContent=ic; a.before(sp);
   });
