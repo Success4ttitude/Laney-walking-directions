@@ -282,13 +282,15 @@
 .breakpick{gap:6px}.breakpick .chip{flex:1 1 auto;padding-left:6px;padding-right:6px;font-size:14px;white-space:nowrap}@media (max-width:380px){.breakpick .chip{font-size:13px;padding-left:5px;padding-right:5px}.breakpick{gap:5px}}
 .chip.dykchip{background:var(--green,#145c3a);color:#fff;border-color:var(--green,#145c3a);font-weight:700}
 .factcard{margin-top:12px;padding:12px;border:1px solid #d9d2c2;border-radius:12px;background:#fff;font-size:16px;line-height:1.45}
+.dykbadge{font-style:normal;display:inline-block;vertical-align:middle;font-size:11px;font-weight:800;letter-spacing:.3px;line-height:1;padding:4px 6px;border-radius:999px;background:var(--green,#145c3a);color:#fff;position:relative;top:-2px}
+.qbtn.on .dykbadge{background:#fff;color:var(--green,#145c3a)}
 </style>
 </head>
 <body>
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 6:37 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 6:39 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -352,7 +354,7 @@
       <button type="button" class="qbtn" data-q="bus" aria-expanded="false"><span>🚌 🚐 🚇</span>Bus, shuttle, BART</button>
       <button type="button" class="qbtn" data-q="water" aria-expanded="false"><span>💧</span>Need water?</button>
       <button type="button" class="qbtn" data-q="restroom" aria-expanded="false"><span>🚻</span>Need a restroom?</button>
-      <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🚶 🎮 🗓️ 📰</span>Take a break</button>
+      <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🚶 🎮 🗓️ 📰 <i class="dykbadge">DYK</i></span>Take a break</button>
     </div>
     <div id="qpanel"></div>
     <span class="missing" id="qmissing" style="margin-top:10px">Do you know where something is that's not listed? <a href="#suggest" onclick="openSuggest();return false;">Suggest a location</a></span>
@@ -1860,7 +1862,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T06:37:50";
+const PAGE_VERSION="2026-12-18T06:39:06";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
