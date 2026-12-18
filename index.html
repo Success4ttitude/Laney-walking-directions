@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 7:01 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 7:15 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1187,7 +1187,8 @@ const WATER=[
   // t: "filtered" (bottle filler) or "drinking" (regular drinking fountain); b: building it belongs to; map: exact spot if known; fl: floor label
   {id:"ELS",t:"filtered",b:"",n:"Filtered water fountain",loc:"Ground level, near the bottom of the stairs by the E Building",map:[308,660],fit:26},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"2nd floor",fl:"2F",card:"Library 2nd floor-2 locations",map:[722,392],fit:40},
-  {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F",card:"Library 3rd floor",map:[722,520],fit:40}
+  {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F",card:"Library 3rd floor",map:[722,520],fit:40},
+  {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the men's restroom, around the corner from the Math Lab",fl:"2F",card:"G Building 2nd floor",r:"G213",check:true,map:[365,195],fit:30}
 ];
 // Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
 const RESTROOMS=[
@@ -1254,7 +1255,9 @@ function distFrom(id){
 let spotTab="all";
 // A restroom with no room number of its own is listed by a nearby room: say that instead of "look for room …"
 function nearSpotText(t,tr){ const x=curSpot&&curSpot.x; if(!x||x.id!==t||!x.r||x.r!==tr.label||/^Room /.test(x.w||"")) return "";
-  const kind=(RTYPES.find(k=>k[0]===x.g)||[,""])[1]; return `The ${kind?kind.toLowerCase()+" ":""}restroom is ${x.w.replace(/^\d\w* floor, /,"")}.`; }
+  const where=x.w.replace(/^\d\w* floor, /,""), chk=x.check?" If they're not there, please let Joyce know.":"";
+  if(curSpot.kind==="water") return `The ${x.n.replace(/ \(\d+\)/,"").toLowerCase()} are ${where}.${chk}`;
+  const kind=(RTYPES.find(k=>k[0]===x.g)||[,""])[1]; return `The ${kind?kind.toLowerCase()+" ":""}restroom is ${where}.${chk}`; }
 const REST_ISSUES=["A stall is closed or out of order","No toilet paper","No soap","No paper towels, or the hand dryer isn't working","Sink or faucet isn't working","Toilet is clogged or won't flush","Needs cleaning","Something else (please add a note)"];
 const isRestSpot=(t,lbl)=>RESTROOMS.some(r=>r.id===t&&(r.r||"")===(lbl||""));
 const issuesHtml=()=>`<div class="issues" id="restIssues" hidden><div class="qd">What's wrong? Pick all that apply:</div>${REST_ISSUES.map((x,i)=>`<label class="iss"><input type="checkbox" value="${x}"> ${x}</label>`).join("")}</div>`;
@@ -1671,7 +1674,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T19:01:50";
+const PAGE_VERSION="2026-12-17T19:15:11";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
