@@ -1616,7 +1616,7 @@ function evGo(x){
   showNext();
 }
 function renderBreak(pn){
-  let h=`<div class="chips breakpick" role="group" aria-label="Kind of break"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}">🚶 Take a walk</button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}">🎮 Play a game</button><button type="button" class="chip${breakKind==="events"?" on":""}" data-bk="events" aria-pressed="${breakKind==="events"}">🗓️ What's on</button><button type="button" class="chip${breakKind==="news"?" on":""}" data-bk="news" aria-pressed="${breakKind==="news"}">📰 Laney news</button></div>`;
+  let h=`<div class="chips breakpick" role="group" aria-label="Kind of break"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}">🚶 Take a walk</button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}">🎮 Play a game</button><button type="button" class="chip${breakKind==="events"?" on":""}" data-bk="events" aria-pressed="${breakKind==="events"}">🗓️ Events</button><button type="button" class="chip${breakKind==="news"?" on":""}" data-bk="news" aria-pressed="${breakKind==="news"}">📰 Laney news</button></div>`;
   if(breakKind==="events") h+=renderEvents();
   if(breakKind==="news") h+=renderNews();
   if(breakKind==="game") h+=document.getElementById("appsTpl").innerHTML;
@@ -1842,7 +1842,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T06:17:10";
+const PAGE_VERSION="2026-12-18T06:17:44";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
