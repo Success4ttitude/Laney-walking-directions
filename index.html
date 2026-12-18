@@ -315,7 +315,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 1:02 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 1:04 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -402,7 +402,7 @@
     <button type="button" class="upbtn" id="upBtn" aria-pressed="false"><span class="upkey" aria-hidden="true"></span>Show the upper-level walkway</button>
     <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
-    <div class="hint">Tap a building to choose where you're at, where you want to go, or both. Pinch or use + and − to zoom the map; drag to move around. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
+    <div class="hint">Tap a building to choose where you are, where you want to go, or both. Pinch or use + and − to zoom the map; drag to move around. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
   </div>
 
   <template id="appsTpl"><div class="appsbox">
@@ -1939,7 +1939,7 @@ function openPick(id){
       hint.innerHTML=`New directions: <b>${currentLabel("from")}</b> to <b>${currentLabel("to")}</b>. <button type="button" class="seedir">See the steps</button><span class="hsub">Tap another building to change the start or destination.</span>`;
       hint.querySelector(".seedir").addEventListener("click",()=>{ const r=document.getElementById("result"); if(r.scrollIntoView) r.scrollIntoView({behavior:"smooth",block:"start"}); });
     }
-    else hint.textContent = w==="from" ? `You're at ${PL[id].n}. Now tap the building you want to go to.` : `Going to ${PL[id].n}. Now tap the building you're at.`;
+    else hint.textContent = w==="from" ? `You're at ${PL[id].n}. Now tap the building you want to go to.` : `Going to ${PL[id].n}. Now tap the building where you are.`;
   }));
   const f=ov.querySelector(".pk"); if(f) f.focus();
 }
@@ -1948,7 +1948,7 @@ function openPick(id){
 function showNext(){
   if(!MODE) setMode("type",false);
   if(MODE==="map"){ const el=fromSel.value?document.getElementById("result"):document.getElementById("mapCard"); if(el&&el.scrollIntoView) el.scrollIntoView({behavior:"smooth",block:"start"});
-    if(!fromSel.value){ const h=document.getElementById("mapHint"); if(h) h.textContent="Now tap the building you're at."; } return; }
+    if(!fromSel.value){ const h=document.getElementById("mapHint"); if(h) h.textContent="Now tap the building where you are."; } return; }
   const el = fromSel.value ? document.getElementById("result") : document.getElementById("fromQ").closest(".card");
   if(el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth",block:"start"});
   if(!fromSel.value){ const n=document.getElementById("fromNote"); if(n){ n.className="roomnote"; n.textContent="Now choose where you are, or use Open in Maps below for live GPS."; } }
@@ -2009,7 +2009,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T13:02:33";
+const PAGE_VERSION="2026-12-18T13:04:16";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
