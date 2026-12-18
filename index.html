@@ -312,13 +312,14 @@
 .dykbadge{font-style:normal;display:inline-block;vertical-align:middle;font-size:11px;font-weight:800;letter-spacing:.3px;line-height:1;padding:4px 6px;border-radius:999px;background:var(--green,#145c3a);color:#fff;position:relative;top:-2px}
 .qbtn.on .dykbadge,.chip.on .dykbadge{background:#fff;color:var(--green,#145c3a)}
 .qbtn:not(.on) .dykbadge{background:#fff;color:var(--green,#145c3a);box-shadow:inset 0 0 0 1.5px var(--green,#145c3a)}
+.upbtn .nw2{white-space:nowrap}
 </style>
 </head>
 <body>
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 3:35 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 3:38 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -402,7 +403,7 @@
     </div>
     <div id="mapBack"></div>
     <div class="mapkey" id="mapKey"><span class="lg"><svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#1e88e5"/><path d="M14 5 L20 12 H8 Z M14 23 L8 16 H20 Z" fill="#fff"/></svg>Elevator</span><span class="lg"><i class="stairico" aria-hidden="true"></i>Stairs <span class="kn">(turn on upper level walkway to see)</span></span><i class="kbr"></i><span class="lg"><span class="wk" data-w="filtered"></span>Filtered water (bottle filler)</span><span class="lg"><span class="wk" data-w="drinking"></span>Drinking fountain</span><i class="kbr"></i><span class="lg"><span class="fdk" aria-hidden="true">🍴</span>Food</span><span class="lg"><i class="tb tb-truck" aria-hidden="true">🚚</i>Food truck</span><i class="kbr"></i><span class="lg"><i class="tb tb-shuttle" aria-hidden="true">🚐</i>Peralta Shuttle</span><span class="lg"><i class="tb tb-bus" aria-hidden="true">🚌</i>Bus stop</span><span class="lg"><i class="tb tb-bart" aria-hidden="true">🚇</i>BART</span></div>
-    <button type="button" class="upbtn" id="upBtn" aria-pressed="false"><span class="upkey" aria-hidden="true"></span><span class="uptxt">Tap to cover the lower level<br>and show the upper level</span></button>
+    <button type="button" class="upbtn" id="upBtn" aria-pressed="false"><span class="upkey" aria-hidden="true"></span><span class="uptxt"><span class="nw2">Tap to cover the lower level</span><br><span class="nw2">and show the upper level</span></span></button>
     <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
     <div class="hint">Tap a building to choose where you are, where you want to go, or both. Pinch or use + and − to zoom the map; drag to move around. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
@@ -1994,7 +1995,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMaps(); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-maps]"); if(b) openMaps(b.dataset.maps,b.dataset.label||"your destination"); });
 document.getElementById("upBtn").addEventListener("click",e=>{
   UPPER=!UPPER; const b=e.currentTarget; b.setAttribute("aria-pressed",String(UPPER));
-  b.querySelector(".uptxt").innerHTML = UPPER?"Tap to turn off the upper level<br>and show only the lower level":"Tap to cover the lower level<br>and show the upper level";
+  b.querySelector(".uptxt").innerHTML = UPPER?"<span class='nw2'>Tap to turn off the upper level</span><br><span class='nw2'>and show only the lower level</span>":"<span class='nw2'>Tap to cover the lower level</span><br><span class='nw2'>and show the upper level</span>";
   document.getElementById("upLegend").hidden=!UPPER; drawMap(...lastDraw);
 });
 document.querySelectorAll("#mapKey .wk").forEach(el=>{ el.outerHTML=waterSvg(el.dataset.w,22); });
@@ -2017,7 +2018,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T15:35:20";
+const PAGE_VERSION="2026-12-18T15:38:49";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
