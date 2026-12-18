@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 8:47 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 9:11 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -741,8 +741,9 @@ function buildSteps(path){
 // G Building: the two quads are on the 2nd floor; the breezeways in the middle are open to the rain
 // G Building upper level, in thirds: Math Lab quad | hallway | second quad (the two quads are the same size)
 // Hallway: covered from the Math Lab quad through the women's restroom, open past Architecture to the men's restroom, covered again to the all-gender restroom
-const COURTS={GCX:[[232,112,80,76,"Quad"],[518,112,80,76,"Quad"],[391,129,64,37,""],[406,166,36,44,""]]};
-const LABEL_AT={GCX:[367,152]};   // where a building's letter goes when its middle is open
+const HALLS={GCX:[[312,129,206,37]]};   // covered hallway, drawn a lighter blue; open parts are cut out on top of it
+const COURTS={GCX:[[232,118,80,70,"Quad"],[518,118,80,70,"Quad"],[391,129,64,37,""],[406,166,36,44,""]]};
+const LABEL_AT={GCX:[423,108]};   // where a building's letter goes when its middle is open
 // Stairs from Joyce's building drawings (approximate spots; the drawings aren't to scale): [x, y, what they are]
 const BSTAIRS=[[229,190,"G Building: corner stairwell by G-202 and G-203, down to a door on the campus side"]];   // indoor stairwells (outdoor stairs are drawn with the upper-level walkway)
 const stairIcon=(x,y,sz,n=6,wd)=>{ const h=sz, w=wd||sz*0.64, x0=x-w/2, y0=y-h/2; let l=""; for(let i=1;i<n;i++){ const yy=y0+h*i/n; l+=`<line x1="${x0+2}" y1="${yy}" x2="${x0+w-2}" y2="${yy}" stroke="#2b2b2b" stroke-width="${h/12}"/>`; }
@@ -870,14 +871,15 @@ function drawMap(route, from, to){
       s+=`<g pointer-events="none">${glow}</g>`;
     }
     if(UPPER && LABEL_AT[id]) [cx,cy]=LABEL_AT[id];
+    const halls=(UPPER?(HALLS[id]||[]):[]).map(c=>`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" fill="#3d6f96"/>`).join("");
     const courts=(UPPER?(COURTS[id]||[]):[]).map(c=>`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" rx="4" fill="var(--walk)"/>${c[4]?svgText(c[0]+c[2]/2,c[1]+c[3]/2,c[4],13,"#6b5a2e"):""}`).join("");
-    s+=`<g class="${id?"bl":""}" ${id?`data-id="${id}"`:""}>${shape}${courts}${svgText(cx,cy,lab,fs,"#fff")}</g>`;
+    s+=`<g class="${id?"bl":""}" ${id?`data-id="${id}"`:""}>${shape}${halls}${courts}${svgText(cx,cy,lab,fs,"#fff")}</g>`;
   }
   // stairs inside or beside buildings (from Joyce's drawings)
   if(UPPER) for (const [x,y,,m,n] of BSTAIRS) s+=stairIcon(x,y,26*(m||1)*Math.max(k,.6),n||6,26*0.7*Math.max(k,.6));
   // restrooms with a known spot on the map
   // these restrooms are upstairs, so they only show with the upper-level view, inside the rooms (never in an open area)
-  if(UPPER) for (const r of RESTROOMS) if(r.map) s+=restIcon(r.map[0],r.map[1],24*Math.max(k,.6),r.g==="women"?"W":r.g==="men"?"M":"All",r.lab);
+  if(UPPER) for (const r of RESTROOMS) if(r.map) s+=restIcon(r.map[0],r.map[1],22*Math.max(k,.6),r.g==="women"?"W":r.g==="men"?"M":"All",r.lab);
   // elevators
   for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
   // food: utensils icon at the top-left of each building with food (count when there's more than one)
@@ -1215,7 +1217,7 @@ const WATER=[
   {id:"ELS",t:"filtered",b:"",n:"Filtered water fountain",loc:"Ground level, near the bottom of the stairs by the E Building",map:[308,660],fit:26},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"2nd floor",fl:"2F",card:"Library 2nd floor-2 locations",map:[722,392],fit:40},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F",card:"Library 3rd floor",map:[722,520],fit:40},
-  {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the men's restroom, around the corner from the Math Lab",fl:"2F",card:"G Building 2nd floor",r:"G213",check:true,map:[326,155],fit:26}
+  {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the men's restroom, around the corner from the Math Lab",fl:"2F",card:"G Building 2nd floor",r:"G213",check:true,map:[326,147.5],fit:26}
 ];
 // Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
 const RESTROOMS=[
@@ -1225,12 +1227,12 @@ const RESTROOMS=[
   {id:"CBL",g:"allgender",w:"Room C-107, 1st floor",r:"C107"},
   {id:"FCX",g:"allgender",w:"Room F-110, 1st floor",r:"F110"},
   {id:"FCX",g:"allgender",w:"Room F-130, 1st floor",r:"F130"},
-  {id:"GCX",g:"allgender",w:"Room G-269, 2nd floor",r:"G269",map:[536,101],lab:"right"},
+  {id:"GCX",g:"allgender",w:"Room G-269, 2nd floor",r:"G269",map:[505,118],lab:"right"},
   {id:"EGV",g:"allgender",w:"Portable 4"},
   // From Joyce's drawing of the G Building's 2nd floor (Dec 17, 2026)
-  {id:"GCX",g:"women",w:"Room G-234, 2nd floor",r:"G234",map:[368,194]},
-  {id:"GCX",g:"men",w:"2nd floor, next to G-246",r:"G246",map:[472,194]},
-  {id:"GCX",g:"men",w:"2nd floor, by the ramp to the elevator, across the hallway from G-213",r:"G213",map:[327,194]}
+  {id:"GCX",g:"women",w:"Room G-234, 2nd floor",r:"G234",map:[377,177]},
+  {id:"GCX",g:"men",w:"2nd floor, next to G-246",r:"G246",map:[468,177]},
+  {id:"GCX",g:"men",w:"2nd floor, by the ramp to the elevator, across the hallway from G-213",r:"G213",map:[351,177]}
 ];
 const RTYPES=[["women","Women's"],["men","Men's"],["allgender","All-gender"]];
 const restSel=new Set();   // empty = show every type
@@ -1701,7 +1703,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T20:47:00";
+const PAGE_VERSION="2026-12-17T21:11:27";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
