@@ -297,7 +297,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 8:49 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 8:56 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1650,7 +1650,7 @@ function renderEvents(){
   const semId=t=>"evs-"+t.replace(/\s+/g,"");
   let h=`<div class="evjump" role="group" aria-label="Jump to"><button type="button" class="chip evj" data-evj="evtodayline">Today</button>${sems.map(t=>`<button type="button" class="chip evj" data-evj="${semId(t)}">${t}</button>`).join("")}</div>`;
   h+=`<div class="evlist" id="evList">`;
-  const nPast=all.filter(x=>evDate(x.d)<today).length, startAt=Math.max(0,nPast-3);   // the list opens on the 3 most recent past events
+  const nPast=all.filter(x=>evDate(x.d)<today).length, startAt=Math.max(0,nPast-2);   // the list opens on the 2 most recent past events
   let lined=false, sem="", wk=false;
   all.forEach((x,ix)=>{ const past=evDate(x.d)<today;
     if(past && semOf(x.d)!==sem){ sem=semOf(x.d); h+=`<div id="${semId(sem)}" class="evanchor"></div><p class="evsemhead">${sem}</p>`; }
@@ -1920,7 +1920,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T08:49:11";
+const PAGE_VERSION="2026-12-18T08:56:41";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
