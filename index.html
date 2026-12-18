@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 9:28 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 9:37 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -739,6 +739,7 @@ function buildSteps(path){
 /* ---------- Map ---------- */
 // Placing things inside buildings: work from Joyce's drawing; rooms open onto the hallway and sit right against it;
 // upstairs things only show with the upper level on; keep quads, stairs and walls where she set them.
+// Stairwells start at the quad or hallway they open onto and run down to their ground-floor door. Most buildings share this layout.
 // Open-air areas inside a building, from Joyce's drawings: [x, y, width, height, label]
 // G Building: the two quads are on the 2nd floor; the breezeways in the middle are open to the rain
 // G Building upper level, in thirds: Math Lab quad | hallway | second quad (the two quads are the same size)
@@ -747,7 +748,7 @@ const HALLS={GCX:[[312,129,206,37]]};   // covered hallway, drawn a lighter blue
 const COURTS={GCX:[[232,118,80,70,"Quad"],[518,118,80,70,"Quad"],[391,129,64,37,""],[406,166,36,44,""]]};
 const LABEL_AT={GCX:[423.75,110.7,30]};   // [x, y, font size]: centered in the strip between Fallon St and the hallway   // where a building's letter goes when its middle is open
 // Stairs from Joyce's building drawings (approximate spots; the drawings aren't to scale): [x, y, what they are]
-const BSTAIRS=[[229,190,"G Building: corner stairwell by G-202 and G-203, down to a door on the campus side"]];   // indoor stairwells (outdoor stairs are drawn with the upper-level walkway)
+const BSTAIRS=[[242,199.5,"G Building: corner stairwell by G-202 and G-203, from the quad down to a door on the campus side",27/26,7]];   // runs from the edge of the quad to the outside wall   // in the corner rooms, not in the quad   // indoor stairwells (outdoor stairs are drawn with the upper-level walkway)
 const stairIcon=(x,y,sz,n=6,wd)=>{ const h=sz, w=wd||sz*0.64, x0=x-w/2, y0=y-h/2; let l=""; for(let i=1;i<n;i++){ const yy=y0+h*i/n; l+=`<line x1="${x0+2}" y1="${yy}" x2="${x0+w-2}" y2="${yy}" stroke="#2b2b2b" stroke-width="${h/12}"/>`; }
   return `<g pointer-events="none"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${w/5}" fill="#fff" stroke="#2b2b2b" stroke-width="${h/16}"/>${l}</g>`; };
 const BLD = [
@@ -1705,7 +1706,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T21:28:40";
+const PAGE_VERSION="2026-12-17T21:37:59";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
