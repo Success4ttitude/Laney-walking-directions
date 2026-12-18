@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 7:15 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 8:28 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -737,6 +737,16 @@ function buildSteps(path){
 }
 
 /* ---------- Map ---------- */
+// Open-air areas inside a building, from Joyce's drawings: [x, y, width, height, label]
+// G Building: the two quads are on the 2nd floor; the breezeways in the middle are open to the rain
+// G Building upper level, in thirds: Math Lab quad | hallway | second quad (the two quads are the same size)
+// Hallway: covered from the Math Lab quad through the women's restroom, open past Architecture to the men's restroom, covered again to the all-gender restroom
+const COURTS={GCX:[[232,112,80,76,"Quad"],[518,112,80,76,"Quad"],[391,129,64,37,""],[406,166,36,44,""]]};
+const LABEL_AT={GCX:[367,152]};   // where a building's letter goes when its middle is open
+// Stairs from Joyce's building drawings (approximate spots; the drawings aren't to scale): [x, y, what they are]
+const BSTAIRS=[[229,190,"G Building: corner stairwell by G-202 and G-203, down to a door on the campus side"]];   // indoor stairwells (outdoor stairs are drawn with the upper-level walkway)
+const stairIcon=(x,y,sz,n=6,wd)=>{ const h=sz, w=wd||sz*0.64, x0=x-w/2, y0=y-h/2; let l=""; for(let i=1;i<n;i++){ const yy=y0+h*i/n; l+=`<line x1="${x0+2}" y1="${yy}" x2="${x0+w-2}" y2="${yy}" stroke="#2b2b2b" stroke-width="${h/12}"/>`; }
+  return `<g pointer-events="none"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${w/5}" fill="#fff" stroke="#2b2b2b" stroke-width="${h/16}"/>${l}</g>`; };
 const BLD = [
   // id, type, shape, label, fill
   ["GCX","r",[200,90,430,125],"G","#1d4f73"],
@@ -854,8 +864,12 @@ function drawMap(route, from, to){
                            : `<polygon points="${sh.join(" ")}" fill="none" stroke="#ff2bd6" stroke-width="14" filter="url(#neon)" class="neon"/>`;
       s+=`<g pointer-events="none">${glow}</g>`;
     }
-    s+=`<g class="${id?"bl":""}" ${id?`data-id="${id}"`:""}>${shape}${svgText(cx,cy,lab,fs,"#fff")}</g>`;
+    if(UPPER && LABEL_AT[id]) [cx,cy]=LABEL_AT[id];
+    const courts=(UPPER?(COURTS[id]||[]):[]).map(c=>`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" rx="4" fill="var(--walk)"/>${c[4]?svgText(c[0]+c[2]/2,c[1]+c[3]/2,c[4],13,"#6b5a2e"):""}`).join("");
+    s+=`<g class="${id?"bl":""}" ${id?`data-id="${id}"`:""}>${shape}${courts}${svgText(cx,cy,lab,fs,"#fff")}</g>`;
   }
+  // stairs inside or beside buildings (from Joyce's drawings)
+  if(UPPER) for (const [x,y,,m,n] of BSTAIRS) s+=stairIcon(x,y,26*(m||1)*Math.max(k,.6),n||6,26*0.7*Math.max(k,.6));
   // elevators
   for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
   // food: utensils icon at the top-left of each building with food (count when there's more than one)
@@ -892,13 +906,18 @@ function drawMap(route, from, to){
       [[288,233],[643,233]],[[305,233],[305,262]],
       [[336,377],[797,377]],[[336,543],[643,543]],[[336,377],[336,543]],
       [[485,233],[485,377]],[[485,377],[485,678]],[[643,233],[643,377]],[[643,377],[643,543]],[[797,240],[797,678]],[[352,678],[797,678]],
-      [[485,377],[643,543]],[[485,543],[643,377]]
+      [[485,377],[643,543]],[[485,543],[643,377]],
+      [[643,233],[643,204]]   // G Building: around the corner at the 10th St end, to the top of the stairs
     ];
     for(const g of upper){ s+=casing(P(g),13)+`<polyline points="${P(g)}" fill="none" stroke="#e8711a" stroke-width="${7*k}" stroke-dasharray="${16*k} ${10*k}" stroke-linejoin="round"/>`; }
     const ramps=[[[650,357],[712,215]],[[643,543],[797,543]],[[352,612],[474,540]]];
     for(const g of ramps){ s+=casing(P(g),15)+`<polyline points="${P(g)}" fill="none" stroke="#1f9d55" stroke-width="${9*k}" stroke-linecap="round"/>`; }
     for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
-    const stairs=[[[797,236],[740,236]],[[336,548],[336,598]],[[336,377],[336,335]],[[212,233],[288,233]],[[352,681],[324,681]]];
+    const stairs=[[[797,236],[740,236]],[[336,548],[336,598]],[[336,377],[336,335]],[[212,233],[288,233]],[[352,681],[324,681]],
+      // G Building, from Joyce's drawing: stairs from the 2nd floor down to the Fallon St sidewalk
+      [[343,90],[343,56]],[[487,90],[487,56]],
+      // around the corner at the end of the G Building, the stairs go straight down alongside the building toward Fallon St
+      [[643,204],[643,142]]];
     for(const g of stairs){ s+=casing(P(g),18)+`<polyline points="${P(g)}" fill="none" stroke="#2b2b2b" stroke-width="${14*k}" stroke-dasharray="${4*k} ${5*k}"/>`; }
         
   }
@@ -1039,7 +1058,7 @@ const toM=(lat,lng)=>[(lng-GEO0[1])*M_LNG,(lat-GEO0[0])*M_LAT];
 // Fit the drawing to real GPS using the building points both maps share (least squares: x = a·e + b·n + c)
 // Spots Joyce marked on campus: [lat, lng, map x, map y, what it is]. These count much more than the estimated building points.
 const CALIB=[
-  [37.796056,-122.263945,225,152,"Math Lab, west end, halfway between the courtyard windows and the back wall (G Building, 2nd floor; Dec 17, 2026)"]
+  [37.796056,-122.263945,255,203,"Math Lab, west end, halfway between the courtyard windows and the back wall (G Building, 2nd floor; Dec 17, 2026)"]
 ];
 const CALIB_W=6;
 const GEO_FIT=(()=>{ const P=Object.keys(GEO).filter(k=>PL[k]&&PL[k].at&&PL[k].g==="b"&&PL[k].at[0]>=170&&PL[k].at[0]<=960&&PL[k].at[1]>=48&&PL[k].at[1]<=1018).map(k=>[toM(...GEO[k]),PL[k].at,1]).concat(CALIB.map(c=>[toM(c[0],c[1]),[c[2],c[3]],CALIB_W]));
@@ -1188,7 +1207,7 @@ const WATER=[
   {id:"ELS",t:"filtered",b:"",n:"Filtered water fountain",loc:"Ground level, near the bottom of the stairs by the E Building",map:[308,660],fit:26},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"2nd floor",fl:"2F",card:"Library 2nd floor-2 locations",map:[722,392],fit:40},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F",card:"Library 3rd floor",map:[722,520],fit:40},
-  {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the men's restroom, around the corner from the Math Lab",fl:"2F",card:"G Building 2nd floor",r:"G213",check:true,map:[365,195],fit:30}
+  {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the men's restroom, around the corner from the Math Lab",fl:"2F",card:"G Building 2nd floor",r:"G213",check:true,map:[300,198],fit:30}
 ];
 // Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
 const RESTROOMS=[
@@ -1674,7 +1693,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T19:15:11";
+const PAGE_VERSION="2026-12-17T20:28:57";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
