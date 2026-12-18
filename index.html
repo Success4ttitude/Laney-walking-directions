@@ -291,7 +291,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 7:19 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 7:27 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -533,7 +533,7 @@ const PL = {
   ACX:{n:"A Building",at:[800,300],c:[868,350],g:"b",floors:"1st floor: Admissions & Records, Adult Education, Bookstore, Business Office, EOPS / CARE / NextUp / CalWORKs, Tutoring Center. 2nd floor: Cashier's Office, Financial Aid, Gateway to College."},
   TOW:{n:"Laney Tower",at:[722,378],c:[750,330],g:"b",floors:"2nd floor: UCRC (T-201), Wellness Center (T-250). 8th floor: ASLC / Student Clubs (T-850), Meditation & Prayer Room, Lactation Room."},
   LIB:{n:"Library",at:[800,455],c:[722,456],g:"b",floors:"Main floor (where you enter): Loan desk. 3rd floor: Counseling, Transfer Center."},
-  STU:{n:"Student Center",at:[490,455],c:[412,456],g:"b",floors:"You enter on the 2nd floor (cafeteria level). 1st floor: Office of the Exec. Vice President. 2nd: Cafeteria, Food Pantry, US Bank ATM. 3rd: A²MEND, Queer Community Center, Umoja-UBAKA. 4th: AAPI LEAD, ASLC / Clubs, Eagles Nest Basic Needs Center, Student Life, Peralta Student Health Clinic (Room 410), UCRC, Puente."},
+  STU:{n:"Student Center",at:[490,455],c:[412,456],g:"b",floors:"You enter on the 2nd floor (cafeteria level). 1st floor: Office of the Exec. Vice President. 2nd: Cafeteria, Food Pantry, US Bank ATM. 3rd: A²MEND, Queer Community Center, Umoja-UBAKA. 4th: AAPI LEAD, ASLC / Clubs, Eagles Nest Basic Needs Center, Student Life, Peralta Student Health Clinic (Room 410), UCRC, Puente, Wellness Center."},
   GYM:{n:"Gymnasium",at:[565,532],c:[565,606],g:"b",floors:"Basketball court."},
   CBL:{n:"C Building",at:[722,532],c:[722,606],g:"b",floors:"Fitness Center."},
   FOR:{n:"Forum",at:[845,532],c:[845,630],g:"b"},
@@ -580,7 +580,7 @@ const OFFICES = [
   ["Office of the Exec. Vice President","STU","1st floor",""],["Cafeteria / Food Service","STU","2nd floor",""],["Food Pantry","STU","2nd floor",""],["US Bank ATM","STU","2nd floor",""],
   ["A²MEND","STU","3rd floor",""],["Queer Community Center (QCC)","STU","3rd floor","SC300"],["Umoja-UBAKA","STU","3rd floor","SC327"],
   ["AAPI LEAD","STU","4th floor",""],["ASLC / Student Clubs","TOW","8th floor","T850"],["Lactation Room","TOW","8th floor, across from ASLC (T-850)",""],["Lactation Room","STU","4th floor","SC415"],["Basic Needs / Eagle's Nest","STU","4th floor",""],
-  ["Student Activities & Campus Life","STU","4th floor (Room 412)",""],["Wellness Center","TOW","2nd floor","T250"],["Undocumented Community Resource Center (UCRC)","STU","4th floor",""],["Undocumented Community Resource Center (UCRC)","TOW","2nd floor","T201"],
+  ["Student Activities & Campus Life","STU","4th floor (Room 412)",""],["Wellness Center","TOW","2nd floor","T250"],["Wellness Center","STU","4th floor",""],["Undocumented Community Resource Center (UCRC)","STU","4th floor",""],["Undocumented Community Resource Center (UCRC)","TOW","2nd floor","T201"],
   ["Puente","STU","4th floor",""],["Meditation & Prayer Room","TOW","8th floor, across from ASLC (T-850)",""],["Meditation & Prayer Room","STU","4th floor","SC417"],["Peralta Student Health Clinic","STU","4th floor (Room 410)",""],
   ["Restoring Our Communities (ROC)","EEN","2nd floor","E203"],["Student Accessibility Services (SAS)","EEN","2nd floor","E251"],
   ["Employment Services Center","EEN","2nd floor","E257"],["Veteran Resource Center (VRC)","EEN","2nd floor","E260"],["High Tech Center (SAS)","EEN","2nd floor","E261"],
@@ -1555,7 +1555,7 @@ const ALSO_AT={
   "Meditation & Prayer Room":{TOW:"Flyers in the Student Center also list a Prayer Room on the Student Center's 4th floor, Room 417. If it's not here, check there, and please let Joyce know which one is right.",STU:"There may also be a Meditation & Prayer Room in the Tower, 8th floor (T-850). If it's not here, check there, and please let Joyce know which one is right."},
   "Lactation Room":{TOW:"Flyers in the Student Center also list a Lactation Room on the Student Center's 4th floor, Room 415. If it's not here, check there, and please let Joyce know which one is right.",STU:"There may also be a Lactation Room in the Tower, 8th floor (T-850). If it's not here, check there, and please let Joyce know which one is right."},
   "Undocumented Community Resource Center (UCRC)":{STU:"Laney's UCRC web page lists it in the Tower, Room 201. If it's not here, check there, and please let Joyce know which one is right.",TOW:"The Campus Community & Services sign lists the UCRC on the Student Center's 4th floor. If it's not here, check there, and please let Joyce know which one is right."},
-  "Wellness Center":"Laney's August 2026 campus map lists the Wellness Center on the Student Center's 4th floor.<span class='lgap'></span>A Laney event page from March 2026 lists the Wellness Center in the Tower, Room T-201.<span class='lgap'></span>If it's not here, check those places, and please let Joyce know which one is right."
+  "Wellness Center":{TOW:"Laney's August 2026 campus map lists the Wellness Center on the Student Center's 4th floor.<span class='lgap'></span>A Laney event page from March 2026 lists the Wellness Center in the Tower, Room T-201.<span class='lgap'></span>If it's not here, check those places, and please let Joyce know which one is right.",STU:"Laney's website lists the Wellness Center in the Tower, Room T-250, 2nd floor.<span class='lgap'></span>A Laney event page from March 2026 lists the Wellness Center in the Tower, Room T-201.<span class='lgap'></span>If it's not here, check those places, and please let Joyce know which one is right."}
 };
 // A building's list, one floor at a time: the floor in bold, then each thing on its own line
 function fmtFloors(t){
@@ -1878,7 +1878,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T07:19:29";
+const PAGE_VERSION="2026-12-18T07:27:09";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
