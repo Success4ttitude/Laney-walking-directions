@@ -315,7 +315,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 1:01 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 1:02 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2001,7 +2001,7 @@ function setMode(m,scroll){
   if(m==="map"){ mode.after(map); map.after(res); res.after(quick); }
   else { mode.after(pick); pick.after(quick); quick.after(res); res.after(map); }
   const h=document.getElementById("mapHint");
-  if(m==="map" && h && !fromSel.value && !toSel.value) h.textContent="Tap the building you're at, then the building you want to go to.";
+  if(m==="map" && h && !fromSel.value && !toSel.value) h.textContent="Tap the building where you are, then the building you want to go to.";
   if(scroll && mode.scrollIntoView) mode.scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode,true)));
@@ -2009,7 +2009,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T13:01:23";
+const PAGE_VERSION="2026-12-18T13:02:33";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
