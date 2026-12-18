@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 8:38 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 8:43 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -803,6 +803,10 @@ function foodIcon(x,y,size,count){
   if(count) g+=`<circle cx="15" cy="-15" r="8" fill="#d6008f" stroke="#fff" stroke-width="1.5"/><text x="15" y="-11.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${count}</text>`;
   return g+`</g>`;
 }
+// Restroom icon for the map: label W, M or All under it
+function restIcon(x,y,size,label){ const sc=size/40;
+  return `<g pointer-events="none" transform="translate(${x} ${y}) scale(${sc})"><circle r="19" fill="#fff" stroke="#5b6672" stroke-width="2.5"/><text y="8" text-anchor="middle" font-size="22">🚻</text>`+
+    (label?`<rect x="-15" y="20" width="30" height="14" rx="4" fill="#5b6672"/><text x="0" y="31" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${label}</text>`:"")+`</g>`; }
 function waterIcon(x,y,size,t,count,label){
   const sc=size/40;
   let g=`<g pointer-events="none" transform="translate(${x} ${y}) scale(${sc})"><circle r="19" fill="#fff" stroke="#0288d1" stroke-width="2.5"/>${waterGlyph(t)}`;
@@ -870,6 +874,8 @@ function drawMap(route, from, to){
   }
   // stairs inside or beside buildings (from Joyce's drawings)
   if(UPPER) for (const [x,y,,m,n] of BSTAIRS) s+=stairIcon(x,y,26*(m||1)*Math.max(k,.6),n||6,26*0.7*Math.max(k,.6));
+  // restrooms with a known spot on the map
+  for (const r of RESTROOMS) if(r.map) s+=restIcon(r.map[0],r.map[1],26*Math.max(k,.6),r.g==="women"?"W":r.g==="men"?"M":"All");
   // elevators
   for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
   // food: utensils icon at the top-left of each building with food (count when there's more than one)
@@ -1217,12 +1223,12 @@ const RESTROOMS=[
   {id:"CBL",g:"allgender",w:"Room C-107, 1st floor",r:"C107"},
   {id:"FCX",g:"allgender",w:"Room F-110, 1st floor",r:"F110"},
   {id:"FCX",g:"allgender",w:"Room F-130, 1st floor",r:"F130"},
-  {id:"GCX",g:"allgender",w:"Room G-269, 2nd floor",r:"G269"},
+  {id:"GCX",g:"allgender",w:"Room G-269, 2nd floor",r:"G269",map:[558,101]},
   {id:"EGV",g:"allgender",w:"Portable 4"},
   // From Joyce's drawing of the G Building's 2nd floor (Dec 17, 2026)
-  {id:"GCX",g:"women",w:"Room G-234, 2nd floor",r:"G234"},
-  {id:"GCX",g:"men",w:"2nd floor, next to G-246",r:"G246"},
-  {id:"GCX",g:"men",w:"2nd floor, by the ramp to the elevator, across the hallway from G-213",r:"G213"}
+  {id:"GCX",g:"women",w:"Room G-234, 2nd floor",r:"G234",map:[368,194]},
+  {id:"GCX",g:"men",w:"2nd floor, next to G-246",r:"G246",map:[472,194]},
+  {id:"GCX",g:"men",w:"2nd floor, by the ramp to the elevator, across the hallway from G-213",r:"G213",map:[327,194]}
 ];
 const RTYPES=[["women","Women's"],["men","Men's"],["allgender","All-gender"]];
 const restSel=new Set();   // empty = show every type
@@ -1693,7 +1699,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T20:38:24";
+const PAGE_VERSION="2026-12-17T20:43:28";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
