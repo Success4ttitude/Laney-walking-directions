@@ -278,7 +278,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 3:40 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 3:44 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1714,7 +1714,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T03:40:13";
+const PAGE_VERSION="2026-12-18T03:44:43";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1798,7 +1798,7 @@ function update(){
   try{ if(f) localStorage.setItem("laney_from",f); }catch(e){}
   const res=document.getElementById("result");
   if(!f||!t){
-    res.innerHTML = t ? `<div class="empty">Pick where you are above for step-by-step directions.</div>`+navHtml(t)
+    res.innerHTML = t ? `<div class="empty">Pick where you are above for step-by-step directions.</div>`+dykHtml(opt,t,tr)+navHtml(t)
                       : `<div class="empty">Choose a start and a destination to get directions.</div>`;
     drawMap(null,f,t); return; }
   if(f===t){
