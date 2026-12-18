@@ -279,7 +279,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 4:17 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 4:27 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -894,7 +894,7 @@ function drawMap(route, from, to){
   for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
   // food: utensils icon at the top-left of each building with food (count when there's more than one)
   { const sz=44*Math.max(k,.6), byB={};
-    for(const f of FOOD){ if(f.id==="FTK") continue; byB[f.id]=(byB[f.id]||0)+1; }
+    for(const f of FOOD){ if(f.id==="FTK"||!f.id) continue; byB[f.id]=(byB[f.id]||0)+1; }
     for(const b in byB){ const r=BLD.find(x=>x[0]===b); if(!r) continue; const sh=r[2];
       const [bx,by,bw,bh] = r[1]==="r" ? sh : [Math.min(sh[0],sh[2],sh[4]),Math.min(sh[1],sh[3],sh[5]),0,0];
       // where the food is in each building, from Joyce: Student Center left side, middle; Bistro bottom side, right
@@ -1175,7 +1175,9 @@ const FOOD=[
   {id:"BIS",n:"Laney Bistro",w:"E Building, Room E-116 (ground level, faces the channel)",h:"Wed & Thu, 5–6:30pm",d:"Sit-down restaurant run by culinary arts classes. <span class='nomark'>Laney's Bistro page lists it in Room E-107. If it's not here, check there, and please let Joyce know which one is right.</span>"},
   {id:"STU",n:"Food Pantry (free groceries)",w:"Student Center, 2nd floor (where you enter)",h:"",d:"Run by the Eagle's Nest Basic Needs Center. <span class='nomark'>Laney's Eagle's Nest page lists it on the Student Center's lobby level. If it's not here, check there, and please let Joyce know which one is right.</span>"},
   {id:"FTK",n:"Food truck",w:"Fallon St, next to the crosswalk by the G Building",h:"",d:"A small food vendor truck that pulls up here."},
-  {id:"STU",n:"Eagle's Nest Community Lunch",w:"Student Center, 4th floor",h:"",d:"Free community lunch from the Basic Needs Center. Check with them for days. <span class='nomark'>Laney's Eagle's Nest page lists the Community Lunch in the Quad, on the 3rd Wednesday of the month, 12 – 1:30 PM. If it's not here, check there, and please let Joyce know which one is right.</span>"}
+  {id:"STU",n:"Eagle's Nest Community Lunch",w:"Student Center, 4th floor",h:"",d:"Free community lunch from the Basic Needs Center. Check with them for days. <span class='nomark'>Laney's Eagle's Nest page lists the Community Lunch in the Quad, on the 3rd Wednesday of the month, 12 – 1:30 PM. If it's not here, check there, and please let Joyce know which one is right.</span>"},
+  {id:"",off:"1000 Oak St, Oakland, CA 94607",n:"Town Fare Cafe",w:"Across the street from Laney, at the Oakland Museum of California",h:"",d:"Shared plates, salads, sandwiches and entrées, with vegan options. Dine-in only."},
+  {id:"",off:"77 8th St, Suite 182, Oakland, CA 94607",n:"Lane-E Kefa Coffee",w:"Just off campus, 77 8th St, Suite 182",h:"",d:"A cozy café with breakfast and lunch: sandwiches, smoothies, coffee and tea."}
 ];
 // Peralta shuttle, Fall 2026 (from peralta.edu/shuttle): [leaves Laney, leaves the other college]
 const SHUTTLE={
@@ -1287,7 +1289,7 @@ function goToSpot(kind,y,fromId){
   showNext();
 }
 function distFrom(id){
-  const f=fromSel.value.split("~")[0]; if(!f) return null;
+  const f=fromSel.value.split("~")[0]; if(!f||!id) return null;
   if(f===id) return 0;
   const r=shortest(f,id); return r?r.len*corr(f,id,r.len):null;
 }
@@ -1343,7 +1345,7 @@ function renderQuick(){
             : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
   h=tabs+h;
   if(kindQ && spotTab==="open" && !items.length) h+=`<p class="qhint">All of these have been reported closed. Check the All tab.</p>`;
-  h+=items.map((x,i)=>`<div class="qitem">${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${x.closed?`<span class="closedtag">Reported closed</span>`:""}${quick==="food"?`<span class="qm">${x.w}${x.h?" · "+x.h:""}</span><span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div>${x.closed?`<button type="button" class="btn ghost reopen" data-open="${x.key}" data-i="${i}">I checked, it's open</button>`:""}</div><button type="button" class="qgo" data-i="${i}" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button></div>`).join("");
+  h+=items.map((x,i)=>`<div class="qitem">${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${x.closed?`<span class="closedtag">Reported closed</span>`:""}${quick==="food"?`<span class="qm">${x.w}</span>${x.h?`<span class="qm">${x.h}</span>`:""}<span class="qm">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div>${x.closed?`<button type="button" class="btn ghost reopen" data-open="${x.key}" data-i="${i}">I checked, it's open</button>`:""}</div>${x.off?`<button type="button" class="qgo qoff" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button>`:`<button type="button" class="qgo" data-i="${i}" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button>`}</div>`).join("");
   if(quick==="food"){
     h+=`<div class="qmore"><b>More places to eat near campus</b> (opens your map app):<div class="btns">
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
@@ -1375,7 +1377,7 @@ function renderQuick(){
     location.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Laney directions: It's open - "+x.n)}&body=${encodeURIComponent(`Place: ${spotPlace(kindQ,x)}\nWhat I found: It's open\nDate and time: ${when}\n\nNote: `)}`;
     renderQuick();
   }));
-  pn.querySelectorAll(".qgo").forEach(b=>b.addEventListener("click",()=>{
+  pn.querySelectorAll(".qgo:not(.qoff)").forEach(b=>b.addEventListener("click",()=>{
     if(kindQ){ const x=items[+b.dataset.i]; goToSpot(kindQ,x,null); return; }
     curSpot=null;
     clearRoom("to");
@@ -1726,7 +1728,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T04:17:26";
+const PAGE_VERSION="2026-12-18T04:27:14";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
