@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 1:50 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 7:01 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1198,7 +1198,11 @@ const RESTROOMS=[
   {id:"FCX",g:"allgender",w:"Room F-110, 1st floor",r:"F110"},
   {id:"FCX",g:"allgender",w:"Room F-130, 1st floor",r:"F130"},
   {id:"GCX",g:"allgender",w:"Room G-269, 2nd floor",r:"G269"},
-  {id:"EGV",g:"allgender",w:"Portable 4"}
+  {id:"EGV",g:"allgender",w:"Portable 4"},
+  // From Joyce's drawing of the G Building's 2nd floor (Dec 17, 2026)
+  {id:"GCX",g:"women",w:"Room G-234, 2nd floor",r:"G234"},
+  {id:"GCX",g:"men",w:"2nd floor, next to G-246",r:"G246"},
+  {id:"GCX",g:"men",w:"2nd floor, by the ramp to the elevator, across the hallway from G-213",r:"G213"}
 ];
 const RTYPES=[["women","Women's"],["men","Men's"],["allgender","All-gender"]];
 const restSel=new Set();   // empty = show every type
@@ -1248,6 +1252,9 @@ function distFrom(id){
   const r=shortest(f,id); return r?r.len*corr(f,id,r.len):null;
 }
 let spotTab="all";
+// A restroom with no room number of its own is listed by a nearby room: say that instead of "look for room …"
+function nearSpotText(t,tr){ const x=curSpot&&curSpot.x; if(!x||x.id!==t||!x.r||x.r!==tr.label||/^Room /.test(x.w||"")) return "";
+  const kind=(RTYPES.find(k=>k[0]===x.g)||[,""])[1]; return `The ${kind?kind.toLowerCase()+" ":""}restroom is ${x.w.replace(/^\d\w* floor, /,"")}.`; }
 const REST_ISSUES=["A stall is closed or out of order","No toilet paper","No soap","No paper towels, or the hand dryer isn't working","Sink or faucet isn't working","Toilet is clogged or won't flush","Needs cleaning","Something else (please add a note)"];
 const isRestSpot=(t,lbl)=>RESTROOMS.some(r=>r.id===t&&(r.r||"")===(lbl||""));
 const issuesHtml=()=>`<div class="issues" id="restIssues" hidden><div class="qd">What's wrong? Pick all that apply:</div>${REST_ISSUES.map((x,i)=>`<label class="iss"><input type="checkbox" value="${x}"> ${x}</label>`).join("")}</div>`;
@@ -1664,7 +1671,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T13:50:28";
+const PAGE_VERSION="2026-12-17T19:01:50";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1759,7 +1766,7 @@ function update(){
     }
     const sp = curSpot && curSpot.x.id===t && ((curSpot.x.r||"")===(tr?tr.label:"")) ? curSpot : null;
     if(!sp) curSpot=null;
-    if(sp && tr) msg=`This one is in the same building, ${nameOf(t)}.`+(tr.floor>0?` Go to the ${ord(tr.floor)} floor and look for room ${tr.label}.`:` Look for room ${tr.label}.`);
+    if(sp && tr) msg=`This one is in the same building, ${nameOf(t)}.`+(nearSpotText(t,tr)?(tr.floor>0?` Go to the ${ord(tr.floor)} floor. `:" ")+nearSpotText(t,tr):(tr.floor>0?` Go to the ${ord(tr.floor)} floor and look for room ${tr.label}.`:` Look for room ${tr.label}.`));
     res.innerHTML=`<div class="empty" style="color:var(--ink)">${msg}</div>`+(sp?`<div class="arrrep"><div class="qd">Is it open?</div>
       <button type="button" class="btn" data-sp="open">Yes, it's open</button> <button type="button" class="btn" data-sp="wrong">Open, but something's wrong</button> <button type="button" class="btn" data-sp="closed">It's closed too</button>
       <div class="nextopen" id="nextOpen" hidden></div>${sp.kind==="rest"?issuesHtml()+`<div id="spSendWrap" hidden><textarea id="spNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea><div class="btns"><a class="btn" id="spSend" href="#">Send to Joyce</a></div></div>`:""}</div>`:"");
@@ -1801,7 +1808,8 @@ function update(){
       + (/Room \d+/.test(fl)?" "+fl.match(/Room \d+/)[0]+".":"");
     if(/^main/.test(fl)) last.d=`Go inside. The ${office.replace(/^Library /,"")} is on the main floor, where you enter.`; }
   if(tr){ const last=steps[steps.length-1];
-    last.d = tr.floor>1 ? `Go up to the ${ord(tr.floor)} floor (stairs or elevator) and look for room ${tr.label}.` : `Room ${tr.label} is on the ground floor.`; }
+    last.d = tr.floor>1 ? `Go up to the ${ord(tr.floor)} floor (stairs or elevator) and look for room ${tr.label}.` : `Room ${tr.label} is on the ground floor.`;
+    const nr=nearSpotText(t,tr); if(nr) last.d = (tr.floor>1?`Go up to the ${ord(tr.floor)} floor (stairs or elevator). `:"")+nr; }
   const feet=ft(r.len), mins=walkMin(feet);
   SCALE=1;
   // Floors to climb or descend at each end, counted from the building's entrance floor
