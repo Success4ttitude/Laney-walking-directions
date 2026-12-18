@@ -274,7 +274,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 17, 2026, 9:26 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 17, 2026, 9:28 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -745,7 +745,7 @@ function buildSteps(path){
 // Hallway: covered from the Math Lab quad through the women's restroom, open past Architecture to the men's restroom, covered again to the all-gender restroom
 const HALLS={GCX:[[312,129,206,37]]};   // covered hallway, drawn a lighter blue; open parts are cut out on top of it
 const COURTS={GCX:[[232,118,80,70,"Quad"],[518,118,80,70,"Quad"],[391,129,64,37,""],[406,166,36,44,""]]};
-const LABEL_AT={GCX:[423.75,112.9,30]};   // [x, y, font size]: centered in the strip between Fallon St and the hallway   // where a building's letter goes when its middle is open
+const LABEL_AT={GCX:[423.75,110.7,30]};   // [x, y, font size]: centered in the strip between Fallon St and the hallway   // where a building's letter goes when its middle is open
 // Stairs from Joyce's building drawings (approximate spots; the drawings aren't to scale): [x, y, what they are]
 const BSTAIRS=[[229,190,"G Building: corner stairwell by G-202 and G-203, down to a door on the campus side"]];   // indoor stairwells (outdoor stairs are drawn with the upper-level walkway)
 const stairIcon=(x,y,sz,n=6,wd)=>{ const h=sz, w=wd||sz*0.64, x0=x-w/2, y0=y-h/2; let l=""; for(let i=1;i<n;i++){ const yy=y0+h*i/n; l+=`<line x1="${x0+2}" y1="${yy}" x2="${x0+w-2}" y2="${yy}" stroke="#2b2b2b" stroke-width="${h/12}"/>`; }
@@ -875,7 +875,7 @@ function drawMap(route, from, to){
     let lfs=0; if(UPPER && LABEL_AT[id]) [cx,cy,lfs]=LABEL_AT[id];
     const halls=(UPPER?(HALLS[id]||[]):[]).map(c=>`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" fill="#3d6f96"/>`).join("");
     const courts=(UPPER?(COURTS[id]||[]):[]).map(c=>`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" rx="4" fill="var(--walk)"/>${c[4]?svgText(c[0]+c[2]/2,c[1]+c[3]/2,c[4],13,"#6b5a2e"):""}`).join("");
-    s+=`<g class="${id?"bl":""}" ${id?`data-id="${id}"`:""}>${shape}${halls}${courts}${svgText(cx,cy,lab,lfs||fs,"#fff")}</g>`;
+    s+=`<g class="${id?"bl":""}" ${id?`data-id="${id}"`:""}>${shape}${halls}${courts}${lfs?`<text x="${cx}" y="${cy+lfs*0.35}" text-anchor="middle" font-size="${lfs}" font-weight="700" fill="#fff" font-family="inherit" pointer-events="none">${lab}</text>`:svgText(cx,cy,lab,fs,"#fff")}</g>`;
   }
   // stairs inside or beside buildings (from Joyce's drawings)
   if(UPPER) for (const [x,y,,m,n] of BSTAIRS) s+=stairIcon(x,y,26*(m||1)*Math.max(k,.6),n||6,26*0.7*Math.max(k,.6));
@@ -1705,7 +1705,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-17T21:26:04";
+const PAGE_VERSION="2026-12-17T21:28:40";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
