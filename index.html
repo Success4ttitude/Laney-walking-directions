@@ -170,7 +170,7 @@
   .welcome{border:1px solid #d6bfe8;background:#efe3f7;color:#4a1d66;box-shadow:0 2px 0 rgba(0,0,0,.12)}
   .welcome .ts{opacity:1}
   .welcome .tgo{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;border-radius:10px;background:#6b2d8f;color:#fff;font-size:14px;font-weight:700}
-  .upbtn{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border:2px solid #e8711a;border-radius:10px;background:#fff;color:#a84a08;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+  .upbtn{display:flex;align-items:center;gap:8px;text-align:left;margin:10px 0 0;padding:8px 12px;border:2px solid #e8711a;border-radius:10px;background:#fff;color:#a84a08;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
   .upbtn .upkey{width:26px;height:0;border-top:5px dashed #e8711a}
   .upbtn[aria-pressed="true"]{background:#e8711a;color:#fff}
   .upbtn[aria-pressed="true"] .upkey{border-top-color:#fff}
@@ -318,7 +318,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 3:07 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 3:27 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -402,7 +402,7 @@
     </div>
     <div id="mapBack"></div>
     <div class="mapkey" id="mapKey"><span class="lg"><svg class="elv" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#1e88e5"/><path d="M14 5 L20 12 H8 Z M14 23 L8 16 H20 Z" fill="#fff"/></svg>Elevator</span><span class="lg"><i class="stairico" aria-hidden="true"></i>Stairs <span class="kn">(turn on upper level walkway to see)</span></span><i class="kbr"></i><span class="lg"><span class="wk" data-w="filtered"></span>Filtered water (bottle filler)</span><span class="lg"><span class="wk" data-w="drinking"></span>Drinking fountain</span><i class="kbr"></i><span class="lg"><span class="fdk" aria-hidden="true">🍴</span>Food</span><span class="lg"><i class="tb tb-truck" aria-hidden="true">🚚</i>Food truck</span><i class="kbr"></i><span class="lg"><i class="tb tb-shuttle" aria-hidden="true">🚐</i>Peralta Shuttle</span><span class="lg"><i class="tb tb-bus" aria-hidden="true">🚌</i>Bus stop</span><span class="lg"><i class="tb tb-bart" aria-hidden="true">🚇</i>BART</span></div>
-    <button type="button" class="upbtn" id="upBtn" aria-pressed="false"><span class="upkey" aria-hidden="true"></span>Show the upper-level walkway</button>
+    <button type="button" class="upbtn" id="upBtn" aria-pressed="false"><span class="upkey" aria-hidden="true"></span><span class="uptxt">Tap to cover the lower level<br>and show the upper level</span></button>
     <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
     <div class="hint">Tap a building to choose where you are, where you want to go, or both. Pinch or use + and − to zoom the map; drag to move around. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
@@ -1750,7 +1750,7 @@ function foodBody(x){
 }
 // Libraries and museum a few blocks from Laney (hours from each place's own website; check before you go)
 const NEARBY=[
-  {n:"Oakland Museum of California (OMCA)",ic:"🏛️",w:"1000 Oak St<br>Across 10th Street from Laney",off:"1000 Oak St, Oakland, CA 94607",d:"Museum of California art, history and natural science.<br>Free admission for Laney students. Bring your student ID.",h:["Wed – Sun 11 AM – 5 PM","Open until 9 PM on Fridays","Closed Mon and Tue"],l:[["Laney news: OMCA is free for Laney students","https://laney.edu/news/omca-dugan-aguilar/"],["Oakland Museum of California","https://museumca.org/"]]},
+  {n:"Oakland Museum of California (OMCA)",ic:"🏛️",w:"1000 Oak St<br>Across 10th Street from Laney",off:"1000 Oak St, Oakland, CA 94607",d:"Museum of California art, history and natural science.<br>The garden is free during museum hours.",h:["Wed – Sun 11 AM – 5 PM","Closed Mon and Tue","Closed on Thanksgiving,","Christmas Day and New Year's Day"],hn:["Laney's news page says admission is free<br>for Laney students.<br>The museum's visit page lists students<br>with ID at $18 and doesn't mention Laney.<br>Bring your Laney student ID and ask<br>at the front desk.","First Sundays: free admission to the galleries."],l:[["Museum hours and admission","https://museumca.org/visit/"],["Laney news: OMCA is free for Laney students","https://laney.edu/news/omca-dugan-aguilar/"]]},
   {n:"Oakland Public Library, Main Library",ic:"📚",w:"125 14th St<br>Near Lake Merritt",off:"125 14th St, Oakland, CA 94612",d:"One of the largest public libraries in the Bay Area.",h:["Mon – Thu 10 AM – 8 PM","Fri 12 – 5:30 PM","Sat and Sun 10 AM – 5:30 PM"],l:[["Main Library hours and information","https://oaklandlibrary.org/locations/xxa/"]]},
   {n:"Oakland Public Library, Asian Branch",ic:"📚",w:"388 9th St, Suite 190<br>Inside Pacific Renaissance Plaza",off:"388 9th St, Suite 190, Oakland, CA 94607",d:"Books in Chinese, Japanese, Korean and Vietnamese, and an Asian Interest collection in English.",h:["Mon 10 AM – 5:30 PM","Tue and Wed 10 AM – 8 PM","Thu 10 AM – 5:30 PM","Fri 12 – 5:30 PM","Sat 10 AM – 5:30 PM","Closed Sun"],l:[["Asian Branch hours and information","https://oaklandlibrary.org/locations/ASA/"]]}
 ];
@@ -1992,7 +1992,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMaps(); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-maps]"); if(b) openMaps(b.dataset.maps,b.dataset.label||"your destination"); });
 document.getElementById("upBtn").addEventListener("click",e=>{
   UPPER=!UPPER; const b=e.currentTarget; b.setAttribute("aria-pressed",String(UPPER));
-  b.lastChild.textContent = UPPER?"Hide the upper-level walkway":"Show the upper-level walkway";
+  b.querySelector(".uptxt").innerHTML = UPPER?"Tap to turn off the upper level<br>and show only the lower level":"Tap to cover the lower level<br>and show the upper level";
   document.getElementById("upLegend").hidden=!UPPER; drawMap(...lastDraw);
 });
 document.querySelectorAll("#mapKey .wk").forEach(el=>{ el.outerHTML=waterSvg(el.dataset.w,22); });
@@ -2015,7 +2015,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T15:07:38";
+const PAGE_VERSION="2026-12-18T15:27:01";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
