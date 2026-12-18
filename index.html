@@ -163,6 +163,8 @@
   .tile .btn{min-height:40px;padding:0 12px;font-size:14px;width:100%}
   .offc{background:#fff;border:1px solid var(--line);color:var(--ink)}
   .offc .ts{color:var(--muted)}
+  .tile .nw{white-space:nowrap}
+  .tile .btn,.tile .tgo{white-space:nowrap;padding-left:6px;padding-right:6px}
   .welcome .tlink{color:#4a1d66;font-size:13px;font-weight:700;margin:-4px 0 10px;text-decoration:underline}.welcome .tlink span{display:inline-block;transform:scaleX(-1);text-decoration:none}
   .welcome .tgo{border:0;font-family:inherit;cursor:pointer}
   .welcome{border:1px solid #d6bfe8;background:#efe3f7;color:#4a1d66;box-shadow:0 2px 0 rgba(0,0,0,.12)}
@@ -316,7 +318,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 2:54 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 2:56 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -325,7 +327,7 @@
   <div class="tiles">
     <div class="tile offc">
       <span class="tt">Coming from off campus?</span>
-      <span class="ts">Laney College<br>900 Fallon Street<br>Oakland, CA 94607</span>
+      <span class="ts"><span class="nw">Laney College</span><br><span class="nw">900 Fallon Street</span><br><span class="nw">Oakland, CA 94607</span></span>
       <button type="button" class="btn" data-maps="Laney College, 900 Fallon St, Oakland, CA 94607" data-label="Laney College">Open in Maps</button>
     </div>
     <div class="tile welcome">
@@ -2012,7 +2014,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T14:54:14";
+const PAGE_VERSION="2026-12-18T14:56:06";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
