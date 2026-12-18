@@ -291,7 +291,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 7:46 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 7:50 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1596,7 +1596,7 @@ function evDate(d){ const [y,m,dd]=d.split("-").map(Number); return new Date(y,m
 function evGoHtml(x,i,kind){ return `<button type="button" class="qgo evgo" data-ek="${kind}" data-i="${i}">Directions</button>`; }
 // Spring 2027 from Laney's academic calendar: weekly and monthly events go on the calendar on these days only
 const TERM={start:"2027-01-25",end:"2027-05-29",off:[["2027-03-29","2027-04-04"]],
-  breakNote:{winter:"Laney is on winter break until January 25, 2027.",spring:"Laney is on spring break until April 5, 2027."}};
+  breakNote:{winter:"Laney is on winter break until January 25, 2027,",spring:"Laney is on spring break until April 5, 2027,"}};
 const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 function repeatDates(today){
   const out=[]; const ts=evDate(TERM.start), te=evDate(TERM.end);
@@ -1623,7 +1623,7 @@ function renderEvents(){
   let lined=false;
   all.forEach(x=>{ const past=evDate(x.d)<today;
     if(!past && !lined){ h+=`<div class="evtoday"><span>Today, ${today.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span></div>`; lined=true; }
-    const rep=x.ek==="r"?`<span class="qm evrep nomark"><span class="lgap"></span>In Fall 2026, this was ${x.when.replace(/ \(.*\)/,"")}.${x.brk?`<span class="lgap"></span>${x.brk} So this event is likely not happening during the break.`:""}<span class="lgap"></span>Check before you go. <a href="mailto:${EMAIL}?subject=${wrong}">Let Joyce know</a> if it is wrong.</span>`:"";
+    const rep=x.ek==="r"?`<span class="qm evrep nomark"><span class="lgap"></span>In Fall 2026, this was ${x.when.replace(/ \(.*\)/,"")}.${x.brk?`<span class="lgap"></span>${x.brk} so this event is likely not happening during the break.`:""}<span class="lgap"></span>Check before you go. <a href="mailto:${EMAIL}?subject=${wrong}">Let Joyce know</a> if it is wrong.</span>`:"";
     h+=`<div class="qitem${past?" evpast":""}"><div class="qi"><b>${x.n}</b><span class="qm">${fmt(x.d)}${x.tm?", "+x.tm:""}</span><span class="qm">${x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}</div>${past?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
   if(!lined) h+=`<div class="evtoday"><span>Today</span></div><p class="qhint">Nothing else is listed yet.</p>`;
   h+=`<p class="qhint" style="margin-top:12px">Something to add, or no longer happening? <a href="mailto:${EMAIL}?subject=${sub}">Let Joyce know</a></p>`;
@@ -1883,7 +1883,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T07:46:26";
+const PAGE_VERSION="2026-12-18T07:50:09";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
