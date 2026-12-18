@@ -284,7 +284,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 5:55 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 6:17 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1262,22 +1262,19 @@ const WATER=[
 // Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
 const RESTROOMS=[
   // All-gender restrooms, from Laney's website (Dec 2026)
-  {id:"ACX",g:"allgender",w:"Room A-238, 2nd floor",r:"A238",note:"Laney's Maps & Parking page says the A Building restroom is under repair. If it's open again, please let Joyce know."},
+  {id:"ACX",g:"allgender",w:"Room A-238, 2nd floor",r:"A238"},
   {id:"CBL",g:"allgender",w:"Room C-103, 1st floor",r:"C103"},
   {id:"CBL",g:"allgender",w:"Room C-107, 1st floor",r:"C107"},
   {id:"FCX",g:"allgender",w:"Room F-110, 1st floor",r:"F110"},
   {id:"FCX",g:"allgender",w:"Room F-130, 1st floor",r:"F130"},
   {id:"GCX",g:"allgender",w:"Room G-269, 2nd floor",r:"G269",map:[505,118],lab:"right"},
-  {id:"EGV",g:"allgender",w:"Portable 4",note:"Laney's Maps & Parking page says the Eagle Village restroom is under repair. If it's open again, please let Joyce know."},
-  {id:"TOW",g:"allgender",w:"Floors 2 through 8"},
-  {id:"STU",g:"allgender",w:"4th floor"},
-  {id:"FH",g:"notsure",w:"1st and 2nd floors"},
+  {id:"EGV",g:"allgender",w:"Portable 4"},
   // From Joyce's drawing of the G Building's 2nd floor (Dec 17, 2026)
   {id:"GCX",g:"women",w:"Room G-234, 2nd floor",r:"G234",map:[377,177]},
   {id:"GCX",g:"men",w:"2nd floor, next to G-246",r:"G246",map:[468,177]},
   {id:"GCX",g:"men",w:"2nd floor, by the ramp to the elevator, across the hallway from G-213",r:"G213",map:[351,177]}
 ];
-const RTYPES=[["women","Women's"],["men","Men's"],["allgender","All-gender"],["notsure","Type not listed"]];
+const RTYPES=[["women","Women's"],["men","Men's"],["allgender","All-gender"]];
 const rName=g=>g==="notsure"?"Restrooms":RTYPES.find(x=>x[0]===g)[1]+" restroom";
 const restSel=new Set();   // empty = show every type
 function restChips(){
@@ -1530,6 +1527,7 @@ const OFFICE_HOURS={
   "Food Pantry":"Wed and Thu 10 AM – 5 PM, by appointment through the Eagle's Nest.<span class='lgap'></span>Laney's contact page lists Wed and Thu 11 AM – 1 PM and 3 – 5 PM.<span class='lgap'></span>Laney's pages don't agree. Please let Joyce know which hours are right."
 };
 const ALSO_AT={
+  "Peralta Student Health Clinic":"Laney's website doesn't list a student health clinic. If it's not here, please let Joyce know.",
   "Business Office":{ACX:"Laney's Business Office page lists it in the Tower, Room T-213. If it's not here, check there, and please let Joyce know which one is right.",TOW:"Laney's contact page lists the Business Office in the A Building, Room A-109. If it's not here, check there, and please let Joyce know which one is right."},
   "Counseling":{LIB:"Two Laney pages (Graduation and ConexED) list Counseling in the Tower, 3rd floor (T-301). If it's not here, check there, and please let Joyce know which one is right.",TOW:"Laney's Counseling page lists it on the Library's 3rd floor. If it's not here, check there, and please let Joyce know which one is right."},
   "Student Activities & Campus Life":{STU:"Laney's Student Activities page says the office is in the Tower for now, Room T-216, during upgrades. Another Laney page says T-207. If it's not here, check there, and please let Joyce know which one is right.",TOW:"This is a temporary spot. Laney's contact page lists the office on the Student Center's 4th floor, Room SC-412. Another Laney page says T-207. If it's not here, check there, and please let Joyce know which one is right."},
@@ -1600,7 +1598,7 @@ function renderEvents(){
   if(!lined) h+=`<div class="evtoday"><span>Today</span></div><p class="qhint">Nothing else is listed yet.</p>`;
   h+=`<p class="qhint" style="color:var(--ink);margin-top:14px"><b>Every week or month</b><br><span style="font-weight:400">As of Fall 2026. Check before you go.</span></p>`;
   REPEATS.forEach((x,i)=>{ h+=`<div class="qitem"><div class="qi"><b>${x.n}</b><span class="qm">${x.when}</span><span class="qm">${x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}</div>${evGoHtml(x,i,"r")}</div>`; });
-  const sub=encodeURIComponent("What's on: something to add or no longer happening");
+  const sub=encodeURIComponent("Events: something to add or no longer happening");
   h+=`<p class="qhint" style="margin-top:12px">Something to add, or no longer happening? <a href="mailto:${EMAIL}?subject=${sub}">Let Joyce know</a></p>`;
   return h;
 }
@@ -1844,7 +1842,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T05:55:14";
+const PAGE_VERSION="2026-12-18T06:17:10";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
