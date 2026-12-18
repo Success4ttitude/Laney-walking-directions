@@ -51,6 +51,7 @@
   ol.steps li::before{content:attr(data-icon);position:absolute;left:0;top:8px;width:32px;height:32px;border-radius:50%;background:#eef4f0;color:var(--green);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
   ol.steps li .d{display:block;color:var(--muted);font-size:13px;margin-top:2px}
   ol.steps li.arrive::before{background:var(--dest);color:#fff}
+  .infofold summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}.infofold summary::-webkit-details-marker{display:none}.infofold summary::before{content:"▾";font-size:15px;color:var(--ink);display:inline-block;transition:transform .15s}.infofold:not([open]) summary::before{transform:rotate(-90deg)}.arrrep.infofold summary{margin-bottom:0}.arrrep.infofold:not([open]) summary::after{content:none}.arrrep.infofold[open] summary{margin-bottom:6px}.infofold:not([open]) summary::after{content:"Tap to see more";font-size:12px;color:var(--muted,#666);margin-left:auto}
   .info{background:#fff8e6;border:1px solid #f0dfae;border-radius:10px;padding:9px 11px;font-size:14px;margin-top:10px}
   .mapwrap{position:relative}
   .mapbox{position:relative;border-radius:10px;overflow:hidden}
@@ -314,7 +315,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 12:55 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 1:01 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2008,7 +2009,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T12:55:45";
+const PAGE_VERSION="2026-12-18T13:01:23";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -2180,20 +2181,28 @@ function update(){
   if (!tr && office && ALSO_AT[office]){ const a=ALSO_AT[office], tx=typeof a==="string"?a:a[t]; if(tx) info += `<div class="fnote nomark">${tx}</div>`; }
   if (!tr && office && info.includes('class="fgrp"')) info += `</div>`;
   if (!tr && office && OFFICE_HOURS[office]){ const hp=OFFICE_HOURS[office].split("<span class='lgap'></span>"); info += `<div class="fgrp"><b class="flab">Days and hours:</b><br>${hp[0].replace(/\.$/,"").split(/;\s+|\.\s+/).join("<br>")}${hp.slice(1).length?`<div class="fnote">${hp.slice(1).join("<br>")}</div>`:""}</div>`; }
-  if (info) h+=`<div class="info">${info}</div>`;
-  h+=dykHtml(opt,t,tr);
+  // An office: what it is, where, days and hours and links in one box that folds up with a triangle, so the map is easy to reach
+  const oi=(!tr && office && OFFICE_INFO[office]) ? OFFICE_INFO[office] : null;
+  if (info && oi && info.startsWith(`<b>${office}</b>`)){
+    const body=info.slice(`<b>${office}</b>`.length);
+    const links=infoLinks(oi.u,oi.x);
+    h+=`<details class="info infofold" open><summary><b>${office}</b></summary><div class="fgrp"><b class="flab">What:</b> ${oi.t}</div>${body}${links?`<div class="fgrp">${links}</div>`:""}</details>`;
+  } else {
+    if (info) h+=`<div class="info">${info}</div>`;
+    h+=dykHtml(opt,t,tr);
+  }
   if(PL[t].g==="b"||PL[t].g==="o") h+=`<div class="indoor">These directions take you to the building entrance. Inside, follow the floor and room signs.</div>`;
   h+=navHtml(t);
   const spotHere = curSpot && curSpot.x.id===t && ((curSpot.x.r||"")===(room.to?room.to.label:"")) ? curSpot : null;
   if(!spotHere) curSpot=null;
   const restHere=isRestSpot(t,room.to?room.to.label:"");
-  h+=`<div class="arrrep"><b>When you get there, tell Joyce what you found:</b>
+  h+=`<details class="arrrep infofold"><summary><b>When you get there, tell Joyce what you found</b></summary>
     <div class="chips" role="group" aria-label="What you found">${["Closed when I got there","Open",...(restHere?["Open, but something's wrong"]:[]),"It's not here / it moved","I learned something"].map(x=>`<button type="button" class="chip" data-ar="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
     ${spotHere?`<div class="nextopen" id="nextOpen" hidden></div>`:""}
     ${restHere?issuesHtml():""}
     <textarea id="arNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea>
     <div class="btns"><a class="btn" id="arSend" href="#">Send to Joyce</a></div>
-    <p class="qhint">Would you also like to send a photo, like a sign on the door? Awesome, attach it to the email please.</p></div>`;
+    <p class="qhint">Would you also like to send a photo, like a sign on the door? Awesome, attach it to the email please.</p></details>`;
   const onWalk = walkTrip && walkTrip===fromSel.value+"|"+toSel.value+"|"+(room.to?room.to.label:"");
   let backAlt=null, backH="";
   if(onWalk){ const h0=h;
