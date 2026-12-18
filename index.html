@@ -272,7 +272,8 @@
   .newver b{display:block;font-size:16px}
   .newver span{display:block;font-size:14px;color:var(--green);font-weight:700;margin-top:2px}
   .report{display:inline-block;margin-top:10px;font-size:14px;color:var(--green2)}
-.lkrow{display:flex;gap:6px;align-items:baseline;margin-top:6px}.lkb{flex:none;font-size:.95em;display:inline-block;transform:scaleX(-1)}
+.lki{display:inline-block;margin-right:5px;font-size:.95em;text-decoration:none}
+.lkrow,.qm.lkrow{display:flex;gap:6px;align-items:baseline;margin-top:6px}.lkb{flex:none;font-size:.95em;display:inline-block;transform:scaleX(-1)}
 .lgap{display:block;height:7px}
 .nw{white-space:nowrap}
 .evtoday{display:flex;align-items:center;gap:8px;margin:10px 0;color:var(--green);font-weight:800;font-size:13px}.evtoday::before,.evtoday::after{content:"";flex:1;border-top:2px solid var(--green)}
@@ -290,6 +291,7 @@
 .evcalg{display:block;font-weight:800;font-size:16.5px;color:var(--ink)}
 .ltower{display:inline-block;width:1em;height:1.35em;vertical-align:-4px;margin-right:2px}
 .caflag{display:inline-block;width:1.35em;height:.9em;margin-right:2px;vertical-align:-1px;border-radius:2px}
+.evsay{font-style:italic;color:var(--green)!important;font-weight:700}
 .evcalt{display:block;color:var(--ink);margin-top:2px}
 .newsrow{display:flex;gap:10px;padding:7px 0;border-top:1px solid #e4dfd3;line-height:1.35}.newsd{flex:0 0 52px;color:#6b7280;font-size:13px;padding-top:2px}
 .chipbreak{flex-basis:100%;height:0;margin:-3px 0}
@@ -305,7 +307,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 11:41 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 11:58 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -314,7 +316,7 @@
   <div class="tiles">
     <div class="tile offc">
       <span class="tt">Coming from off campus?</span>
-      <span class="ts">Directions to Laney, 900 Fallon St</span>
+      <span class="ts">Laney College<br>900 Fallon Street<br>Oakland 94607</span>
       <button type="button" class="btn" data-maps="Laney College, 900 Fallon St, Oakland, CA 94607" data-label="Laney College">Open in Maps</button>
     </div>
     <button type="button" class="tile welcome" id="welcomeBtn">
@@ -369,7 +371,7 @@
       <button type="button" class="qbtn" data-q="bus" aria-expanded="false"><span>🚌 🚐 🚇</span>Bus, shuttle, BART</button>
       <button type="button" class="qbtn" data-q="water" aria-expanded="false"><span>💧</span>Need water?</button>
       <button type="button" class="qbtn" data-q="restroom" aria-expanded="false"><span>🚻</span>Need a restroom?</button>
-      <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🚶 🎮 🗓️ 📰 <i class="dykbadge">DYK</i></span>Take a break</button>
+      <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🚶 🎮 🗓️ 📰 📚 🏛️ <i class="dykbadge">DYK</i></span>Take a break</button>
     </div>
     <div id="qpanel"></div>
     <span class="missing" id="qmissing" style="margin-top:10px">Do you know where something is that's not listed? <a href="#suggest" onclick="openSuggest();return false;">Suggest a location</a></span>
@@ -1255,8 +1257,8 @@ SHUTTLE.bcc.t=SHUTTLE.mer.t=[["7:30 AM","7:55 AM"],["8:20 AM","8:45 AM"],["9
 function shuttleTable(k){ const c=SHUTTLE[k];
   return `<div class="sched"><b>${c.name} (${c.ride})</b><div class="shstop">Stop at ${c.name}: ${c.stop}</div><table><tr><th>Leaves Laney</th><th>Leaves ${c.name}</th></tr>${c.t.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table></div>`; }
 const STOPS=[
-  {id:"BUSN",n:"10th St bus stop, campus side",d:"AC Transit 62 · Just around the corner from Fallon St"},
-  {id:"BUSS",n:"10th St bus stop, across the street",d:"AC Transit 62 · Across 10th St from the campus-side stop"},
+  {id:"BUSN",n:"10th St bus stop, campus side",d:"AC Transit 62 · Just around the corner from Fallon St<span class='lgap'></span><b>Direction:</b> 62 toward Fruitvale BART<span class='lgap'></span>Can someone please confirm that the 62 at this stop goes toward Fruitvale BART? Let Joyce know whether that's right, or which way it goes."},
+  {id:"BUSS",n:"10th St bus stop, across the street",d:"AC Transit 62 · Across 10th St from the campus-side stop<span class='lgap'></span><b>Direction:</b> 62 toward West Oakland BART<span class='lgap'></span>Can someone please confirm that the 62 at this stop goes toward West Oakland BART? Let Joyce know whether that's right, or which way it goes."},
   {id:"BUSO",n:"Oak St bus stop",d:"AC Transit 62, 96 · On Oak St near 8th St, behind Lake Merritt BART<span class='lgap'></span><b>Direction:</b> 62 toward Fruitvale BART, and 96 toward Alameda Point"},
   {id:"SHP",n:"Peralta Shuttle stop",d:"To College of Alameda, Berkeley City College and Merritt College · Mon–Thu · By the flagpole",more:"<p><b>Who can ride:</b> current Peralta students. Faculty and staff: check <a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>peralta.edu/shuttle</a>.</p><p><b>When:</b> Monday – Thursday, 7:30 AM – 5:25 PM, while school is in session (Fall 2026).</p><p><b>How to board:</b> show your Peralta student ID to the driver, and use your phone to create a “Smart-tag” QR code that logs you on the bus.</p><p><b>Where are you going?</b></p><div class='chips shutchips'><button type='button' class='chip' data-shut='coa'>College of Alameda</button><button type='button' class='chip' data-shut='bcc'>Berkeley City College</button><button type='button' class='chip' data-shut='mer'>Merritt College</button></div><div class='shuttbl'></div><p><a href='https://www.peralta.edu/shuttle' target='_blank' rel='noopener'>Peralta shuttle page</a> for any changes.</p>"},
   {id:"BARTS",n:"Lake Merritt BART station",d:"BART Blue, Green and Orange lines · Across Fallon St from the G Building<span class='lgap'></span><b>Platform 2 (northbound):</b> toward San Francisco / Daly City and Richmond<span class='lgap'></span><b>Platform 1 (southbound):</b> toward OAK Airport, Berryessa/North San José and Dublin/Pleasanton"}
@@ -1413,7 +1415,7 @@ function renderQuick(){
             : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
   h=tabs+h;
   if(kindQ && spotTab==="open" && !items.length) h+=`<p class="qhint">All of these have been reported closed. Check the All tab.</p>`;
-  h+=items.map((x,i)=>`<div class="qitem">${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${x.closed?`<span class="closedtag">Reported closed</span>`:""}${quick==="food"?`<span class="qm">${x.w}</span>${x.h?`<span class="qm">${x.h}</span>`:""}${x.d?`<span class="qm">${x.d}</span>`:""}${(x.l||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's"," <span class='lgap'></span>If it's")}</span>`:""}`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div>${x.closed?`<button type="button" class="btn ghost reopen" data-open="${x.key}" data-i="${i}">I checked, it's open</button>`:""}</div>${x.off?`<button type="button" class="qgo qoff" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button>`:`<button type="button" class="qgo" data-i="${i}" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button>`}</div>`).join("");
+  h+=items.map((x,i)=>`<div class="qitem">${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${x.closed?`<span class="closedtag">Reported closed</span>`:""}${quick==="food"?`<span class="qm">${x.w}</span>${x.h?`<span class="qm">${x.h}</span>`:""}${x.d?`<span class="qm">${x.d}</span>`:""}${(x.l||[]).map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(u)}</span><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's"," <span class='lgap'></span>If it's")}</span>`:""}`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See all times</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div>${x.closed?`<button type="button" class="btn ghost reopen" data-open="${x.key}" data-i="${i}">I checked, it's open</button>`:""}</div>${x.off?`<button type="button" class="qgo qoff" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button>`:`<button type="button" class="qgo" data-i="${i}" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button>`}</div>`).join("");
   if(quick==="food"){
     h+=`<div class="qmore"><b>More places to eat near campus</b> (opens your map app):<div class="btns">
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
@@ -1652,13 +1654,23 @@ function repeatDates(today){
   }
   return out;
 }
+// A calendar item that runs several days shows on each of its days
+const FINALS_SAYINGS=["We've made it to finals week. Good luck to all of us. May the skills we've gathered this semester shine through.","You've prepared for this all semester.","Whatever today brings, you've already come so far.","Rooting for you!","Halfway there. Keep going.","Taking care of yourself counts every day and especially counts during this week.","Last day of finals. You did it!"];
+function acadDays(x){
+  if(!x.e) return [{...x,ek:"a"}];
+  const out=[], a=evDate(x.d), b=evDate(x.e), n=Math.round((b-a)/864e5)+1;
+  for(let i=0;i<n;i++){ const t=new Date(a); t.setDate(a.getDate()+i);
+    const d=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+    out.push({...x,ek:"a",d,e:null,rng:[x.d,x.e],dn:i+1,dt:n,say:x.t.some(l=>/^Final examinations/.test(l))?FINALS_SAYINGS[i%FINALS_SAYINGS.length]:""}); }
+  return out;
+}
 function renderEvents(){
   const now=new Date(); const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const fmt=d=>evDate(d).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
   const sub=encodeURIComponent("Events: something to add or no longer happening");
   const wrong=encodeURIComponent("Events: weekly or monthly event is wrong");
   const oldest=new Date(today); oldest.setFullYear(oldest.getFullYear()-2);   // keep about two years of past events
-  const all=EVENTS.map((x,i)=>({...x,ek:"e",ei:i})).concat(PAST_EVENTS.map(x=>({...x,ek:"p"}))).concat(repeatDates(today).map(x=>({...x,ek:"r",ei:x.rep}))).concat(ACAD.map(x=>({...x,ek:"a"})))
+  const all=EVENTS.map((x,i)=>({...x,ek:"e",ei:i})).concat(PAST_EVENTS.map(x=>({...x,ek:"p"}))).concat(repeatDates(today).map(x=>({...x,ek:"r",ei:x.rep}))).concat(ACAD.flatMap(acadDays))
     .filter(x=>evDate(x.d)>=oldest)
     .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.ek==="a"&&b.ek!=="a"?-1:b.ek==="a"&&a.ek!=="a"?1:(a.ek===b.ek?0:a.ek==="r"?1:-1));
   const sems=[...new Set(all.filter(x=>evDate(x.d)<today).map(x=>semOf(x.d)))].reverse();
@@ -1672,8 +1684,8 @@ function renderEvents(){
     if(x.ek==="a"){ if(before && semOf(x.d)!==sem){ sem=semOf(x.d); h+=`<div id="${semId(sem)}" class="evanchor"></div><p class="evsemhead">${semHead(sem)}</p>`; }
       if(before && !wk && ix>=startAt){ h+=`<div id="evweek"></div>`; wk=true; }
       if(!before && !lined){ if(!wk){ h+=`<div id="evweek"></div>`; wk=true; } h+=`<div class="evtoday" id="evtodayline"><span>Today, ${today.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span></div>`; lined=true; }
-      const dd=x.e?`${evDate(x.d).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})} – ${fmt(x.e)}`:fmt(x.d);
-      h+=x.hol?`<div class="qitem evcal${past?" evpast":""}"><div class="qi"><span class="evcalg">${x.ic==="us"?"🇺🇸":x.ic==="ca"?`<svg class="caflag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff" stroke="#bbb" stroke-width=".6"/><rect y="16.5" width="30" height="3.5" fill="#c8102e"/><path d="M3 2.3l.75 1.9 2 .05-1.6 1.2.6 1.95L3 6.25 1.25 7.4l.6-1.95L.25 4.25l2-.05z" fill="#c8102e"/><path d="M9 13.2c.4-1.8 1.6-3 3.6-3.4 1.6-.3 2.8-1.2 4.4-1.1 1.6.1 2.6.8 3.6.6.9-.2 1.4.4 1.3 1 .5.2.8.6.5 1-.4.3-1 .2-1.4.4-.3 1.1-.9 2-1.6 2.4l.3 1.2h-1.2l-.3-1c-1 .2-2.4.2-3.6 0l-.3 1.1h-1.2l.1-1.2c-.8-.2-1.4-.4-1.8-.7l-.5 1.1H10.4z" fill="#5a3b1e"/><rect x="7" y="14.3" width="16" height=".8" fill="#2e7d32"/></svg>`:`<svg class="ltower" viewBox="0 0 20 28" aria-hidden="true"><rect x="5" y="1" width="10" height="24" rx=".6" fill="#d9d4c7" stroke="#6b6558" stroke-width=".8"/><rect x="6.6" y="3" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="3" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="3" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="5" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="5" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="5" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="7" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="7" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="7" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="9" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="9" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="9" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="11" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="11" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="11" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="13" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="13" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="13" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="15" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="15" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="15" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="17" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="17" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="17" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="19" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="19" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="19" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="21" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="21" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="21" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="1.5" y="24" width="17" height="3.4" rx=".5" fill="#145c3a"/></svg>`} ${x.g}</span><span class="qm">${dd}</span>${x.c?`<span class="evcalt"><b>${x.c}</b></span>`:""}<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span></div></div>`:`<div class="qitem evcal${past?" evpast":""}"><div class="qi"><span class="evcalg">📅 ${x.g}</span><span class="qm">${dd}</span>${x.t.map(t=>`<span class="evcalt">${t}</span>`).join("")}<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span></div></div>`; return; }
+      const dd=x.rng?`${fmt(x.d)} (day ${x.dn} of ${x.dt}: ${evDate(x.rng[0]).toLocaleDateString("en-US",{month:"short",day:"numeric"})} – ${evDate(x.rng[1]).toLocaleDateString("en-US",{month:"short",day:"numeric"})})`:fmt(x.d);
+      h+=x.hol?`<div class="qitem evcal${past?" evpast":""}"><div class="qi"><span class="evcalg">${x.ic==="us"?"🇺🇸":x.ic==="ca"?`<svg class="caflag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff" stroke="#bbb" stroke-width=".6"/><rect y="16.5" width="30" height="3.5" fill="#c8102e"/><path d="M3 2.3l.75 1.9 2 .05-1.6 1.2.6 1.95L3 6.25 1.25 7.4l.6-1.95L.25 4.25l2-.05z" fill="#c8102e"/><path d="M9 13.2c.4-1.8 1.6-3 3.6-3.4 1.6-.3 2.8-1.2 4.4-1.1 1.6.1 2.6.8 3.6.6.9-.2 1.4.4 1.3 1 .5.2.8.6.5 1-.4.3-1 .2-1.4.4-.3 1.1-.9 2-1.6 2.4l.3 1.2h-1.2l-.3-1c-1 .2-2.4.2-3.6 0l-.3 1.1h-1.2l.1-1.2c-.8-.2-1.4-.4-1.8-.7l-.5 1.1H10.4z" fill="#5a3b1e"/><rect x="7" y="14.3" width="16" height=".8" fill="#2e7d32"/></svg>`:`<svg class="ltower" viewBox="0 0 20 28" aria-hidden="true"><rect x="5" y="1" width="10" height="24" rx=".6" fill="#d9d4c7" stroke="#6b6558" stroke-width=".8"/><rect x="6.6" y="3" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="3" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="3" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="5" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="5" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="5" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="7" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="7" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="7" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="9" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="9" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="9" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="11" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="11" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="11" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="13" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="13" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="13" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="15" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="15" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="15" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="17" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="17" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="17" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="19" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="19" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="19" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="6.6" y="21" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="9.2" y="21" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="11.8" y="21" width="1.6" height="1.1" fill="#4a6fa5"/><rect x="1.5" y="24" width="17" height="3.4" rx=".5" fill="#145c3a"/></svg>`} ${x.g}</span><span class="qm">${dd}</span>${x.c?`<span class="evcalt"><b>${x.c}</b></span>`:""}<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span></div></div>`:`<div class="qitem evcal${past?" evpast":""}"><div class="qi"><span class="evcalg">📅 ${x.g}</span><span class="qm">${dd}</span>${x.t.map(t=>`<span class="evcalt">${t}</span>`).join("")}${x.say?`<span class="evcalt evsay">${x.say}</span>`:""}<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span></div></div>`; return; }
     if(past && semOf(x.d)!==sem){ sem=semOf(x.d); h+=`<div id="${semId(sem)}" class="evanchor"></div><p class="evsemhead">${semHead(sem)}</p>`; }
     if(past && !wk && ix>=startAt){ h+=`<div id="evweek"></div>`; wk=true; }
     if(!past && !lined){ if(!wk){ h+=`<div id="evweek"></div>`; wk=true; } h+=`<div class="evtoday" id="evtodayline"><span>Today, ${today.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span></div>`; lined=true; }
@@ -1686,6 +1698,17 @@ function renderEvents(){
 }
 // open the events list at last week, and let the Today and semester buttons jump inside it
 function evScroll(pn,id){ const L=pn.querySelector("#evList"), t=pn.querySelector("#"+id); if(!L||!t) return; L.scrollTop=Math.max(0,t.offsetTop-(t.classList.contains("evanchor")?0:40)); }
+// Libraries and museum a few blocks from Laney (hours from each place's own website; check before you go)
+const NEARBY=[
+  {n:"Oakland Museum of California (OMCA)",ic:"🏛️",w:"Across the street from Laney, 1000 Oak St",off:"1000 Oak St, Oakland, CA 94607",h:"Wed – Sun 11 AM – 5 PM, open until 9 PM on Fridays. Closed Mon and Tue.",d:"Free admission for Laney students. Bring your student ID.",l:[["Laney news: OMCA is free for Laney students","https://laney.edu/news/omca-dugan-aguilar/"],["Oakland Museum of California","https://museumca.org/"]]},
+  {n:"Oakland Public Library, Main Library",ic:"📚",w:"125 14th St, near Lake Merritt",off:"125 14th St, Oakland, CA 94612",h:"Mon – Thu 10 AM – 8 PM, Fri 12 – 5:30 PM, Sat and Sun 10 AM – 5:30 PM.",d:"One of the largest public libraries in the Bay Area.",l:[["Main Library hours and information","https://oaklandlibrary.org/locations/xxa/"]]},
+  {n:"Oakland Public Library, Asian Branch",ic:"📚",w:"388 9th St, Suite 190, inside Pacific Renaissance Plaza",off:"388 9th St, Suite 190, Oakland, CA 94607",h:"Mon 10 AM – 5:30 PM, Tue and Wed 10 AM – 8 PM, Thu 10 AM – 5:30 PM, Fri 12 – 5:30 PM, Sat 10 AM – 5:30 PM. Closed Sun.",d:"Books in Chinese, Japanese, Korean and Vietnamese, and an Asian Interest collection in English.",l:[["Asian Branch hours and information","https://oaklandlibrary.org/locations/ASA/"]]}
+];
+// which icon goes in front of a link: the eagle for Laney pages
+const linkIcon=u=>/laney\.edu|peralta|hubspotusercontent/.test(u)?"🦅":/museumca/.test(u)?"🏛️":/oaklandlibrary/.test(u)?"📚":/actransit/.test(u)?"🚌":/bart\.gov/.test(u)?"🚇":/discord\.com/.test(u)?"💬":"🔗";
+function renderNearby(){
+  return `<p class="qhint">A few blocks from campus. Hours can change, so check before you go.</p>`+NEARBY.map(x=>`<div class="qitem"><div class="qi"><b>${x.ic} ${x.n}</b><span class="qm">${x.w}</span><span class="qm">${x.h}</span><span class="qm">${x.d}</span>${x.l.map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(u)}</span><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}</div><button type="button" class="btn ghost" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button></div>`).join("");
+}
 function renderNews(){
   let h=`<p class="qhint" style="color:var(--ink)"><b>Laney news</b> <span style="font-weight:400">(stories from laney.edu, newest first)</span></p>`;
   let yr="";
@@ -1711,10 +1734,11 @@ function renderFact(){
     <div class="btns" style="margin-top:10px"><button type="button" class="btn" id="factGo">Directions</button><button type="button" class="btn ghost" id="factNext">Another one</button></div></div>`;
 }
 function renderBreak(pn){
-  let h=`<div class="chips breakpick" role="group" aria-label="Kind of break"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}">🚶 Take a walk</button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}">🎮 Play a game</button><button type="button" class="chip${breakKind==="events"?" on":""}" data-bk="events" aria-pressed="${breakKind==="events"}">🗓️ Events</button><span class="chipbreak"></span><button type="button" class="chip${breakKind==="news"?" on":""}" data-bk="news" aria-pressed="${breakKind==="news"}">📰 Laney news</button><button type="button" class="chip${breakKind==="dyk"?" on":""}" data-bk="dyk" aria-pressed="${breakKind==="dyk"}"><i class="dykbadge">DYK</i> Did you know?</button></div>`;
+  let h=`<div class="chips breakpick" role="group" aria-label="Kind of break"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}">🚶 Take a walk</button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}">🎮 Play a game</button><button type="button" class="chip${breakKind==="events"?" on":""}" data-bk="events" aria-pressed="${breakKind==="events"}">🗓️ Events</button><span class="chipbreak"></span><button type="button" class="chip${breakKind==="news"?" on":""}" data-bk="news" aria-pressed="${breakKind==="news"}">📰 Laney news</button><button type="button" class="chip${breakKind==="places"?" on":""}" data-bk="places" aria-pressed="${breakKind==="places"}">📚 🏛️ Libraries &amp; museum</button><button type="button" class="chip${breakKind==="dyk"?" on":""}" data-bk="dyk" aria-pressed="${breakKind==="dyk"}"><i class="dykbadge">DYK</i> Did you know?</button></div>`;
   if(breakKind==="dyk") h+=renderFact();
   if(breakKind==="events") h+=renderEvents();
   if(breakKind==="news") h+=renderNews();
+  if(breakKind==="places") h+=renderNearby();
   if(breakKind==="game") h+=document.getElementById("appsTpl").innerHTML;
   if(breakKind==="walk"){
     h+=`<p class="qhint" style="color:var(--ink)"><b>Where are you now?</b></p>
@@ -1941,7 +1965,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T11:41:01";
+const PAGE_VERSION="2026-12-18T11:58:02";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -2293,8 +2317,17 @@ function joyceLinks(root){
     while((m=rest.match(/[Ll]et Joyce know/))){ f.append(rest.slice(0,m.index)); const a=document.createElement("a"); a.href=`mailto:${EMAIL}?subject=${subj}`; a.textContent=m[0]; f.append(a); rest=rest.slice(m.index+m[0].length); }
     f.append(rest); n.replaceWith(f); });
 }
-let joyceT=0; new MutationObserver(()=>{ clearTimeout(joyceT); joyceT=setTimeout(()=>joyceLinks(document.body),30); }).observe(document.body,{childList:true,subtree:true});
+let joyceT=0; new MutationObserver(()=>{ clearTimeout(joyceT); joyceT=setTimeout(()=>{ joyceLinks(document.body); linkIcons(document.body); },30); }).observe(document.body,{childList:true,subtree:true});
 joyceLinks(document.body);
+
+// Put a small icon in front of each link to another site: the eagle for Laney and Peralta pages
+function linkIcons(root){
+  root.querySelectorAll('a[target="_blank"]').forEach(a=>{
+    if(a.classList.contains("btn")||a.closest(".newsrow,.lkrow,.app,#feedback")||a.dataset.ic) return;
+    const ic=linkIcon(a.href); a.dataset.ic="1";
+    const sp=document.createElement("span"); sp.className="lki"; sp.setAttribute("aria-hidden","true"); sp.textContent=ic; a.before(sp);
+  });
+}
 </script>
 </body>
 </html>
