@@ -181,6 +181,10 @@
   .walkcard .wk1{font-size:16px;color:var(--ink)}
   .walkcard .wk2{font-size:14px;color:var(--ink);margin:8px 0}
   .walkcard .wkdk{margin:10px 0}
+  .dyk{margin:10px 0}
+  .dyk summary{display:inline-block;cursor:pointer;font-weight:700;font-size:15px;color:#fff;background:var(--green,#145c3a);padding:8px 14px;border-radius:999px;list-style:none}
+  .dyk summary::-webkit-details-marker{display:none}
+  .dyk p{margin:8px 0 0;font-size:16px;line-height:1.45}
   .walkcard .wkdk summary{display:inline-block;cursor:pointer;font-weight:700;font-size:15px;color:#fff;background:var(--green,#145c3a);padding:8px 14px;border-radius:999px;list-style:none}
   .walkcard .wkdk summary::-webkit-details-marker{display:none}
   .walkcard .wkdk .chips{margin:8px 0}
@@ -274,7 +278,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 3:35 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 3:40 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -898,14 +902,14 @@ function drawMap(route, from, to){
     const bbox=id=>{ const b=BLD.find(r=>r[0]===id); if(!b) return null; const sh=b[2];
       if(b[1]==="r") return [sh[0],sh[1],sh[2],sh[3]]; const xs=[sh[0],sh[2],sh[4]], ys=[sh[1],sh[3],sh[5]]; return [Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]; };
     if(!detail){
-      for(const w of WATER) if(w.map) s+=waterIcon(w.map[0],w.map[1],w.fit?Math.min(sz,w.fit):sz,w.t,0,"");
+      for(const w of WATER) if(w.map&&(!w.upper||UPPER)) s+=waterIcon(w.map[0],w.map[1],w.fit?Math.min(sz,w.fit):sz,w.t,0,"");
       const groups={}; for(const w of WATER){ if(w.map) continue; const key=w.b+"|"+w.t; (groups[key]=groups[key]||[]).push(w); }
       let n=0; for(const key in groups){ const [b,t]=key.split("|"), bb=bbox(b); if(!bb) continue;
         const off=Object.keys(groups).filter(x=>x.startsWith(b+"|")).indexOf(key);
         s+=waterIcon(bb[0]+bb[2]-sz*0.55-off*sz*1.1, bb[1]+sz*0.55, sz, t, groups[key].length>1?groups[key].length:0, ""); }
     } else {
       const seen={};
-      for(const w of WATER){ if(w.map){ s+=waterIcon(w.map[0],w.map[1],w.fit?Math.min(sz,w.fit):sz,w.t,0,""); continue; }
+      for(const w of WATER){ if(w.map){ if(!w.upper||UPPER) s+=waterIcon(w.map[0],w.map[1],w.fit?Math.min(sz,w.fit):sz,w.t,0,""); continue; }
         const bb=bbox(w.b); if(!bb) continue; const i=seen[w.b]=(seen[w.b]||0)+1;
         const tot=WATER.filter(x=>!x.map&&x.b===w.b).length;
         s+=waterIcon(bb[0]+bb[2]-sz*0.55-(tot-i)*sz*1.1, bb[1]+sz*0.55, sz, w.t, 0, w.fl||""); }
@@ -1220,7 +1224,7 @@ const WATER=[
   {id:"ELS",t:"filtered",b:"",n:"Filtered water fountain",loc:"Ground level, near the bottom of the stairs by the E Building",map:[308,660],fit:26},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"2nd floor",fl:"2F",card:"Library 2nd floor-2 locations",map:[722,392],fit:40},
   {id:"LIB",t:"filtered",b:"LIB",n:"Filtered water fountain",w:"3rd floor",fl:"3F",card:"Library 3rd floor",map:[722,520],fit:40},
-  {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the men's restroom, around the corner from the Math Lab",fl:"2F",card:"G Building 2nd floor",r:"G213",check:true,map:[326,147.5],fit:26}
+  {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the men's restroom, around the corner from the Math Lab",fl:"2F",card:"G Building 2nd floor",r:"G213",check:true,map:[326,147.5],fit:26,upper:true}
 ];
 // Restrooms: {id: building id, g: "women" | "men" | "allgender", w: where in the building}
 const RESTROOMS=[
@@ -1285,6 +1289,9 @@ function distFrom(id){
   const r=shortest(f,id); return r?r.len*corr(f,id,r.len):null;
 }
 let spotTab="all";
+// the same "Did you know?" as Take a walk, under the directions to an office or place
+function dykHtml(opt,t,tr){ const oo=opt&&opt.dataset.office, ik=oo&&OFFICE_INFO[oo]?oo:(!oo&&!tr&&OFFICE_INFO[PL[t].n]?PL[t].n:null);
+  return ik?`<details class="dyk"><summary>Did you know?</summary><p>${OFFICE_INFO[ik].t}${OFFICE_INFO[ik].u?` <a href="${OFFICE_INFO[ik].u}" target="_blank" rel="noopener">More information</a>`:""}</p></details>`:""; }
 // A restroom with no room number of its own is listed by a nearby room: say that instead of "look for room …"
 function nearSpotText(t,tr){ const x=curSpot&&curSpot.x; if(!x||x.id!==t||!x.r||x.r!==tr.label||/^Room /.test(x.w||"")) return "";
   const where=x.w.replace(/^\d\w* floor, /,""), chk=x.check?" If they're not there, please let Joyce know.":"";
@@ -1707,7 +1714,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T03:35:06";
+const PAGE_VERSION="2026-12-18T03:40:13";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -1803,7 +1810,7 @@ function update(){
     const sp = curSpot && curSpot.x.id===t && ((curSpot.x.r||"")===(tr?tr.label:"")) ? curSpot : null;
     if(!sp) curSpot=null;
     if(sp && tr) msg=`This one is in the same building, ${nameOf(t)}.`+(nearSpotText(t,tr)?(tr.floor>0?` Go to the ${ord(tr.floor)} floor. `:" ")+nearSpotText(t,tr):(tr.floor>0?` Go to the ${ord(tr.floor)} floor and look for room ${tr.label}.`:` Look for room ${tr.label}.`));
-    res.innerHTML=`<div class="empty" style="color:var(--ink)">${msg}</div>`+(sp?`<div class="arrrep"><div class="qd">Is it open?</div>
+    res.innerHTML=`<div class="empty" style="color:var(--ink)">${msg}</div>`+dykHtml(opt,t,tr)+(sp?`<div class="arrrep"><div class="qd">Is it open?</div>
       <button type="button" class="btn" data-sp="open">Yes, it's open</button> <button type="button" class="btn" data-sp="wrong">Open, but something's wrong</button> <button type="button" class="btn" data-sp="closed">It's closed too</button>
       <div class="nextopen" id="nextOpen" hidden></div>${sp.kind==="rest"?issuesHtml()+`<div id="spSendWrap" hidden><textarea id="spNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea><div class="btns"><a class="btn" id="spSend" href="#">Send to Joyce</a></div></div>`:""}</div>`:"");
     if(sp) res.querySelectorAll("[data-sp]").forEach(c=>c.addEventListener("click",()=>{
@@ -1876,6 +1883,7 @@ function update(){
   if (!tr && office && ALSO_AT[office]){ const a=ALSO_AT[office], tx=typeof a==="string"?a:a[t]; if(tx) info += `<br><br>${tx}`; }
   if (!tr && office && OFFICE_HOURS[office]) info += `<br><br><b>Hours:</b> ${OFFICE_HOURS[office]}`;
   if (info) h+=`<div class="info">${info}</div>`;
+  h+=dykHtml(opt,t,tr);
   if(PL[t].g==="b"||PL[t].g==="o") h+=`<div class="indoor">These directions take you to the building entrance. Inside, follow the floor and room signs.</div>`;
   h+=navHtml(t);
   const spotHere = curSpot && curSpot.x.id===t && ((curSpot.x.r||"")===(room.to?room.to.label:"")) ? curSpot : null;
