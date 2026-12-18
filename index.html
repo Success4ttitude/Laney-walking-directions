@@ -315,7 +315,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 1:05 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 2:42 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1558,6 +1558,8 @@ function roundTrip(f,c){
 }
 // Times for both ways up, so the card and buttons can show stairs and elevator side by side
 // Offices where Laney's own pages disagree about the location (until Joyce checks on campus)
+// Landmarks that help people spot a place, shown under its Where line
+const LANDMARK={"Welcome Center & Photo ID":"By the flagpole and the shuttle stop on Fallon St.<br>The tall triangle building behind it is Laney Tower."};
 const OFFICE_HOURS={
   "Campus showers":"Mon 2 – 3:30 PM; Thu 10 AM – 12 PM, by appointment. (As of Fall 2026, check laney.edu/eaglesnest.)",
   "Career Counseling":"In-person appointments Tue, Wed and Fri. (Check laney.edu/career.)",
@@ -2009,7 +2011,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T13:05:21";
+const PAGE_VERSION="2026-12-18T14:42:41";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -2172,12 +2174,13 @@ function update(){
   h+=`</ol>`;
   let info="";
   if (tr) info = "";
-  else if (office) { const loc=[office.includes(PL[t].n)?"":nameOf(t), [oroom?"Room "+fmtRoom(oroom):"", floor?`<b>${floor}</b>`:""].filter(Boolean).join(", ")].filter(Boolean).join("<br>");
+  else if (office) { const loc=[nameOf(t), [oroom?"Room "+fmtRoom(oroom):"", floor?`<b>${floor}</b>`:""].filter(Boolean).join(", ")].filter(Boolean).join("<br>");
     info = loc ? `<b>${office}</b><div class="fgrp"><b class="flab">Where:</b> ${loc}` : "";
     if (floor && /\.\s/.test(floor) && !oroom) info = `<b>${office}</b><div class="fgrp"><b class="flab">Where:</b> ${nameOf(t)}`+floor.replace(/\.$/,"").split(/\.\s+/).map(x=>`<br><b>${x}</b>`).join(""); }
   else if (ELNOTE[t]) info = `<b>Finding the elevator:</b> ${ELNOTE[t]}`;
   else if (PL[t].floors) info = PL[t].g==="b" ? `<b>Inside:</b><br>${fmtFloors(PL[t].floors)}` : `<b>Inside:</b> ${PL[t].floors}`;
   if (!tr && office && floor && /floor|level/i.test(floor) && !/^1st|^lower|^main/.test(floor)) info += `<br>Elevators are marked in blue on the map.`;
+  if (!tr && office && LANDMARK[office]) info += `<br>${LANDMARK[office]}`;
   if (!tr && office && ALSO_AT[office]){ const a=ALSO_AT[office], tx=typeof a==="string"?a:a[t]; if(tx) info += `<div class="fnote nomark">${tx}</div>`; }
   if (!tr && office && info.includes('class="fgrp"')) info += `</div>`;
   if (!tr && office && OFFICE_HOURS[office]){ const hp=OFFICE_HOURS[office].split("<span class='lgap'></span>"); info += `<div class="fgrp"><b class="flab">Days and hours:</b><br>${hp[0].replace(/\.$/,"").split(/;\s+|\.\s+/).join("<br>")}${hp.slice(1).length?`<div class="fnote">${hp.slice(1).join("<br>")}</div>`:""}</div>`; }
