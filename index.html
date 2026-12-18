@@ -291,7 +291,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 8:28 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 8:31 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -555,10 +555,10 @@ const PL = {
   FB:{n:"Football Field",at:[725,1070],c:[725,1120],g:"o"},
   DO:{n:"District Office",at:[70,1070],c:[70,1118],g:"o"},
   EVP:{n:"Event Parking",at:[235,1070],c:[235,1120],g:"t"},
-  STP:{n:"Staff Parking",at:[120,152],c:[78,205],g:"t"},
-  SPK:{n:"Student Parking",at:[120,457],c:[78,502],g:"t"},
-  GNP:{n:"General Parking",at:[120,695],c:[78,789],g:"t"},
-  BPK:{n:"Bistro Parking",at:[120,937],c:[78,937],g:"t"},
+  STP:{n:"Staff Parking",at:[120,152],c:[66,205],g:"t"},
+  SPK:{n:"Student Parking",at:[120,457],c:[66,502],g:"t"},
+  GNP:{n:"General Parking",at:[120,695],c:[66,789],g:"t"},
+  BPK:{n:"Bistro Parking",at:[120,937],c:[66,937],g:"t"},
   BARTS:{n:"Lake Merritt BART station",at:[641,-86],c:[520,-82],g:"t"},
   BUSN:{n:"10th St bus stop (62), campus side",at:[950,105],c:[950,105],g:"t"},
   BUSS:{n:"10th St bus stop (62), across the street",at:[992,105],c:[992,105],g:"t"},
@@ -814,10 +814,10 @@ const BLD = [
   ["CHD","r",[835,1080,113,80],"Child\nCenter","#7cb342"],
   ["EVP","r",[180,1080,110,80],"Event\nParking","#4f5a55"],
   ["DO","r",[10,1075,120,85],"District\nOffice","#8a8f96"],
-  ["STP","r",[34,95,88,220],"Staff\nParking","#4f5a55"],
-  ["SPK","r",[34,322,88,361],"Student\nParking","#4f5a55"],
-  ["GNP","r",[34,690,88,198],"General\nParking","#4f5a55"],
-  ["BPK","r",[34,915,88,45],"Bistro\nParking","#1f6b45"]
+  ["STP","r",[30,95,72,220],"Staff\nParking","#4f5a55"],
+  ["SPK","r",[30,322,72,361],"Student\nParking","#4f5a55"],
+  ["GNP","r",[30,690,72,198],"General\nParking","#4f5a55"],
+  ["BPK","r",[30,915,72,45],"Bistro\nParking","#1f6b45"]
 ];
 
 function svgText(x,y,txt,size,fill,weight){
@@ -916,7 +916,7 @@ function drawMap(route, from, to){
     if (t==="r"){ shape=`<rect x="${sh[0]}" y="${sh[1]}" width="${sh[2]}" height="${sh[3]}" rx="6" fill="${fill}" ${st}/>`; cx=sh[0]+sh[2]/2; cy=sh[1]+sh[3]/2; }
     else { shape=`<polygon points="${sh.join(" ")}" fill="${fill}" ${st}/>`; cx=(sh[0]+sh[2]+sh[4])/3; cy=(sh[1]+sh[3]+sh[5])/3+8; }
     const longest = Math.max(...lab.split("\n").map(x=>x.length));
-    const fs = lab.length<=2 ? 40 : longest>11 ? 15 : 19;
+    const fs = lab.length<=2 ? 40 : longest>11 ? 15 : (t==="r" && sh[2]<80) ? 17 : 19;
     if(id && id===to){
       const glow = t==="r" ? `<rect x="${sh[0]}" y="${sh[1]}" width="${sh[2]}" height="${sh[3]}" rx="6" fill="none" stroke="#ff2bd6" stroke-width="14" filter="url(#neon)" class="neon"/>`
                            : `<polygon points="${sh.join(" ")}" fill="none" stroke="#ff2bd6" stroke-width="14" filter="url(#neon)" class="neon"/>`;
@@ -927,7 +927,7 @@ function drawMap(route, from, to){
     const courts=(UPPER?(COURTS[id]||[]):[]).map(c=>`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" rx="4" fill="var(--walk)"/>${c[4]?svgText(c[0]+c[2]/2,c[1]+c[3]/2,c[4],13,"#6b5a2e"):""}`).join("");
     s+=`<g class="${id?"bl":""}" ${id?`data-id="${id}"`:""}>${shape}${halls}${courts}${lfs?`<text x="${cx}" y="${cy+lfs*0.35}" text-anchor="middle" font-size="${lfs}" font-weight="700" fill="#fff" font-family="inherit" pointer-events="none">${lab}</text>`:svgText(cx,cy,lab,fs,"#fff")}</g>`;
   }
-  // parking lot: drivers enter from Fallon St at the far left (top) and drive down the lane on the left side;
+  // parking lot: drivers enter from Fallon St at the far left (top); driving lanes run down the left side and along 7th St, with aisles between;
   // the exit onto 7th St is just before the Bistro parking, turning right with traffic (from Joyce)
   { const G="#12a150";
     const head=(x,y,a)=>{ const h=16, w=0.55; return `<polygon points="${x},${y} ${(x-h*Math.cos(a-w)).toFixed(1)},${(y-h*Math.sin(a-w)).toFixed(1)} ${(x-h*Math.cos(a+w)).toFixed(1)},${(y-h*Math.sin(a+w)).toFixed(1)}" fill="${G}"/>`; };
@@ -1900,7 +1900,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T08:28:11";
+const PAGE_VERSION="2026-12-18T08:31:03";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
