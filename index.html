@@ -330,7 +330,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 7:09 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 7:16 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1754,7 +1754,7 @@ function renderEvents(){
     const tAttr=x.d===tIso&&x.ek!=="a"?` data-t="${x.st}" data-e="${x.en}"`:"";
     const st=past?"open":evState(x);
     if(st==="fold"){ h+=`<div class="qitem evfolded"${tAttr}><div class="qi"><b>${x.n}</b><span class="qm">${fmt(x.d)}${x.tm?" · "+x.tm:""}</span>${evCtl(x,st)}</div></div>`; return; }
-    h+=`<div class="qitem${past?" evpast":""}"${tAttr}><div class="qi"><b>${x.n}</b>${x.wh?`<span class="qm"><b class="flab">What:</b> ${x.wh}</span>`:""}<span class="qm"><b class="flab">When:</b> ${fmt(x.d)}${x.tm?"<br>"+x.tm:""}</span><span class="qm"><b class="flab">Where:</b> ${x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}${x.links&&x.links.length?`<span class="lgap"></span>`:""}${(x.links||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}${past?"":evCtl(x,st)}</div>${past||x.ek==="p"?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
+    h+=`<div class="qitem${past?" evpast":""}"${tAttr}><div class="qi"><b>${x.n}</b>${x.wh?`<span class="qm"><b class="flab">What:</b> ${x.wh}</span>`:""}<span class="qm"><b class="flab">When:</b> ${fmt(x.d)}${x.tm?"<br>"+x.tm:""}</span><span class="qm"><b class="flab">Where:</b> ${x.w}</span>${!past&&evCost(x)?`<span class="qm"><b class="flab">Cost:</b> ${evCost(x)}</span>`:""}${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}${x.links&&x.links.length?`<span class="lgap"></span>`:""}${(x.links||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}${past?"":evCtl(x,st)}</div>${past||x.ek==="p"?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
   if(!lined) h+=`<div class="evtoday" id="evtodayline"><span>Today</span></div><p class="qhint">Nothing else is listed yet.</p>`;
   h+=`</div>`;
   h+=`<p class="qhint" style="margin-top:12px">Something to add, or no longer happening? <a href="mailto:${EMAIL}?subject=${sub}">Let Joyce know</a></p>`;
@@ -1814,6 +1814,17 @@ const saveEvp=()=>{ try{ localStorage.setItem("laney_evprefs",JSON.stringify(evp
 const evKey=x=>x.n.replace(/ \((?:exhibit|exhibit opens)\)$/,"");
 const evId=x=>x.d+"|"+evKey(x);
 const PLACES=[["OMCA","the Oakland Museum of California","🏛️"],["Main Library","the Oakland Public Library, Main Library","📚"],["Asian Branch","the Oakland Public Library, Asian Branch","📚🐉📚"],["Old Oakland","the Old Oakland Farmers Market","🥕"],["Jack London","the Jack London Square Farmers Market","🥕"],["Grand Lake","the Grand Lake Farmers Market","🥕"],["Marathon","the Oakland Marathon","🏃"],["Turkey Trot","the Oakland Turkey Trot","🏃"],["JLS","Jack London Square events","⚓"],["Fairyland","Children's Fairyland","🧚"],["Gardens","the Gardens at Lake Merritt","🌿"],["Rotary","the Rotary Natural Science Center","🦆"],["OACC","the Oakland Asian Cultural Center","🏮"]];
+function evCost(x){ if(x.cost!==undefined) return x.cost;
+  const n=x.n||"", wh=x.wh||"", w=x.w||"", t=n+" "+wh;
+  if(/\$/.test(wh)) return "";
+  if(/Turkey Trot/.test(n)) return "Registration fee. See the race page for prices.";
+  if(/\bfree\b/i.test(t)) return "Free";
+  if(/Oakland Public Library/.test(w)) return "Free";
+  if(/basketball/i.test(n)&&/^Laney/.test(w)) return "Free";
+  if(/Oakland Museum/.test(w)) return "Museum admission: adults $25, seniors 65+ $22,<br>ages 13 – 17 and students $18, 12 and under free.<br>Free on the 1st Sunday of the month.<br>$1 with an EBT card (Museums for All).";
+  if(/Farmers Market/.test(n)) return "Free to walk around. Bring money for food.";
+  if(/^Laney/.test(w)) return "";
+  return "Not listed, so check before you go."; }
 const evPlace=x=>{ if(!x.off) return null; const w=x.w||""; return w.includes("Museum of California")?"OMCA":w.includes("Asian Branch")?"Asian Branch":w.includes("Main Library")?"Main Library":w.includes("Old Oakland Farmers")?"Old Oakland":w.includes("Jack London Square Farmers")?"Jack London":w.includes("Grand Lake Farmers")?"Grand Lake":w.includes("Oakland Marathon")?"Marathon":w.includes("Oakland Turkey Trot")?"Turkey Trot":w.startsWith("Jack London Square,")?"JLS":w.startsWith("Children's Fairyland")?"Fairyland":w.startsWith("Gardens at Lake Merritt")?"Gardens":w.startsWith("Rotary Natural")?"Rotary":w.startsWith("Oakland Asian Cultural")?"OACC":null; };
 // Topics come from who the library or museum says an event is for
 const AUD=[["kids","Kids and toddlers",/\bkids?\b|toddler|months|grades?\s*\d|ages?\s*\d/i],["teens","Teens and tweens",/\bteens?\b|\btweens?\b/i],["families","Families",/famil/i],["adults","Adults only (18+)",/18\+/],["seniors","Seniors",/senior/i]];
@@ -2185,7 +2196,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T19:09:39";
+const PAGE_VERSION="2026-12-18T19:16:17";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
