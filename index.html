@@ -325,7 +325,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 5:17 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 5:21 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1779,7 +1779,7 @@ function foodBody(x){
 // Libraries and museum a few blocks from Laney (hours from each place's own website; check before you go)
 const NEARBY=[
   {n:"Oakland Museum of California (OMCA)",ic:"🏛️",ex:[{t:"BeHere / 1942: A New Lens on the Japanese American Incarceration",s:"2026-09-18",e:"2026-12-27",g:"Great Hall",d:"Historic 1942 photographs and augmented reality by artist Masaki Fujihata, about the incarceration of Japanese Americans.",u:"https://museumca.org/on-view/behere-1942-a-new-lens-on-the-japanese-american-incarceration/"},{t:"Stephanie Syjuco: After/Images",s:"2027-01-15",e:"2027-05-23",g:"Great Hall",d:"Oakland artist Stephanie Syjuco reworks archival photographs to question how images shape history.",u:"https://museumca.org/on-view/stephanie-syjuco-after-images/"},{t:"Radical Blooms: The Unexpected Power of Flowers",s:"2027-03-12",e:"2027-08-08",g:"Great Hall, Low Bay",d:"Flowers as symbols of beauty, protest, healing and connection in California history.",u:"https://museumca.org/on-view/radical-blooms/"},{t:"Collecting a Moment",s:"2026-09-20",e:"",g:"Gallery of California Art",d:"New works in the museum's collection that respond to current events in Oakland and California. Changes over time. Included with museum admission.",u:"https://museumca.org/on-view/collecting-a-moment/"},{t:"You Are Here: California Stories on the Map",s:"",e:"2026-12-31",en:"On view through 2026",g:"Gallery of California Natural Sciences",d:"How maps shape the stories we tell about California.",u:"https://museumca.org/on-view/you-are-here-california-stories-on-the-map/"},{t:"Black Power",s:"",e:"",g:"Gallery of California History",d:"How Black anti-racist activists in California supported their communities and challenged the U.S. government.",u:"https://museumca.org/on-view/black-power/"}],w:"1000 Oak St<br>Across 10th Street from Laney",off:"1000 Oak St, Oakland, CA 94607",d:"Museum of California art, history and natural science.<br>The garden is free during museum hours.",h:["Wed – Sun 11 AM – 5 PM","Closed Mon and Tue","Closed on Thanksgiving,","Christmas Day and New Year's Day"],hn:["Laney's news page says admission is free<br>for Laney students.<br>The museum's visit page lists students<br>with ID at $18 and doesn't mention Laney.<br>Bring your Laney student ID and ask<br>at the front desk.<br>Please let Joyce know what you find out.","First Sundays: free admission to the galleries."],l:[["Museum hours and admission","https://museumca.org/visit/"],["Laney news: OMCA is free for Laney students","https://laney.edu/news/omca-dugan-aguilar/"]]},
-  {n:"Oakland Public Library, Main Library",ic:"📚",w:"125 14th St<br>Near Lake Merritt",off:"125 14th St, Oakland, CA 94612",d:"One of the largest public libraries in the Bay Area.",h:["Mon – Thu 10 AM – 8 PM","Fri 12 – 5:30 PM","Sat and Sun 10 AM – 5:30 PM"],l:[["Main Library hours and information","https://oaklandlibrary.org/locations/xxa/"]]},
+  {n:"Oakland Public Library, Main Library",ic:"📚",w:"125 14th St<br>Near Lake Merritt",off:"125 14th St, Oakland, CA 94612",d:"One of the largest public libraries in the Bay Area.<br><b>Drop-In Computer Help:</b> volunteer tutors are often in the 1st floor computer lab to help with email, resumes, job searches and the internet. Times change, so call ahead: <a href='tel:5102383134'>(510) 238-3134</a>.",h:["Mon – Thu 10 AM – 8 PM","Fri 12 – 5:30 PM","Sat and Sun 10 AM – 5:30 PM"],l:[["Main Library hours and information","https://oaklandlibrary.org/locations/xxa/"],["Drop-In Computer Help","https://oaklandlibrary.bibliocommons.com/v2/events?series=683b73eb599cd15400e88268"]]},
   {n:"Oakland Public Library, Asian Branch",ic:"📚🐉📚",w:"388 9th St, Suite 190<br>Inside Pacific Renaissance Plaza",off:"388 9th St, Suite 190, Oakland, CA 94607",d:"Books in Chinese, Japanese, Korean and Vietnamese, and an Asian Interest collection in English.",h:["Mon 10 AM – 5:30 PM","Tue and Wed 10 AM – 8 PM","Thu 10 AM – 5:30 PM","Fri 12 – 5:30 PM","Sat 10 AM – 5:30 PM","Closed Sun"],l:[["Asian Branch hours and information","https://oaklandlibrary.org/locations/ASA/"]]}
 ];
 // which icon goes in front of a link: the eagle for Laney pages
@@ -2134,7 +2134,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T17:17:23";
+const PAGE_VERSION="2026-12-18T17:21:18";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
