@@ -314,13 +314,18 @@
 .qbtn:not(.on) .dykbadge{background:#fff;color:var(--green,#145c3a);box-shadow:inset 0 0 0 1.5px var(--green,#145c3a)}
 .upbtn .nw2{white-space:nowrap}
 .exi{margin-top:8px}
+.evfold,.evhide{display:inline-block;margin:6px 14px 0 0;font-size:.85em;vertical-align:top}.evfold summary,.evhide summary{cursor:pointer;list-style:none;font-weight:600}.evfold summary{color:#0b5a35}.evhide summary{color:#555;text-decoration:underline}.evfold summary::-webkit-details-marker,.evhide summary::-webkit-details-marker{display:none}
+.evfold[open],.evhide[open]{display:block}.hidebtn{display:block;margin:6px 0 0;padding:6px 10px;border:1px solid #999;border-radius:8px;background:#fff;color:#333;font:inherit;text-align:left;cursor:pointer}.hidenote{display:block;margin-top:6px;color:#555;font-style:italic}
+.linkbtn{border:0;background:none;padding:0;color:#0645ad;text-decoration:underline;font:inherit;cursor:pointer}
+.evset{margin:6px 0 8px;font-size:.92em}.evset summary{cursor:pointer;font-weight:700;color:#0b5a35}.evset .setrow{margin:6px 0}.evset .setlab{margin:10px 0 2px;font-weight:600}.evset select{font:inherit;padding:2px 4px}
+.evdone{opacity:.6}
 </style>
 </head>
 <body>
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 18, 2026, 4:58 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 18, 2026, 5:17 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1718,13 +1723,16 @@ function renderEvents(){
   const sub=encodeURIComponent("Events: something to add or no longer happening");
   const wrong=encodeURIComponent("Events: weekly or monthly event is wrong");
   const oldest=new Date(today); oldest.setFullYear(oldest.getFullYear()-2);   // keep about two years of past events
-  const all=EVENTS.map((x,i)=>({...x,ek:"e",ei:i})).concat(PAST_EVENTS.map(x=>({...x,ek:"p"}))).concat(repeatDates(today).map(x=>({...x,ek:"r",ei:x.rep}))).concat(ACAD.flatMap(acadDays))
-    .filter(x=>evDate(x.d)>=oldest)
-    .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.ek==="a"&&b.ek!=="a"?-1:b.ek==="a"&&a.ek!=="a"?1:(a.ek===b.ek?0:a.ek==="r"?1:-1));
+  const tIso=isoDay(today);
+  const all=EVENTS.map((x,i)=>({...x,ek:"e",ei:i})).concat(PAST_EVENTS.map(x=>({...x,ek:"p"}))).concat(repeatDates(today).map(x=>({...x,ek:"r",ei:x.rep}))).concat(ACAD.flatMap(acadDays)).concat(exhibitDates(today))
+    .filter(x=>evDate(x.d)>=oldest && (x.ek==="a"||x.d<tIso||evState(x)!=="hide"))
+    .map(x=>{ const st=evStart(x); return {...x,st,en:evEnd(x,st)}; })
+    .sort((a,b)=>{ if(a.d!==b.d) return a.d<b.d?-1:1; const r=x=>x.ek==="a"?0:x.st<0?1:2; if(r(a)!==r(b)) return r(a)-r(b); return a.st-b.st; });
   const sems=[...new Set(all.filter(x=>evDate(x.d)<today).map(x=>semOf(x.d)))].reverse();
   const semId=t=>"evs-"+t.replace(/[^A-Za-z0-9]/g,""), semHead=t=>t.replace(/^Winter /,"Winter Intersession ");
   const top2=sems.slice(0,2), more=sems.slice(2);
   let h=`<div class="evjump" role="group" aria-label="Jump to"><button type="button" class="chip evj" data-evj="evtodayline">Today</button>${top2.map(t=>`<button type="button" class="chip evj" data-evj="${semId(t)}">${t}</button>`).join("")}${more.length?`<select class="chip evold" aria-label="Older semesters"><option value="">Older ▾</option>${more.map(t=>`<option value="${semId(t)}">${t}</option>`).join("")}</select>`:""}</div>`;
+  h+=evSettings();
   h+=`<div class="evlist" id="evList">`;
   const nPast=all.filter(x=>evDate(x.d)<today).length, startAt=Math.max(0,nPast-1);   // the list opens on the most recent past event (with part of the one before showing)
   let lined=false, sem="", wk=false;
@@ -1738,13 +1746,29 @@ function renderEvents(){
     if(past && !wk && ix>=startAt){ h+=`<div id="evweek"></div>`; wk=true; }
     if(!past && !lined){ if(!wk){ h+=`<div id="evweek"></div>`; wk=true; } h+=`<div class="evtoday" id="evtodayline"><span>Today, ${today.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span></div>`; lined=true; }
     const rep=x.ek==="r"?`<span class="qm evrep nomark"><span class="lgap"></span>In Fall 2026, this was ${x.when.replace(/ \(.*\)/,"")}.${x.brk?`<span class="lgap"></span>${x.why?(x.brk==="closed"?x.back:x.why+" "+x.back):x.brk+" so this event is likely not happening during the break."}`:""}${!x.brk&&x.unsure?`<span class="lgap"></span>${x.unsure}`:""}<span class="lgap"></span>Check before you go.<br><a href="mailto:${EMAIL}?subject=${wrong}">Let Joyce know</a> if it is wrong.</span>`:"";
-    h+=`<div class="qitem${past?" evpast":""}"><div class="qi"><b>${x.n}</b>${x.wh?`<span class="qm"><b class="flab">What:</b> ${x.wh}</span>`:""}<span class="qm"><b class="flab">When:</b> ${fmt(x.d)}${x.tm?"<br>"+x.tm:""}</span><span class="qm"><b class="flab">Where:</b> ${x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}${x.links&&x.links.length?`<span class="lgap"></span>`:""}${(x.links||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}</div>${past||x.ek==="p"?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
+    const tAttr=x.d===tIso&&x.ek!=="a"?` data-t="${x.st}" data-e="${x.en}"`:"";
+    const st=past?"open":evState(x);
+    if(st==="fold"){ h+=`<div class="qitem evfolded"${tAttr}><div class="qi"><b>${x.n}</b><span class="qm">${fmt(x.d)}${x.tm?" · "+x.tm:""}</span>${evCtl(x,st)}</div></div>`; return; }
+    h+=`<div class="qitem${past?" evpast":""}"${tAttr}><div class="qi"><b>${x.n}</b>${x.wh?`<span class="qm"><b class="flab">What:</b> ${x.wh}</span>`:""}<span class="qm"><b class="flab">When:</b> ${fmt(x.d)}${x.tm?"<br>"+x.tm:""}</span><span class="qm"><b class="flab">Where:</b> ${x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}${x.links&&x.links.length?`<span class="lgap"></span>`:""}${(x.links||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}${past?"":evCtl(x,st)}</div>${past||x.ek==="p"?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
   if(!lined) h+=`<div class="evtoday" id="evtodayline"><span>Today</span></div><p class="qhint">Nothing else is listed yet.</p>`;
   h+=`</div>`;
   h+=`<p class="qhint" style="margin-top:12px">Something to add, or no longer happening? <a href="mailto:${EMAIL}?subject=${sub}">Let Joyce know</a></p>`;
   return h;
 }
 // open the events list at last week, and let the Today and semester buttons jump inside it
+// Move the Today line to the current time of day, like a calendar app; it keeps moving while the list is open
+function moveNowLine(){
+  const L=document.getElementById("evList"), ln=document.getElementById("evtodayline"); if(!L||!ln) return;
+  const now=new Date(), mins=now.getHours()*60+now.getMinutes(), items=[...L.querySelectorAll("[data-t]")];
+  const sp=ln.querySelector("span"); if(sp) sp.textContent=`Now, ${now.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}, ${now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}`;
+  if(!items.length) return;
+  // events that already ended today go above the line; ones still going (like an exhibit that opened at 11) or coming up go below it
+  const done=items.filter(e=>+e.dataset.e<=mins), rest=items.filter(e=>+e.dataset.e>mins);
+  const first=items[0]; first.before(ln);
+  done.forEach(e=>ln.before(e)); let at=ln; rest.forEach(e=>{ at.after(e); at=e; });
+  done.forEach(e=>e.classList.add("evdone")); rest.forEach(e=>e.classList.remove("evdone"));
+}
+setInterval(moveNowLine,60000);
 function evScroll(pn,id){ const L=pn.querySelector("#evList"), t=pn.querySelector("#"+id); if(!L||!t) return; L.scrollTop=Math.max(0,t.offsetTop-(t.classList.contains("evanchor")?0:40)); }
 // One food place, always in this order: what it is, where, days and hours, a question for Joyce, links
 function foodBody(x){
@@ -1760,6 +1784,74 @@ const NEARBY=[
 ];
 // which icon goes in front of a link: the eagle for Laney pages
 const linkIcon=u=>/laney\.edu|peralta|hubspotusercontent/.test(u)?"🦅":/museumca/.test(u)?"🏛️":/oaklandlibrary/.test(u)?"📚":/actransit/.test(u)?"🚌":/bart\.gov/.test(u)?"🚇":/discord\.com/.test(u)?"💬":"🔗";
+// ---- Your events settings (kept on this phone only) ----
+// Each upcoming event is open, collapsed or hidden. The most specific choice wins:
+// this one > every event with this name > a topic (kids, teens...) > a place > the overall switch.
+let evp={all:"open",one:{},name:{},aud:{},pl:{}};
+try{ const v=JSON.parse(localStorage.getItem("laney_evprefs")||"{}"); evp={all:v.all||"open",one:v.one||{},name:v.name||{},aud:v.aud||{},pl:v.pl||{}}; }catch(e){}
+const saveEvp=()=>{ try{ localStorage.setItem("laney_evprefs",JSON.stringify(evp)); }catch(e){} };
+const evKey=x=>x.n.replace(/ \((?:exhibit|exhibit opens)\)$/,"");
+const evId=x=>x.d+"|"+evKey(x);
+const PLACES=[["OMCA","the Oakland Museum of California","🏛️"],["Main Library","the Oakland Public Library, Main Library","📚"],["Asian Branch","the Oakland Public Library, Asian Branch","📚🐉📚"]];
+const evPlace=x=>{ if(!x.off) return null; const w=x.w||""; return w.includes("Museum")?"OMCA":w.includes("Asian Branch")?"Asian Branch":w.includes("Main Library")?"Main Library":null; };
+// Topics come from who the library or museum says an event is for
+const AUD=[["kids","Kids and toddlers",/\bkids?\b|toddler|months|grades?\s*\d|ages?\s*\d/i],["teens","Teens and tweens",/\bteens?\b|\btweens?\b/i],["families","Families",/famil/i],["adults","Adults only (18+)",/18\+/],["seniors","Seniors",/senior/i]];
+const evAud=x=>{ const m=(x.n.match(/\(([^()]*)\)\s*$/)||[])[1]||""; return AUD.filter(a=>a[2].test(m)).map(a=>a[0]); };
+const evNm=k=>k.replace(/^\S+ /,"");
+function evState(x){
+  const i=evId(x),k=evKey(x); if(evp.one[i]) return evp.one[i]; if(evp.name[k]) return evp.name[k];
+  const a=evAud(x).map(g=>evp.aud[g]).filter(Boolean);
+  if(a.includes("open")) return "open"; if(a.includes("hide")) return "hide"; if(a.includes("fold")) return "fold";
+  const p=evPlace(x); if(p&&evp.pl[p]) return evp.pl[p];
+  return evp.all;
+}
+function evCtl(x,st){
+  const k=evKey(x), p=evPlace(x), P=PLACES.find(q=>q[0]===p), nm=evNm(k);
+  const b=(lvl,key,v,label)=>`<button type="button" class="hidebtn" data-evset="${lvl}" data-k="${key.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" data-v="${v}">${label}</button>`;
+  const fv=st==="fold"?"open":"fold", fl=st==="fold"?"Expand":"Collapse";
+  return `<details class="evfold"><summary>${st==="fold"?"▸ Expand":"▾ Collapse"}</summary>${b("one",evId(x),fv,fl+" just this one")}${b("name",k,fv,`${fl} every “${nm}”`)}${P?b("pl",p,fv,`${fl} everything from ${P[1]}`):""}</details>`
+   +`<details class="evhide"><summary>Hide</summary>${b("one",evId(x),"hide","Hide just this one")}${b("name",k,"hide",`Hide every “${nm}”`)}${P?b("pl",p,"hide",`Hide everything from ${P[1]}`):""}<span class="hidenote">You can undo this in Your events settings at the top of the list.</span></details>`;
+}
+function evSettings(){
+  const sel=(id,v,opts)=>`<select data-evsel="${id}">${opts.map(([val,l])=>`<option value="${val}"${v===val?" selected":""}>${l}</option>`).join("")}</select>`;
+  const O=[["","No preference"],["open","Always open"],["fold","Collapsed"],["hide","Hidden"]];
+  const undo=[];
+  Object.entries(evp.one).forEach(([i,v])=>undo.push([`one`,i,`${v==="hide"?"Hidden":v==="fold"?"Collapsed":"Open"}: “${evNm(i.slice(i.indexOf("|")+1))}” on ${new Date(i.slice(0,10)+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}`]));
+  Object.entries(evp.name).forEach(([k,v])=>undo.push([`name`,k,`${v==="hide"?"Hidden":v==="fold"?"Collapsed":"Open"}: every “${evNm(k)}”`]));
+  const n=undo.length+Object.keys(evp.aud).length+Object.keys(evp.pl).length+(evp.all!=="open"?1:0);
+  return `<details class="evset"${n?"":""}><summary>⚙️ Your events settings${n?` (${n} set)`:""}</summary>
+  <p class="setrow"><b>All upcoming events:</b> ${sel("all",evp.all,[["open","Open"],["fold","Collapsed unless I open them"]])}</p>
+  <p class="setlab">Topics (library and museum events say who they're for):</p>${AUD.map(([g,l])=>`<p class="setrow">${l}: ${sel("aud:"+g,evp.aud[g]||"",O)}</p>`).join("")}
+  <p class="setlab">Places:</p>${PLACES.map(([p,l,ic])=>`<p class="setrow">${ic} ${l.replace(/^the /,"")}: ${sel("pl:"+p,evp.pl[p]||"",O)}</p>`).join("")}
+  ${undo.length?`<p class="setlab">Your choices for single events:</p>${undo.map(([lv,k,t])=>`<p class="setrow">${t} <button type="button" class="linkbtn" data-evundo="${lv}" data-k="${k.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}">Undo</button></p>`).join("")}`:""}
+  ${n?`<p class="setrow"><button type="button" class="linkbtn" data-evreset="1">Reset all my settings</button></p>`:""}</details>`;
+}
+// Start time of an event in minutes after midnight, from text like "3:30 – 5 PM" or "10:30 AM – 12 PM"; all-day items get -1
+function evStart(x){
+  if(x.ek==="x") return 11*60;   // exhibits: from when the museum opens
+  if(x.ek==="a"||!x.tm||/every day|on view|until/i.test(x.tm)) return -1;
+  const m=x.tm.match(/(\d{1,2})(?::(\d\d))?\s*(AM|PM)?/i); if(!m) return -1;
+  let h=+m[1], mi=+(m[2]||0), ap=m[3];
+  if(!ap){ const n=x.tm.slice(m.index+m[0].length).match(/(\d{1,2})(?::\d\d)?\s*(AM|PM)/i); ap=n?n[2]:"PM"; if(n&&ap.toUpperCase()==="PM"&&h<12&&h>+n[1]) ap="AM"; }
+  ap=ap.toUpperCase(); if(ap==="PM"&&h<12) h+=12; if(ap==="AM"&&h===12) h=0; return h*60+mi;
+}
+// End time in minutes after midnight (an hour after the start if no end is listed); all-day items never end during the day
+function evEnd(x,st){
+  if(x.ek==="x") return 17*60; if(st<0){ const u=(x.tm||"").match(/until\s+(\d{1,2})(?::(\d\d))?\s*(AM|PM)/i); if(!u) return 24*60; let h=+u[1]; if(/pm/i.test(u[3])&&h<12) h+=12; return h*60+(+(u[2]||0)); }
+  const r=(x.tm||"").split(/–|-/)[1]; if(!r) return st+60; const m=r.match(/(\d{1,2})(?::(\d\d))?\s*(AM|PM)?/i); if(!m) return st+60;
+  let h=+m[1]; const ap=(m[3]||(st>=720?"PM":"AM")).toUpperCase(); if(ap==="PM"&&h<12) h+=12; if(ap==="AM"&&h===12) h=0; const e=h*60+(+(m[2]||0)); return e>st?e:st+60;
+}
+// Museum exhibits on every day the museum is open (Wed – Sun, 11 AM – 5 PM, minus museum closures), from today on
+function exhibitDates(today){
+  const mus=NEARBY.find(x=>x.ex); if(!mus) return [];
+  const shut=new Set(ACAD.filter(a=>a.ic==="mus").map(a=>a.d)), out=[], last=new Date(2027,11,31);
+  for(let d=new Date(today); d<=last; d.setDate(d.getDate()+1)){
+    const iso=isoDay(d), wd=d.getDay(); if(wd===1||wd===2||shut.has(iso)) continue;
+    mus.ex.forEach(e=>{ if((e.s&&iso<e.s)||(e.e&&iso>e.e)) return;
+      out.push({d:iso,n:`🏛️ ${e.t} (exhibit)`,wh:`${e.d} ${e.g}.`,tm:"Museum hours, 11 AM – 5 PM",w:"Oakland Museum of California, across 10th Street from Laney",off:mus.off,u:e.u,ek:"x"}); });
+  }
+  return out;
+}
 // Museum exhibits: show what's on view now and coming up; hide ones that have ended
 function exhibitsHtml(x){
   if(!x.ex) return "";
@@ -1830,7 +1922,7 @@ ${liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+walkPick.minsBy.st
   const fg=pn.querySelector("#factGo"); if(fg) fg.addEventListener("click",()=>{ curSpot=null; clearRoom("to"); toSel.value=factPick.val; update(); showNext(); });
   const fn=pn.querySelector("#factNext"); if(fn) fn.addEventListener("click",()=>{ const prev=factPick; factPick=null; const pool=factPool(); let p; do{ p=pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1&&p.k===prev.k); factPick=p; renderBreak(pn); });
   pn.querySelectorAll(".evgo").forEach(b=>b.addEventListener("click",()=>evGo((b.dataset.ek==="e"?EVENTS:REPEATS)[+b.dataset.i])));
-  if(pn.querySelector("#evList")){ evScroll(pn,"evweek"); pn.querySelectorAll("[data-evj]").forEach(b=>b.addEventListener("click",()=>evScroll(pn,b.dataset.evj))); const so=pn.querySelector(".evold"); if(so) so.addEventListener("change",()=>{ if(so.value){ evScroll(pn,so.value); so.value=""; so.blur(); } }); }
+  if(pn.querySelector("#evList")){ moveNowLine(); evScroll(pn,"evweek"); pn.querySelectorAll("[data-evj]").forEach(b=>b.addEventListener("click",()=>evScroll(pn,b.dataset.evj))); const so=pn.querySelector(".evold"); if(so) so.addEventListener("change",()=>{ if(so.value){ evScroll(pn,so.value); so.value=""; so.blur(); } }); }
   pn.querySelectorAll("[data-lift]").forEach(b=>b.addEventListener("click",()=>{ lift=b.dataset.lift; try{ localStorage.setItem("laney_lift",lift); }catch(e){} if(walkPick){ walkPick={...withBoth(fromSel.value.split("~")[0],walkPick),longer:walkPick.longer}; } renderBreak(pn); }));
   pn.querySelectorAll("[data-wm]").forEach(b=>b.addEventListener("click",()=>{ walkTime=+b.dataset.wm; walkPick=null; renderBreak(pn); }));
   pn.querySelectorAll("[data-wc]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.wc; walkCats.has(k)?walkCats.delete(k):walkCats.add(k); walkPick=null; renderBreak(pn); }));
@@ -2002,6 +2094,20 @@ function openMaps(dest,label){
 }
 function closeMaps(){ const o=document.getElementById("msheet"); if(o) o.remove(); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMaps(); });
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-evset],[data-evundo],[data-evreset]"); if(!t) return;
+  const L=document.getElementById("evList"), top=L?L.scrollTop:0;
+  if(t.dataset.evreset){ evp={all:"open",one:{},name:{},aud:{},pl:{}}; }
+  else if(t.dataset.evundo){ delete evp[t.dataset.evundo][t.dataset.k]; }
+  else { const lv=t.dataset.evset, k=t.dataset.k, v=t.dataset.v;
+    // a broader choice replaces the narrower ones it covers
+    const pre=lv==="pl"?PLACES.find(p=>p[0]===k)[2]+" ":null, under=n=>lv==="name"?n===k:n.startsWith(pre);
+    if(lv!=="one"){ Object.keys(evp.one).forEach(i=>{ if(under(i.slice(i.indexOf("|")+1))) delete evp.one[i]; }); if(lv==="pl") Object.keys(evp.name).forEach(n=>{ if(under(n)) delete evp.name[n]; }); }
+    evp[lv][k]=v; }
+  saveEvp(); const keep=document.querySelector("details.evset")&&document.querySelector("details.evset").open; renderQuick();
+  const L2=document.getElementById("evList"); if(L2) L2.scrollTop=top; if(keep){ const d=document.querySelector("details.evset"); if(d) d.open=true; } });
+document.addEventListener("change",e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.evsel) return; const [a,b]=t.dataset.evsel.split(":");
+  if(a==="all") evp.all=t.value; else { if(t.value) evp[a][b]=t.value; else delete evp[a][b]; }
+  saveEvp(); renderQuick(); const d=document.querySelector("details.evset"); if(d) d.open=true; });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-maps]"); if(b) openMaps(b.dataset.maps,b.dataset.label||"your destination"); });
 document.getElementById("upBtn").addEventListener("click",e=>{
   UPPER=!UPPER; const b=e.currentTarget; b.setAttribute("aria-pressed",String(UPPER));
@@ -2028,7 +2134,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-18T16:58:10";
+const PAGE_VERSION="2026-12-18T17:17:23";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
