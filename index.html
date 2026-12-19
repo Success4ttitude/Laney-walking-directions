@@ -332,7 +332,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 19, 2026, 11:05 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 19, 2026, 11:15 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1484,6 +1484,7 @@ function renderQuick(){
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
       <a class="btn ghost" target="_blank" rel="noopener" href="https://maps.apple.com/?q=restaurants&sll=37.7966,-122.2627&z=17">Apple Maps</a></div></div>`;
   } else if(quick==="bus") {
+    { const t=isoDay(new Date()); h=`<div class="app"><b>Transit changes</b><br>${t<="2027-01-31"?`${t<"2027-01-10"?"Starting Sunday, January 10, AC Transit":"Since January 10, AC Transit"} line 96's detour is removed, and some schedules changed a little. Line 62 is not affected.<span class='lgap'></span>`:""}The Lake Merritt BART station parking lot is closed for construction.</div>`+h; }
     { const t=isoDay(new Date()); if(t<="2027-01-01") h=`<div class="app"><b>AC Transit holiday service</b><br>Free rides on all AC Transit buses from 8 PM New Year's Eve to 5 AM New Year's Day.<br>Buses run a Sunday schedule on Christmas Day (Dec 25) and New Year's Day (Jan 1).<br><a class="btn ghost" target="_blank" rel="noopener" href="https://www.actransit.org/node/29772">AC Transit holiday service</a></div>`+h; }
     h+=`<div class="app"><b>Know when your bus is coming.</b> The <b>Line 22</b> app (by Joyce Sherman) shows real-time AC Transit buses and tells you whether to wait at your stop or walk to the next one to catch an earlier bus.<br><a class="btn" target="_blank" rel="noopener" href="https://apps.apple.com/app/id6759895941">Get Line 22 on the App Store</a></div>`;
   }
@@ -2399,7 +2400,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-19T11:05:22";
+const PAGE_VERSION="2026-12-19T11:15:06";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
