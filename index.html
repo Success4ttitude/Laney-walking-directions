@@ -339,7 +339,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 1:29 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 1:38 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2692,7 +2692,7 @@ const ORIGIN_LABEL={food:"the food list",bus:"Bus, BART, shuttle, ferry",study:"
 function originLabel(o){ return o.q==="apps"?(BREAK_LABEL[o.bk]||"Take a break"):(ORIGIN_LABEL[o.q]||"the list"); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#qpanel button"); if(!b) return;
   if(b.matches(".evgo,#factGo")||(b.classList.contains("qgo")&&!b.dataset.maps)||/^\s*Directions\s*$/.test(b.textContent)) listOrigin={q:quick,bk:typeof breakKind!=="undefined"?breakKind:"",pg:typeof placeGrp!=="undefined"?placeGrp:"",pq:typeof placeQ!=="undefined"?placeQ:"",y:window.scrollY}; },true);
-function jumpRow(where){ if(!PREVIEW) return ""; const back=listOrigin?`<button type="button" class="btn ghost" data-jump="list">← Back to ${originLabel(listOrigin)}</button>`:"";
+function jumpRow(where){ const back=listOrigin?`<button type="button" class="btn ghost" data-jump="list">← Back to ${originLabel(listOrigin)}</button>`:"";
   return `<div class="btns jumprow" style="margin-top:12px">${where==="res"?`<button type="button" class="btn ghost" data-jump="map">See it on the map</button>`:`<button type="button" class="btn ghost" data-jump="dir">See the directions</button>`}${back}</div>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-jump]"); if(!b) return; const k=b.dataset.jump;
   if(k==="map"){ const m=document.getElementById("mapCard"); if(m) m.scrollIntoView({behavior:"smooth",block:"start"}); }
@@ -2776,7 +2776,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T13:29:59";
+const PAGE_VERSION="2026-12-20T13:38:24";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
