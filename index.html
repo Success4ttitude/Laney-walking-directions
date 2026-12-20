@@ -333,7 +333,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 20, 2026, 10:46 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 10:57 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2411,7 +2411,8 @@ let dykHist=[], dykPos=-1, dykAll=false, dykNow="both";
 const gemOk=g=>(!g[3]||isoDay(new Date())<=g[3])&&(dykNow==="both"||(dykNow==="laney")===!!g[1]);
 function dykPool(){ const out=[]; if(dykNow!=="off") factPool().forEach(f=>out.push("f:"+f.val)); GEMS.forEach((g,i)=>{ if(gemOk(g)) out.push("g:"+i); }); return out; }
 function dykNext(){ if(dykPos<dykHist.length-1){ dykPos++; return; } const pool=dykPool(), last=dykHist[dykPos]; let p; let n=0; do{ p=pool[Math.floor(Math.random()*pool.length)]; n++; }while(pool.length>1&&(p===last||(n<20&&p[0]==="g"&&gemSeen.includes(+p.slice(2))))); dykHist.push(p); dykPos=dykHist.length-1; }
-function gemLink(g,label){ const t=g[2]; if(!t) return ""; if(t.startsWith("ev:")) return `<a href="#" data-gemev="${t.slice(3)}">${label||"See it in Events"}</a>`; if(t.startsWith("bk:")) return `<a href="#" data-bk-go="${t.slice(3)}">${label||"Show me"}</a>`; return `<a href="#" class="goplace" data-goplace="${t.replace(/"/g,"&quot;")}">${label||"Show me its card"}</a>`; }
+const GEM_BK={events:"Open Events",places:"Open Places to see",quote:"Open Kind words and quotes",checks:"Open Help check these places",set:"Open Your settings"}, GEM_EV={organ:"See the organ recitals in Events",harbor:"See the harbor tours in Events"};
+function gemLink(g){ const t=g[2]; if(!t) return ""; if(t.startsWith("ev:")) return `<a href="#" data-gemev="${t.slice(3)}">${GEM_EV[t.slice(3)]||"See it in Events"}</a>`; if(t.startsWith("bk:")) return `<a href="#" data-bk-go="${t.slice(3)}">${GEM_BK[t.slice(3)]||"Show me"}</a>`; const nm=t.replace(/\s*\((?!AAMLO|OMCA)[^)]*\)\s*$/,"").replace(/^Oakland Public Library, /,"Oakland Public Library "); return `<a href="#" class="goplace" data-goplace="${t.replace(/"/g,"&quot;")}">Show me the card:<br>${nm}</a>`; }
 function renderDyk(){ dykNow=PREVIEW?US.laney:"both";
   const chips=`<div class="chips">${usChip(dykNow==="both",'data-dykl="both"',"Both")}${usChip(dykNow==="laney",'data-dykl="laney"',"Laney")}${usChip(dykNow==="off",'data-dykl="off"',"Off Laney")}</div>`;
   if(dykAll) return `<div class="factcard">${chips}<p style="margin:8px 0"><b>💎 All hidden gems</b><br><span class="qhint">✓ means you've seen it.</span></p>${GEMS.map((g,i)=>gemOk(g)?`<p style="margin:0 0 10px">${gemSeen.includes(i)?"✓ ":""}${g[0]}${g[2]?"<br>"+gemLink(g):""}</p>`:"").join("")}<button type="button" class="btn ghost" id="dykAllX">← Back</button></div>`;
@@ -2724,7 +2725,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T10:46:04";
+const PAGE_VERSION="2026-12-20T10:57:28";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
