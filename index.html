@@ -333,7 +333,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 19, 2026, 8:09 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 19, 2026, 8:21 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2489,7 +2489,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-19T20:09:36";
+const PAGE_VERSION="2026-12-19T20:21:29";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -2892,7 +2892,7 @@ function fillTides(force){
   });
 }
 // Short names: the first time one shows in a card, add what it stands for in parentheses
-const ACRONYMS=[["AAMLO","African American Museum and Library at Oakland"],["OACC","Oakland Asian Cultural Center"],["OMCA","Oakland Museum of California"],["SAS","Student Accessibility Services"],["EOPS","Extended Opportunity Programs and Services"],["PCCD","Peralta Community College District"],["NOAA","National Oceanic and Atmospheric Administration"],["EBT","Electronic Benefit Transfer"],["BART","Bay Area Rapid Transit"],["VA","Veterans Affairs"]];
+const ACRONYMS=[["AAMLO","African American Museum and Library at Oakland"],["OACC","Oakland Asian Cultural Center"],["OMCA","Oakland Museum of California"],["SAS","Student Accessibility Services"],["EOPS","Extended Opportunity Programs and Services"],["PCCD","Peralta Community College District"],["NOAA","National Oceanic and Atmospheric Administration"],["EBT","Electronic Benefit Transfer"]];
 function expandAcr(root){ root.querySelectorAll(".qitem,.app,.factcard,.plcard,.bgbox,.walkcard,p.wk2").forEach(card=>{ if(card.dataset.acr) return; card.dataset.acr="1"; const txt=card.textContent;
   ACRONYMS.forEach(([ac,full])=>{ if(txt.includes(full+" ("+ac+")")) return; const re=new RegExp("\\b"+ac+"\\b(?!\\s*\\()");
     const w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(n.parentNode.closest("button,select,option,.acrx")) continue; const m=re.exec(n.nodeValue); if(m){ const after=n.splitText(m.index+ac.length); const s=document.createElement("span"); s.className="acrx"; s.textContent=" ("+full+")"; after.parentNode.insertBefore(s,after); break; } } }); }); }
