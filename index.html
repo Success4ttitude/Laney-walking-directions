@@ -327,6 +327,9 @@
 .qbtn.on .dykbadge,.breakpick .chip.on .dykbadge{background:var(--green);color:#fff}
 #evList .qitem{flex-direction:column;gap:8px}#evList .qitem>.qgo{align-self:flex-start}
 .kwtabs{display:flex;gap:6px;margin-bottom:12px}.kwtab{flex:1;font:inherit;font-size:.95em;padding:8px 6px;border-radius:999px;border:1px solid #b9d3c2;background:#fff;color:#1f5f3a;cursor:pointer}.kwtab.on{background:#cfe9d8;font-weight:700;box-shadow:inset 0 0 0 1px #1f5f3a}.kwby{margin:8px 0 0;font-weight:600}.kwdesc{font-weight:400;font-size:.88em;opacity:.8}
+.evset[open]{border:2px solid #1d5c3f;border-radius:12px;padding:8px 12px 12px;margin:8px 0 14px;background:#fff}
+.evset[open]>summary{margin-bottom:6px}
+.evset[open]::after{content:"End of Your events settings";display:block;margin-top:10px;padding-top:8px;border-top:1px solid #d6ddd5;font-size:.85em;color:#6b7280;text-align:center}
 </style>
 </head>
 <body>
@@ -334,7 +337,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 11:31 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 11:47 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -541,7 +544,7 @@
   <div class="foot">
     <p class="credit thanks">This is a collaborative effort by the students, staff, and faculty of Laney College made for the students, staff, and faculty of Laney College. This truly is a special place. Because we work together, we make it better for us all. As a wise man said, diversity is our strength, unity is our goal.</p>
     <p class="credit"><b>Made by Joyce Sherman.</b> Not an official Laney College website. Based on Laney's public campus map, directory, and website, Peralta's website, campus signs, and Joyce's own walks (Dec 2026). Locations can change, so follow posted signs. Quote sources verified via Wikiquote (CC BY-SA 4.0).</p>
-    <b>Campus Security:</b> (510) 466-7236, or ext. 7236 from any campus phone. For emergencies, call 911.<br><br>
+    <b>Campus Security:</b> (510) 466-7236, or ext. 7236 from any campus phone. For emergencies, call 911.<br>The free PeraltaSafety app, from the Peralta district, has safety alerts, safety escorts and a chat with dispatch:<br><a href="https://apps.apple.com/us/app/id6742034476" target="_blank" rel="noopener">PeraltaSafety for iPhone (App Store)</a><br><a href="https://peralta.apparmor.com/clients/peralta.edu/" target="_blank" rel="noopener">PeraltaSafety for Android</a><br><br>
     Outdoor routes follow the walkways shown on Laney's official campus map (updated Aug 2026). Inside buildings, directions say which floor and whether to take the stairs or the elevator. Construction zones can close paths, so always follow posted detour signs. Distances and times are estimates.
     Official map: <a href="https://laney.edu/maps-and-parking" target="_blank" rel="noopener">laney.edu/maps-and-parking</a>
   </div>
@@ -1491,7 +1494,7 @@ function renderQuick(){
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
       <a class="btn ghost" target="_blank" rel="noopener" href="https://maps.apple.com/?q=restaurants&sll=37.7966,-122.2627&z=17">Apple Maps</a></div></div>`;
   } else if(quick==="restroom") {
-    h+=`<div class="qmore"><b>Off campus?</b><span class='lgap'></span><b>Lake Merritt BART station restroom</b><br>8th St and Oak St<br>A gender-neutral restroom with an attendant reopened here.<br>We haven't confirmed it's open now.<br>We just heard a rumor, so if you find out the truth, please <a href="#suggest" onclick="openSuggest('Restroom (not sure which type)');return false;">let Joyce know</a>.<span class='lgap'></span><b>Finding other restrooms</b><br>The free Flush app (by JRustonApps) shows public restrooms near you.<br>Check before you count on one.<div class="btns"><a class="btn ghost" target="_blank" rel="noopener" href="https://apps.apple.com/app/id955254528">Get Flush on the App Store</a></div></div>`;
+    h+=`<div class="qmore"><b>Off campus?</b><span class='lgap'></span><b>Lake Merritt BART station restroom</b><br>8th St and Oak St<br>A gender-neutral restroom with an attendant reopened here.<br>We haven't confirmed it's open now.<br>We just heard a rumor, so if you find out the truth, please <a href="#suggest" onclick="openSuggest('Restroom (not sure which type)');return false;">let Joyce know</a>.<span class='lgap'></span><b>Finding other restrooms</b><br>The free Flush app (by JRustonApps) shows public restrooms near you.<br>Check before you count on one.<div class="btns"><a class="btn ghost" target="_blank" rel="noopener" href="https://apps.apple.com/app/id955254528">Get Flush on the Apple App Store</a><a class="btn ghost" target="_blank" rel="noopener" href="https://play.google.com/store/search?q=Flush%20Toilet%20Finder&amp;c=apps">Get Flush on Google Play (Android)</a></div></div>`;
   } else if(quick==="bus") {
     { const t=isoDay(new Date()); h=`<div class="app"><b>Transit changes</b><br>${t<="2027-01-31"?`${t<"2027-01-10"?"Starting Sunday, January 10, AC Transit":"Since January 10, AC Transit"} line 96's detour is removed, and some schedules changed a little. Line 62 is not affected.<span class='lgap'></span>`:""}The Lake Merritt BART station parking lot is closed for construction.</div>`+h; }
     { const t=isoDay(new Date()); if(t<="2027-01-01") h=`<div class="app"><b>AC Transit holiday service</b><br>Free rides on all AC Transit buses from 8 PM New Year's Eve to 5 AM New Year's Day.<br>Buses run a Sunday schedule on Christmas Day (Dec 25) and New Year's Day (Jan 1).<br><a class="btn ghost" target="_blank" rel="noopener" href="https://www.actransit.org/node/29772">AC Transit holiday service</a></div>`+h; }
@@ -2320,7 +2323,7 @@ function renderFact(){
   const pool=factPool(); if(!pool.length) return "";
   if(!factPick||!pool.some(x=>x.val===factPick.val)){ let p; do{ p=pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1&&factPick&&p.k===factPick.k); factPick=p; }
   const inf=OFFICE_INFO[factPick.k];
-  return `<div class="factcard"><p style="margin:0 0 6px"><b>${factPick.label}</b></p><p style="margin:0">${inf.t}${infoLinks(inf.u,inf.x)}</p>
+  return `<div class="factcard"><p style="margin:0 0 6px"><b>${paren2(factPick.label.replace(/([A-Z])-(\d)/g,"$1\u2011$2"))}</b></p><p style="margin:0">${inf.t}${infoLinks(inf.u,inf.x)}</p>
     <div class="btns" style="margin-top:10px"><button type="button" class="btn" id="factGo">Directions</button><button type="button" class="btn ghost" id="factNext">Another one</button></div></div>`;
 }
 // ---- Your settings and hidden gems (preview only for now; kept in this browser) ----
@@ -2429,7 +2432,7 @@ function renderDyk(){ dykNow=PREVIEW?US.laney:"both";
   if(cur[0]==="g"){ const i=+cur.slice(2), g=GEMS[i]; if(!gemSeen.includes(i)){ gemSeen.push(i); try{ localStorage.setItem("laney_gseen",JSON.stringify(gemSeen)); }catch(e){} }
     body=`<p style="margin:0 0 6px"><b>💎 Hidden gem</b></p><p style="margin:0">${g[0]}</p>${g[2]?`<p style="margin:8px 0 0">${gemLink(g)}</p>`:""}`; }
   else { factPick=factPool().find(f=>"f:"+f.val===cur)||factPick; if(!factPick) return ""; const inf=OFFICE_INFO[factPick.k];
-    body=`<p style="margin:0 0 6px"><b>${factPick.label}</b></p><p style="margin:0">${inf.t}${infoLinks(inf.u,inf.x)}</p>`; }
+    body=`<p style="margin:0 0 6px"><b>${paren2(factPick.label.replace(/([A-Z])-(\d)/g,"$1\u2011$2"))}</b></p><p style="margin:0">${inf.t}${infoLinks(inf.u,inf.x)}</p>`; }
   return `<div class="factcard">${chips}${body}<div class="btns" style="margin-top:10px">${cur[0]==="f"?`<button type="button" class="btn" id="factGo">Directions</button>`:""}<button type="button" class="btn ghost" id="dykNext">Another one</button>${dykPos>0?`<button type="button" class="btn ghost" id="dykPrev">← Previous</button>`:""}</div><p style="margin:10px 0 0"><a href="#" id="dykAll">See all hidden gems</a> <span class="qhint">(${gemSeen.length} of ${GEMS.length} seen)</span></p></div>`; }
 function bindUs(pn){
   pn.querySelectorAll("[data-usreset]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.usreset;
@@ -2737,7 +2740,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T11:31:13";
+const PAGE_VERSION="2026-12-20T11:47:09";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
