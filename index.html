@@ -333,7 +333,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 19, 2026, 8:42 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 19, 2026, 8:56 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -460,7 +460,7 @@
 
   <div class="card" id="feedback">
     <h2>Something missing or moved?</h2>
-    <p>Offices move and paths close. Please let Joyce know if:</p>
+    <p>Offices move and paths close.<br>Please let Joyce know if:</p>
     <ul class="fb">
       <li>A place you need <b>isn't on the list</b></li>
       <li>An office or room <b>has moved</b></li>
@@ -2100,26 +2100,26 @@ function openFor(pl,mins){
 
 // Things for Joyce to check in person: [what to check, where, lat, lng]
 const CHECKS=[
-  ["Laney Library 3rd floor: are the group study rooms still open to students, or used by counseling staff now?","Laney Library, 3rd floor",37.796669,-122.262604],
-  ["Oakland Museum: can people use the restrooms without a museum ticket (for example, from Town Fare Cafe or the garden)?","1000 Oak St",37.7988,-122.2640],
- ["Lake Merritt Channel Park: is the path in good shape? Any benches? Does it feel OK for studying in daylight?","Along the channel from 10th St to 7th St, beside Laney",37.7953,-122.2618],
- ["Wilma Chan Park: what's it like now? Is the painted labyrinth still there? Seating? Restroom?","810 Jackson St (8th – 9th St)",37.8000,-122.2665],
- ["Lincoln Square Park: which parts are open during construction? Is there a restroom?","261 11th St (Harrison & Alice)",37.8018,-122.2703],
- ["Kaiser Center Roof Garden: is it open to the public? What hours are posted?","300 Lakeside Dr, garage elevator to RG (near 21st & Webster)",37.8090,-122.2638],
+  ["Laney Library 3rd floor:<br>Are the group study rooms still open to students, or used by counseling staff now?","Laney Library, 3rd floor",37.796669,-122.262604],
+  ["Oakland Museum:<br>Can people use the restrooms without a museum ticket (for example, from Town Fare Cafe or the garden)?","1000 Oak St",37.7988,-122.2640],
+ ["Lake Merritt Channel Park:<br>Is the path in good shape?<br>Any benches?<br>Does it feel OK for studying in daylight?","Along the channel from 10th St to 7th St, beside Laney",37.7953,-122.2618],
+ ["Wilma Chan Park:<br>What's it like now?<br>Is the painted labyrinth still there?<br>Seating?<br>Restroom?","810 Jackson St (8th – 9th St)",37.8000,-122.2665],
+ ["Lincoln Square Park:<br>Which parts are open during construction?<br>Is there a restroom?","261 11th St (Harrison & Alice)",37.8018,-122.2703],
+ ["Kaiser Center Roof Garden:<br>Is it open to the public?<br>What hours are posted?","300 Lakeside Dr, garage elevator to RG (near 21st & Webster)",37.8090,-122.2638],
  ["Rotary Natural Science Center:<br>Is there an admission fee?","600 Bellevue Ave, Lakeside Park",37.8077,-122.2572],
  ["Children's Fairyland:<br>What ages count as a child for an adult to get in with them?<br>Is there an oldest age?","699 Bellevue Ave, Lakeside Park",37.8090,-122.2595],
  ["Astro Park by the Lakeview library:<br>What name is on the park's sign (Astro Park or Eastshore Park)?<br>What ages is the playground for?","Across from 550 El Embarcadero / Lakeshore Ave",37.8114,-122.2510],
- ["Lake Merritt Amphitheater: restroom location and hours?","Lake Merritt Blvd, between 12th St and 1st Ave",37.7987,-122.2596],
- ["Foodture Hot Meals: posted days and hours?","Laney Welcome Center, Room A-101",37.7967,-122.2627],
- ["Rotary Nature Center Tot Program: every Wednesday, or 3rd Wednesdays only? (ask staff)","600 Bellevue Ave",37.8085,-122.2575],
- ["Fairyland: is the adults-with-a-child rule posted at the gate? Holiday hours?","699 Bellevue Ave",37.8077,-122.2603],
- ["Henry J. Kaiser Center: is any lobby or the lakeside promenade open between events?","10 10th St",37.7976,-122.2623],
- ["OACC: can people sit in the lobby without an appointment?","388 9th St, Suite 290",37.8001,-122.2703],
- ["Alice St. Bakery Cafe: posted hours? Cash only?","251 10th St",37.8011,-122.2700],
- ["Shooting Star Cafe: posted hours? Still open late?","1022 Webster St",37.8027,-122.2715],
- ["Days Like This at the Pergola (Friday evenings): still happening? 18+ or all ages?","The Pergola, Lake Merritt (near the Lakeview library)",37.8108,-122.2518],
- ["Meditation & Prayer Room: is it in the Student Center (SC-417) or the Tower (T-850)?","Laney Student Center / Tower",37.7962,-122.2628],
- ["Oakland Museum front desk: do Laney students get in free with a student ID?","1000 Oak St",37.7988,-122.2640]];
+ ["Lake Merritt Amphitheater:<br>Restroom location and hours?","Lake Merritt Blvd, between 12th St and 1st Ave",37.7987,-122.2596],
+ ["Foodture Hot Meals:<br>Posted days and hours?","Laney Welcome Center, Room A-101",37.7967,-122.2627],
+ ["Rotary Nature Center Tot Program:<br>Every Wednesday, or 3rd Wednesdays only? (ask staff)","600 Bellevue Ave",37.8085,-122.2575],
+ ["Fairyland:<br>Is the adults-with-a-child rule posted at the gate?<br>Holiday hours?","699 Bellevue Ave",37.8077,-122.2603],
+ ["Henry J. Kaiser Center:<br>Is any lobby or the lakeside promenade open between events?","10 10th St",37.7976,-122.2623],
+ ["OACC:<br>Can people sit in the lobby without an appointment?","388 9th St, Suite 290",37.8001,-122.2703],
+ ["Alice St. Bakery Cafe:<br>Posted hours?<br>Cash only?","251 10th St",37.8011,-122.2700],
+ ["Shooting Star Cafe:<br>Posted hours?<br>Still open late?","1022 Webster St",37.8027,-122.2715],
+ ["Days Like This at the Pergola (Friday evenings):<br>Still happening?<br>18+ or all ages?","The Pergola, Lake Merritt (near the Lakeview library)",37.8108,-122.2518],
+ ["Meditation & Prayer Room:<br>Is it in the Student Center (SC-417) or the Tower (T-850)?","Laney Student Center / Tower",37.7962,-122.2628],
+ ["Oakland Museum front desk:<br>Do Laney students get in free with a student ID?","1000 Oak St",37.7988,-122.2640]];
 let chkDone={}; try{ chkDone=JSON.parse(localStorage.getItem("laney_checks")||"{}"); }catch(e){}
 let chkPick=null;
 function chkDist(c,lat,lng){ return Math.hypot((c[2]-lat)*111132,(c[3]-lng)*88000); }
@@ -2490,7 +2490,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-19T20:42:23";
+const PAGE_VERSION="2026-12-19T20:56:00";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
