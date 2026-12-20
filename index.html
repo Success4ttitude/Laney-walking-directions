@@ -333,7 +333,7 @@
 <header>
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <div class="upd">Last updated: Dec 20, 2026, 12:08 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 7:42 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1962,7 +1962,8 @@ const NEARBY=[
   {"faith": "Christian", "den": "Oriental Orthodox", "ll": [37.799, -122.189], "n": "Ethiopian Orthodox Tewahedo Mekane Selam Medhane Alem Cathedral", "ic": "☦️", "w": "4100 Mountain Blvd<br>East Oakland hills<br>(about 6 miles from Laney, not a walk)<br>No BART nearby; AC Transit bus or a ride (check AC Transit).", "off": "4100 Mountain Blvd, Oakland, CA 94619", "d": "An Ethiopian Orthodox cathedral. Services in Amharic, per a 2010 news story.<br>We found no church website.", "h": ["<b>Not confirmed.</b>"], "q": "If you know whether it's still active, please let Joyce know."},
   {"faith": "Quaker", "den": "Quaker (Friends)", "ll": [37.88, -122.267], "n": "Berkeley Friends Meeting", "ic": "🕊️", "w": "2151 Vine St, Berkeley<br>North Berkeley<br>(about 6 miles from Laney, not a walk)<br>BART Orange line from Lake Merritt to Downtown Berkeley, no transfer, then about a 12 minute walk north.", "off": "2151 Vine St, Berkeley, CA 94709", "d": "An unprogrammed Quaker meeting. Its site says everyone is welcome.<br>The meetinghouse is wheelchair accessible.<span class=\"lgap\"></span>It's farther from Laney than the other places, but it's included so more faiths are represented.", "h": ["See its own page"], "l": [["Berkeley Friends Meeting (its own page)", "https://berkeleyfriendsmeeting.org/"]]},
   {"faith": "Shinto-related", "den": "Konkokyo", "ll": [37.787, -122.432], "n": "Konko Church of San Francisco", "ic": "⛩️", "w": "1909 Bush St, San Francisco<br>Japantown<br>(about 11 miles from Laney, not a walk)<br>BART to Powell St, then a Muni bus west to Japantown (check Muni).", "off": "1909 Bush St, San Francisco, CA 94115", "d": "A Konkokyo church, a Japanese faith that grew out of Shinto. We found no Shinto shrine in the Bay Area.<br>Event listings show a free public New Year's Day shrine visit each year.<span class=\"lgap\"></span>It's farther from Laney than the other places, but it's included so more faiths are represented.", "h": ["<b>Not confirmed.</b>"], "q": "If you know whether it's still active, please let Joyce know."},
-  {"faith": "Zoroastrian", "den": "Zoroastrian", "ll": [37.37, -121.788], "n": "Rostam & Morvarid Guiv Dar-e-Mehr", "ic": "🔥", "w": "10468 Crothers Rd, San Jose<br>On the road up Mt. Hamilton<br>(about 45 miles from Laney, not a walk)<br>BART to Berryessa, then a ride of about 6 miles uphill. No practical bus.", "off": "10468 Crothers Rd, San Jose, CA 95127", "d": "A Zoroastrian fire temple, the only one we found in Northern California.<br>Its page doesn't say whether non-Zoroastrians may visit, so call ahead.<span class=\"lgap\"></span>It's farther from Laney than the other places, but it's included so more faiths are represented.", "h": ["See its own page"], "l": [["ZANC Dar-e-Mehr page", "https://www.zanc.org/?p=448"]]}
+  {"faith": "Zoroastrian", "den": "Zoroastrian", "ll": [37.37, -121.788], "n": "Rostam & Morvarid Guiv Dar-e-Mehr", "ic": "🔥", "w": "10468 Crothers Rd, San Jose<br>On the road up Mt. Hamilton<br>(about 45 miles from Laney, not a walk)<br>BART to Berryessa, then a ride of about 6 miles uphill. No practical bus.", "off": "10468 Crothers Rd, San Jose, CA 95127", "d": "A Zoroastrian fire temple, the only one we found in Northern California.<br>Its page doesn't say whether non-Zoroastrians may visit, so call ahead.<span class=\"lgap\"></span>It's farther from Laney than the other places, but it's included so more faiths are represented.", "h": ["See its own page"], "l": [["ZANC Dar-e-Mehr page", "https://www.zanc.org/?p=448"]]},
+  {"ll": [37.7947, -122.2774], "n": "Free ferry ride to Alameda", "ic": "⛴️", "w": "Jack London Square,<br>at the foot of Broadway<br>(about a 20 – 30 minute walk from Laney)", "off": "Jack London Square Marina Water Shuttle Dock, Oakland, CA 94607", "d": "A free boat ride across the estuary to Alameda Landing, and back.<br>A fun outing on a break.<br><span class=\"nomark\"><a href=\"#\" class=\"gobus\">See the schedule and today's tides</a></span>", "h": ["See the link above"]}
 ];
 // which icon goes in front of a link: the eagle for Laney pages
 const linkIcon=u=>/laney\.edu|peralta|hubspotusercontent/.test(u)?"🦅":/museumca/.test(u)?"🏛️":/oaklandlibrary/.test(u)?"📚":/actransit/.test(u)?"🚌":/bart\.gov/.test(u)?"🚇":/discord\.com/.test(u)?"💬":/oacc\.cc/.test(u)?"🏮":/uvfm|farmers-market|golden-state-farmers/.test(u)?"🥕":/oaklandmarathon/.test(u)?"🏃":/agriculturalinstitute/.test(u)?"🥕":/yoshis/.test(u)?"🎷":/fairyland/.test(u)?"🧚":/gardensatlakemerritt/.test(u)?"🌿":/oaklandca\.gov/.test(u)?"🏙️":/nidooakland|thelakechalet/.test(u)?"🍽️":/renaissancerialto/.test(u)?"🎬":/jacklondonsquare/.test(u)?"⚓":"🔗";
@@ -2136,6 +2137,7 @@ function placeGroup(x){ const n=x.n; if(x.faith) return "faith";
   if(/Farmers Market/.test(n)) return "mkt";
   if(/Yoshi|Regal|Theatre/.test(n)) return "show";
   if(/Meditation|Buddhist/.test(n)) return "comm";
+  if(/^Free ferry ride/.test(n)) return "lake";
   if(/shuttle/i.test(n)) return "go";
   if(/VA |Benefit/.test(n)) return "help";
   return "lake"; }
@@ -2353,6 +2355,7 @@ ${walkTime>20?"":liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+wal
   pn.innerHTML=h; markElevators(pn);
   pn.querySelectorAll("[data-bk]").forEach(b=>b.addEventListener("click",()=>{ breakKind=breakKind===b.dataset.bk?"":b.dataset.bk; renderBreak(pn); }));
   bindPlaces(pn);
+  pn.querySelectorAll(".gobus").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); const b=document.querySelector('[data-q="bus"]'); if(!b) return; if(b.getAttribute("aria-expanded")!=="true") b.click(); setTimeout(()=>{ const c=[...document.querySelectorAll(".plcard")].find(x=>/water shuttle to Alameda/i.test(x.textContent)); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },400); }));
   pn.querySelectorAll("[data-goplace]").forEach(b=>b.addEventListener("click",ev=>{ ev.preventDefault(); const k=NEARBY.findIndex(p=>p.n===b.dataset.goplace); const y=window.scrollY, gi=[...pn.querySelectorAll("[data-goplace]")].indexOf(b); breakKind="places"; placeGrp="all"; placeQ=""; renderBreak(pn); const c=pn.querySelector("#pl"+k); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); showBackBtn(pn,y,gi); }));
   pn.querySelectorAll("[data-pg]").forEach(b=>b.addEventListener("click",()=>{ placeGrp=b.dataset.pg; if(placeGrp==="faith"&&placeSort!=="me") placeSort="den"; else if(placeGrp!=="faith"&&placeSort==="den") placeSort="az"; faithDen="all"; faithDen2="all"; renderBreak(pn); }));
   if(breakKind==="checks") bindChecks(pn,()=>renderBreak(pn));
@@ -2579,7 +2582,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T00:08:54";
+const PAGE_VERSION="2026-12-20T07:42:12";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
