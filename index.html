@@ -337,7 +337,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 12:24 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 12:28 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -479,7 +479,7 @@
     <p class="addr">joyce@success4ttitude.com</p>
     <details id="suggest" class="sdet">
       <summary>Know something that should be here?</summary>
-      <p style="margin-top:6px">Tell Joyce about a place, a club meeting, an event, or hours that are missing or wrong, and it can be added for everyone.</p>
+      <p style="margin-top:6px">Tell Joyce about anything that's missing or wrong, like a place, an event, hours, a price, a broken link, or anything else, so this app can be better for everyone.</p>
     <form id="sform">
       <label for="sType">What is it?</label>
       <select id="sType">
@@ -2741,7 +2741,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T12:24:50";
+const PAGE_VERSION="2026-12-20T12:28:39";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
