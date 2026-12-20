@@ -334,7 +334,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 11:19 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 11:31 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2348,15 +2348,15 @@ function renderSettings(){
   const faiths=[...new Set(usFaithPlaces().map(p=>p.faith))].sort();
   const tabs=[["cost","Cost"],["ages","Ages"],["laney","Laney"],["faith","Faith"]];
   const T=usTab;
-  return `<div class="factcard"><p style="margin:0 0 4px"><b>⚙️ Your settings</b></p><p class="qhint" style="margin:0">Saved only in this browser.<br>Change them anytime.<br>Tap a button to see that setting.<br>A dot means you changed it.</p>
+  return `<div class="factcard"><p style="margin:0 0 4px"><b>⚙️ Your settings</b></p><p class="qhint" style="margin:0">Saved only in this browser.<br>Change them anytime.<br>Tap a button to see that setting.<br>A dot means you changed something<br>in that section.</p>
   <div class="chips" style="margin-top:10px">${tabs.map(([k,l])=>`<button type="button" class="chip${T===k?" on":""}" data-ustab="${k}" aria-pressed="${T===k}" style="margin:3px 4px 3px 0">${l}${usChanged(k)?" •":""}</button>`).join("")}</div>
-  <div style="${T==="cost"?"":"display:none"}">
+  <div style="${T==="cost"?"":"display:none"}"><p class="qhint" style="margin:10px 0 0">To start, everything is shown.</p>${usChanged("cost")?`<p style="margin:6px 0 0"><button type="button" class="linkbtn" data-usreset="cost">Put this section back how it started</button></p>`:""}
   <p style="margin:14px 0 4px"><b>Cost</b><br>Show things that are:</p>${usChip(US.cost.free,'data-us="cost:free"',"Free")}${usChip(US.cost.nl,'data-us="cost:nl"',"Cost not listed")}${usChip(US.cost.cl,'data-us="cost:cl"',"Cost listed")}
   <p class="qhint" style="margin:6px 0 0">“Cost not listed” means we don't know yet.<br>Things change, but this is our best guess at the time.<br>Please let Joyce know if you find out something that conflicts with this app.</p></div>
-  <div style="${T==="ages"?"":"display:none"}"><p style="margin:14px 0 4px"><b>Ages</b><br>Show things for:</p>${US_AGES.map(([k,l])=>usChip(US.age[k],`data-us="age:${k}"`,l)).join("")}
+  <div style="${T==="ages"?"":"display:none"}"><p class="qhint" style="margin:10px 0 0">To start, everything is shown.</p>${usChanged("ages")?`<p style="margin:6px 0 0"><button type="button" class="linkbtn" data-usreset="ages">Put this section back how it started</button></p>`:""}<p style="margin:14px 0 4px"><b>Ages</b><br>Show things for:</p>${US_AGES.map(([k,l])=>usChip(US.age[k],`data-us="age:${k}"`,l)).join("")}
   <p style="margin:8px 0 4px">${usChip(US.ageWords,'data-us="ageWords"',"Also hide quotes and kind words about the ages I turned off")}</p></div>
-  <div style="${T==="laney"?"":"display:none"}"><p style="margin:14px 0 4px"><b>Laney</b><br>Show:</p>${usChip(US.laney==="both",'data-us="laney:both"',"Laney and off Laney")}${usChip(US.laney==="laney",'data-us="laney:laney"',"Laney only")}${usChip(US.laney==="off",'data-us="laney:off"',"Off Laney only")}<p class="qhint" style="margin:6px 0 0">This changes Events and Did you know?</p></div>
-  <div style="${T==="faith"?"":"display:none"}"><p style="margin:14px 0 4px"><b>Faith</b></p><p style="margin:0">People have very different opinions about the level and category of faith in their lives.<br>This app was made to be useful for <b><i>you</i></b>.<br>So what works for you?</p>
+  <div style="${T==="laney"?"":"display:none"}"><p class="qhint" style="margin:10px 0 0">To start, everything is shown.</p>${usChanged("laney")?`<p style="margin:6px 0 0"><button type="button" class="linkbtn" data-usreset="laney">Put this section back how it started</button></p>`:""}<p style="margin:14px 0 4px"><b>Laney</b><br>Show:</p>${usChip(US.laney==="both",'data-us="laney:both"',"Laney and off Laney")}${usChip(US.laney==="laney",'data-us="laney:laney"',"Laney only")}${usChip(US.laney==="off",'data-us="laney:off"',"Off Laney only")}<p class="qhint" style="margin:6px 0 0">This changes Events and Did you know?</p></div>
+  <div style="${T==="faith"?"":"display:none"}"><p class="qhint" style="margin:10px 0 0">To start, faith places are off and faith community events are on.</p>${usChanged("faith")?`<p style="margin:6px 0 0"><button type="button" class="linkbtn" data-usreset="faith">Put this section back how it started</button></p>`:""}<p style="margin:14px 0 4px"><b>Faith</b></p><p style="margin:0">People have very different opinions about the level and category of faith in their lives.<br>This app was made to be useful for <b><i>you</i></b>.<br>So what works for you?</p>
   <p style="margin:10px 0 4px">Faith places:</p>${usChip(!US.fPlaces,'data-us="fPlaces:0"',"Off")}${usChip(US.fPlaces,'data-us="fPlaces:1"',"On")}
   <p style="margin:10px 0 4px">Faith community events<br>(like concerts, meals and holiday services):</p>${usChip(!US.fEvents,'data-us="fEvents:0"',"Off")}${usChip(US.fEvents,'data-us="fEvents:1"',"On")}
   <p style="margin:10px 0 4px">Which faiths? Tap one or more:</p>${usChip(!US.faiths.length,'data-us="faith:all"',"All")}${faiths.map(f=>usChip(US.faiths.includes(f),`data-us="faith:${f}"`,f)).join("")}
@@ -2432,6 +2432,9 @@ function renderDyk(){ dykNow=PREVIEW?US.laney:"both";
     body=`<p style="margin:0 0 6px"><b>${factPick.label}</b></p><p style="margin:0">${inf.t}${infoLinks(inf.u,inf.x)}</p>`; }
   return `<div class="factcard">${chips}${body}<div class="btns" style="margin-top:10px">${cur[0]==="f"?`<button type="button" class="btn" id="factGo">Directions</button>`:""}<button type="button" class="btn ghost" id="dykNext">Another one</button>${dykPos>0?`<button type="button" class="btn ghost" id="dykPrev">← Previous</button>`:""}</div><p style="margin:10px 0 0"><a href="#" id="dykAll">See all hidden gems</a> <span class="qhint">(${gemSeen.length} of ${GEMS.length} seen)</span></p></div>`; }
 function bindUs(pn){
+  pn.querySelectorAll("[data-usreset]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.usreset;
+    if(k==="cost") US.cost={free:1,nl:1,cl:1}; else if(k==="ages"){ US.age={tod:1,kid:1,teen:1,fam:1,adult:1,sen:1}; US.ageWords=0; } else if(k==="laney") US.laney="both"; else { US.fPlaces=0; US.fEvents=1; US.faiths=[]; US.hideFaithBtn=0; }
+    usSave(); renderBreak(pn); }));
   pn.querySelectorAll("[data-ustab]").forEach(b=>b.addEventListener("click",()=>{ usTab=b.dataset.ustab; renderBreak(pn); }));
   pn.querySelectorAll("[data-us]").forEach(b=>b.addEventListener("click",()=>{ usClick(b.dataset.us); renderBreak(pn); }));
   pn.querySelectorAll("[data-bk-go]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); breakKind=a.dataset.bkGo; renderBreak(pn); pn.scrollIntoView({block:"start"}); }));
@@ -2734,7 +2737,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T11:19:14";
+const PAGE_VERSION="2026-12-20T11:31:13";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
