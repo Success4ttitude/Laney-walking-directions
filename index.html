@@ -339,7 +339,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 5:42 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 5:45 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2422,7 +2422,8 @@ const GEMS=[
 ["Quinn's Lighthouse is a restaurant<br>inside the old Oakland Harbor<br>lighthouse, which guided ships<br>into the estuary until the 1960s.<span class='lgap'></span>It closed in January 2024<br>and reopened that March<br>with new owners, who added<br>Vietnamese dishes like crepes<br>and banh mi.<span class='lgap'></span>Comedy Oakland has comedy shows<br>there every week in December 2026,<br>so it's open.<span class='lgap'></span>If you go, please let Joyce know.",0,"fd:Quinn's Lighthouse"],
 ["The Port of Oakland gives<br>free harbor boat tours<br>under the Bay Bridge,<br>May to October.<br>The free tickets go fast.<span class='lgap'></span><a href='https://www.portofoakland.com/?p=979' target='_blank' rel='noopener'>Harbor tour dates and tickets<br>(the Port of Oakland's page)</a>",0,"ev:harbor"],
 ["The Crab Cove Visitor Center in Alameda is a free nature center and aquarium about San Francisco Bay sea life.",0,"Crab Cove Visitor Center"],
-["Blue Bottle Coffee in Old Oakland is inside the Henry House, built as a hotel in 1877. It's an official Oakland Landmark. Look up to see the lions on the building.<br><a href='https://www.oaklandca.gov/Planning-Building/Historic-Preservation/List-of-Designated-Landmarks/Portland-Hotel-Henry-House' target='_blank' rel='noopener'>The Henry House<br>(City of Oakland landmark page)</a><span class='lgap'></span>Blue Bottle started with a stand at an Oakland farmers market, and this café opened in 2017 across the street from the Old Oakland Farmers Market.",0,"fd:Blue Bottle Coffee, Old Oakland"]];
+["Blue Bottle Coffee in Old Oakland is inside the Henry House, built as a hotel in 1877. It's an official Oakland Landmark. Look up to see the lions on the building.<br><a href='https://www.oaklandca.gov/Planning-Building/Historic-Preservation/List-of-Designated-Landmarks/Portland-Hotel-Henry-House' target='_blank' rel='noopener'>The Henry House<br>(City of Oakland landmark page)</a><span class='lgap'></span>Blue Bottle started with a stand at an Oakland farmers market, and this café opened in 2017 across the street from the Old Oakland Farmers Market.",0,"fd:Blue Bottle Coffee, Old Oakland"],
+["At the Oakland Museum, you don't need<br>a ticket for the garden<br>or the Town Fare café.<span class='lgap'></span>The museum is also a free Wi-Fi hotspot,<br>with free phone charging stations<br>near the café entrance.",0,"Oakland Museum of California (OMCA)"]];
 let gemSeen=[]; try{ gemSeen=JSON.parse(localStorage.getItem("laney_gseen")||"[]"); }catch(e){}
 let dykHist=[], dykPos=-1, dykAll=false, dykNow="both";
 const gemOk=g=>(!g[3]||isoDay(new Date())<=g[3])&&(dykNow==="both"||(dykNow==="laney")===!!g[1]);
@@ -2783,7 +2784,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T17:42:51";
+const PAGE_VERSION="2026-12-20T17:45:11";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
