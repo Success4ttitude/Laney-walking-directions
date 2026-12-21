@@ -418,7 +418,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 21, 2026, 3:49 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 21, 2026, 3:51 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3039,14 +3039,14 @@ const GEMS=[
 ["There are self-service copiers in G-271, in the Tower (T-805) and in Eagle Village.", 1, "of:Self-service copiers", "", "laney"],
 ["Dark mode follows your iPhone's setting. You can also set it in ⚙️ Your settings.", 0, "bk:set", "", "app"],
 ["Every place and event card has a \"Report a problem with this card\" link that emails Joyce.", 0, "", "", "app"],
-["Landmarks can be sorted by Oakland, Alameda, California, United States, National Register, historic signs, heritage properties and preservation districts.", 0, "bk:places", "", "app"],
+["The section labeled Landmarks can be sorted by Oakland, Alameda, California, United States, National Register, historic signs, heritage properties and preservation districts.", 0, "bk:places", "", "app"],
 ["You can choose stairs or elevator, and your walking pace, and this app adjusts the walk time.", 0, "", "", "app"],
 ["The campus map has a button that shows the upper-level walkway and stairs.", 0, "", "", "app"],
 ["You can make a QR code that starts directions from a spot, and print it to post on campus.", 0, "", "", "app"],
 ["If the internet is slow, this app opens the copy saved in your browser after 3 seconds.", 0, "", "", "app"],
 ["Your settings can hide things that cost money, or show only certain ages or only Laney events.", 0, "bk:set", "", "app"],
-["Landmarks can be sorted by what's closest to Laney or closest to you.", 0, "bk:places", "", "app"],
-["Take a walk plans a walk with time to look around, and time to eat if you want.", 0, "bk:walk", "", "app"],
+["The section labeled Landmarks can be sorted by what's closest to Laney or closest to you.", 0, "bk:places", "", "app"],
+["The section labeled Take a walk plans a walk with time to look around, and time to eat if you want.", 0, "bk:walk", "", "app"],
 ["The Court Self-Help Center gives free help to people without a lawyer: divorce, custody, restraining orders, name changes, small claims, evictions and fee waivers.", 0, "Court Self-Help Center (Alameda County)", "", "off"],
 ["The Alameda County Law Library has free legal clinics, like eviction response and bankruptcy.", 0, "Alameda County Law Library", "", "off"],
 ["API Legal Outreach gives free immigration help if you're on public benefits or have low income.", 0, "API Legal Outreach (immigration help)", "", "off"],
@@ -3817,7 +3817,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-21T15:49:51";
+const PAGE_VERSION="2026-12-21T15:51:04";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
