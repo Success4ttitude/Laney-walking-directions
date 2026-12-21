@@ -339,7 +339,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 6:10 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 6:12 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2324,6 +2324,7 @@ function evGo(x){
   showNext();
 }
 let factPick=null;
+const NO_DIR_FACT=["Peralta Student Health Clinic"];
 function factPool(){ const out=[];
   for(const o of toSel.options){ if(!o.value) continue; const k=o.dataset.office||(!o.dataset.room?PL[o.value.split("~")[0]].n:null); if(k&&OFFICE_INFO[k]) out.push({k,val:o.value,label:o.textContent}); }
   return out; }
@@ -2332,7 +2333,7 @@ function renderFact(){
   if(!factPick||!pool.some(x=>x.val===factPick.val)){ let p; do{ p=pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1&&factPick&&p.k===factPick.k); factPick=p; }
   const inf=OFFICE_INFO[factPick.k];
   return `<div class="factcard"><p style="margin:0 0 6px"><b>${paren2(factPick.label.replace(/([A-Z])-(\d)/g,"$1\u2011$2"))}</b></p><p style="margin:0">${inf.t}${infoLinks(inf.u,inf.x)}</p>
-    <div class="btns" style="margin-top:10px"><button type="button" class="btn" id="factGo">Directions</button><button type="button" class="btn ghost" id="factNext">Another one</button></div></div>`;
+    <div class="btns" style="margin-top:10px">${NO_DIR_FACT.includes(factPick.k)?"":`<button type="button" class="btn" id="factGo">Directions</button>`}<button type="button" class="btn ghost" id="factNext">Another one</button></div></div>`;
 }
 // ---- Your settings and hidden gems (preview only for now; kept in this browser) ----
 let US={cost:{free:1,nl:1,cl:1},age:{tod:1,kid:1,teen:1,fam:1,adult:1,sen:1},ageWords:0,laney:"both",fPlaces:0,fEvents:1,faiths:[],hideFaithBtn:0};
@@ -2447,7 +2448,7 @@ function renderDyk(){
     body=`<p style="margin:0 0 8px"><span style="display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#e3efe6;color:#1d5a3a">${{app:"This app",laney:"At Laney",off:"Off campus"}[gemCat(i)]}</span></p><p style="margin:0">${g[0]}</p>${g[2]?`<p style="margin:8px 0 0">${gemLink(g)}</p>`:""}`; }
   else { factPick=factPool().find(f=>"f:"+f.val===cur)||factPick; if(!factPick) return ""; const inf=OFFICE_INFO[factPick.k];
     body=`<p style="margin:0 0 8px"><span style="display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#e3efe6;color:#1d5a3a">At Laney</span></p><p style="margin:0 0 6px"><b>${paren2(factPick.label.replace(/([A-Z])-(\d)/g,"$1\u2011$2"))}</b></p><p style="margin:0">${inf.t}${infoLinks(inf.u,inf.x)}</p>`; }
-  return `<div class="factcard">${chipsP}${body}<div class="btns" style="margin-top:10px">${cur[0]==="f"?`<button type="button" class="btn" id="factGo">Directions</button>`:""}<button type="button" class="btn ghost" id="dykNext">Another one</button>${dykPos>0?`<button type="button" class="btn ghost" id="dykPrev">← Previous</button>`:""}</div></div>`; }
+  return `<div class="factcard">${chipsP}${body}<div class="btns" style="margin-top:10px">${cur[0]==="f"&&!NO_DIR_FACT.includes(factPick.k)?`<button type="button" class="btn" id="factGo">Directions</button>`:""}<button type="button" class="btn ghost" id="dykNext">Another one</button>${dykPos>0?`<button type="button" class="btn ghost" id="dykPrev">← Previous</button>`:""}</div></div>`; }
 // Quick choices right where people are: applied now; saved only if they choose "From now on"
 let usPending=false, usNoAsk=false; try{ usNoAsk=localStorage.getItem("laney_qnoask")==="1"; }catch(e){}
 function usQuick(mut){ mut(); usPending=!usNoAsk; }
@@ -2788,7 +2789,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T18:10:36";
+const PAGE_VERSION="2026-12-20T18:12:58";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
