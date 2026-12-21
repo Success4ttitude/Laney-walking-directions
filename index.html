@@ -418,7 +418,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 21, 2026, 10:56 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 21, 2026, 11:01 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -570,7 +570,7 @@
         <optgroup label="On campus">
         <option>Water bottle filler / fountain</option><option>Drinking fountain</option><option>Women's restroom</option><option>Men's restroom</option><option>All-gender restroom</option><option>Restroom (not sure which type)</option>
         <option>Food or vending machine</option><option>Office or service</option><option>Elevator or stairs</option>
-        <option>Charging station / study space</option>
+        <option>Charging station / study space</option><option>Table (inside)</option><option>Table (outside)</option><option>Bench</option>
         </optgroup>
         <optgroup label="Clubs, events and hours">
         <option>Club or group meeting place</option><option>Event</option><option>Days and hours for a place</option>
@@ -1550,6 +1550,12 @@ const isRestSpot=(t,lbl)=>RESTROOMS.some(r=>r.id===t&&(r.r||"")===(lbl||""));
 const issuesHtml=()=>`<div class="issues" id="restIssues" hidden><div class="qd">What's wrong? Pick all that apply:</div>${REST_ISSUES.map((x,i)=>`<label class="iss"><input type="checkbox" value="${x}"> ${x}</label>`).join("")}</div>`;
 const pickedIssues=c=>[...c.querySelectorAll("#restIssues input:checked")].map(x=>x.value);
 { const ut=document.getElementById("usTop"); if(ut){ ut.hidden=false; ut.addEventListener("click",()=>{ quick="apps"; breakKind="set"; renderQuick(); const pn=document.getElementById("qpanel"); if(pn) pn.scrollIntoView({block:"start"}); }); } }
+// "Type where you are" right inside a closest-first list
+function wireWhere(pn){ const q=pn.querySelector("#qWhereQ"), box=pn.querySelector("#qWhereBox"); if(!q||!box) return; let res=[];
+  const choose=e=>{ if(!e) return; if(e.k==="r"){ document.getElementById("fromRoom").value=e.val; setRoom("from"); } else { clearRoom("from"); fromSel.value=e.val; update(); } const y=window.scrollY; renderQuick(); setTimeout(()=>window.scrollTo(0,y),30); };
+  q.addEventListener("input",()=>{ res=searchFor(q.value); if(!q.value.trim()){ box.hidden=true; return; } box.innerHTML=res.length?res.map((e,i)=>`<button type="button" class="sopt" data-i="${i}"><b>${e.label}</b>${e.sub?`<span>${e.sub}</span>`:""}</button>`).join(""):`<div class="snone">No match. Try a building letter, an office or a room number.</div>`; box.hidden=false; });
+  box.addEventListener("mousedown",ev=>{ const b=ev.target.closest(".sopt"); if(!b) return; ev.preventDefault(); choose(res[+b.dataset.i]); });
+  q.addEventListener("keydown",ev=>{ if(ev.key==="Enter"&&res.length){ ev.preventDefault(); choose(res[0]); } }); }
 function renderQuick(){
   const pn=document.getElementById("qpanel");
   document.querySelectorAll(".qbtn").forEach(b=>{const on=b.dataset.q===quick||(b.dataset.q==="food"&&quick==="water");b.classList.toggle("on",on);b.setAttribute("aria-expanded",on);});
@@ -1586,7 +1592,7 @@ function renderQuick(){
     if(spotTab==="open") items.splice(0,items.length,...items.filter(x=>!x.closed)); }
   const dtxt=x=>x.dist==null?"":x.dist===0?(quick==="restroom"||quick==="water"?"In this building":"You're here"):`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
   let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:nameOf(f)}.</p>`
-            : `<p class="qhint">To sort these by closest, tell this app where you are. You can type or choose a building or room, or tap the building on the campus map. You don't have to share your location.</p><div class="btns" style="margin:0 0 8px"><button type="button" class="btn ghost" data-start="type">Tell this app where you are</button></div>`;
+            : `<p class="qhint">To sort these by closest, tell this app where you are. You don't have to share your location.</p><div class="qwhere"><label for="qWhereQ" class="evdlab">Type where you are</label><div class="search"><input id="qWhereQ" class="sin" type="search" placeholder="A building, office or room" autocomplete="off" autocorrect="off" spellcheck="false"><div class="sugg" id="qWhereBox" hidden></div></div><div class="btns" style="margin:6px 0 8px"><button type="button" class="btn ghost" data-start="map">🗺️ Or tap it on the map</button></div></div>`;
   h=tabs+h;
   if(kindQ && spotTab==="open" && !items.length) h+=`<p class="qhint">All of these have been reported closed. Check the All tab.</p>`;
   h+=items.map((x,i)=>`<div class="qitem">${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${x.closed?`<span class="closedtag">Reported closed</span>`:""}${quick==="food"?foodBody(x):quick==="tables"?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span><span class="qm nomark">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's"," <span class='lgap'></span>If it's")}</span>`:""}`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See times and how to ride</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div>${x.closed?`<button type="button" class="btn ghost reopen" data-open="${x.key}" data-i="${i}">I checked, it's open</button>`:""}</div>${x.off?`<button type="button" class="qgo qoff" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button>`:`<button type="button" class="qgo" data-i="${i}" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button>`}</div>`).join("");
@@ -1608,7 +1614,7 @@ function renderQuick(){
     h=waterChips()+h;
   }
   if(quick==="tables"){
-    h+=`<p class="qhint">More indoor tables, outdoor tables and benches are coming soon. Know where some are? <a href="#suggest" onclick="openSuggest('Tables or benches');return false;">Tell Joyce</a>.</p>`;
+    h+=`<p class="qhint">More indoor tables, outdoor tables and benches are coming soon. Know where some are? <a href="#suggest" onclick="openSuggest('Table (outside)');return false;">Tell Joyce</a>.</p>`;
     h=`<p class="qhint" style="color:var(--ink)"><b>🪑 Tables, benches and places to sit</b></p>`+tableChips()+h+`<p class="qhint">For more places to sit and study: <a href="#" data-go2="q:study">See Places to study</a></p>`;
   }
   if(quick==="restroom"){
@@ -1618,7 +1624,7 @@ function renderQuick(){
   }
   if(quick==="food") h=siteChips()+h;
   if(quick==="food"||quick==="water") h=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-fw="food" aria-selected="${quick==="food"}">🍴 Food</button><button type="button" role="tab" data-fw="water" aria-selected="${quick==="water"}">💧 Water</button></div>`+h;
-  pn.innerHTML=h; markElevators(pn,{noWater:quick==="water"}); if(quick==="food") listTools(pn,"food",f?"Closest first":"Closest to Laney",!!f);
+  pn.innerHTML=h; wireWhere(pn); markElevators(pn,{noWater:quick==="water"}); if(quick==="food") listTools(pn,"food",f?"Closest first":"Closest to Laney",!!f);
   pn.querySelectorAll("[data-fw]").forEach(b=>b.addEventListener("click",()=>{ quick=b.dataset.fw; renderQuick(); }));
   pn.querySelectorAll("[data-site]").forEach(b=>b.addEventListener("click",()=>{ siteSel=b.dataset.site; renderQuick(); }));
   if(quick==="restroom"||quick==="water"||quick==="tables") bindChips();
@@ -3411,7 +3417,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-21T10:56:30";
+const PAGE_VERSION="2026-12-21T11:01:34";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
