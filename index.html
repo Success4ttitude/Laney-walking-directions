@@ -2331,6 +2331,7 @@ function evGo(x){
 }
 let factPick=null;
 const NO_DIR_FACT=["Peralta Student Health Clinic"];
+document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("[data-gohelp]"); if(!a) return; ev.preventDefault(); ev.stopPropagation(); backHere(); breakKind="places"; placeGrp="help"; plFree=false; placeQ=""; plForce=""; siteSel="off"; const b=document.querySelector('[data-q="apps"]'); if(b&&b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ const c=[...document.querySelectorAll(".plcard")].find(x=>x.textContent.includes(a.dataset.gohelp)); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },400); },true);
 function factPool(){ const out=[];
   for(const o of toSel.options){ if(!o.value) continue; const k=o.dataset.office||(!o.dataset.room?PL[o.value.split("~")[0]].n:null); if(k&&OFFICE_INFO[k]) out.push({k,val:o.value,label:o.textContent}); }
   return out; }
@@ -2478,7 +2479,6 @@ function bindUs(pn){
   pn.querySelectorAll("[data-us]").forEach(b=>b.addEventListener("click",()=>{ usClick(b.dataset.us); renderBreak(pn); }));
   pn.querySelectorAll("[data-bk-go]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); breakKind=a.dataset.bkGo; renderBreak(pn); pn.scrollIntoView({block:"start"}); }));
   pn.querySelectorAll("[data-gofood]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); backHere(); const nm=a.dataset.gofood; siteSel="both"; const b=document.querySelector('[data-q="food"]'); if(!b) return; if(b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ const c=[...document.querySelectorAll(".qitem")].find(x=>{ const t=x.querySelector(".qi > b"); return t&&t.textContent.trim()===nm; }); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },400); }));
-  pn.querySelectorAll("[data-gohelp]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); backHere(); breakKind="places"; placeGrp="help"; plFree=false; placeQ=""; siteSel="off"; renderBreak(pn); setTimeout(()=>{ const c=[...pn.querySelectorAll(".plcard")].find(x=>x.textContent.includes(a.dataset.gohelp)); (c||pn).scrollIntoView({behavior:"smooth",block:"start"}); },300); }));
   pn.querySelectorAll("[data-gemev]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); evQ=a.dataset.gemev; evDay=""; breakKind="events"; renderBreak(pn); }));
   pn.querySelectorAll("[data-dykc]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.dykc; if(k==="all"||dykSel.length===3&&k!=="all") dykSel=k==="all"?["laney","off","app"]:[k]; else if(dykSel.includes(k)) dykSel=dykSel.filter(x=>x!==k); else dykSel=[...dykSel,k]; if(!dykSel.length) dykSel=["laney","off","app"]; try{ localStorage.setItem("laney_dyksel",JSON.stringify(dykSel)); }catch(e){} dykHist=[]; dykPos=-1; renderBreak(pn); }));
   const n=pn.querySelector("#dykNext"); if(n) n.addEventListener("click",()=>{ dykNext(); renderBreak(pn); });
