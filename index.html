@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#0f5b3a">
 <meta name="apple-mobile-web-app-title" content="Walk Laney">
 <meta name="description" content="A campus wayfinding tool for Laney College in Oakland. Pick your current spot and a destination building or office, and it draws the walking route on a simplified campus map and lists turn-by-turn steps with distance and time. Works like an indoor or campus navigation app.">
+<script>try{var t=(JSON.parse(localStorage.getItem("laney_us")||"{}")).theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
   /* avoid leaving one or two words alone on the last line */
   p,li,span,div,a,summary,label,b{text-wrap:pretty}
@@ -335,6 +336,77 @@
 .plcard .qi{text-wrap:pretty}
 .lmph{margin:8px 0 10px}.lmph img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;background:#eee}.lmph figcaption{font-size:.78em;color:var(--muted,#666);margin-top:4px}
 .lmno{display:inline-block;min-width:2.6em;color:var(--muted,#666);font-weight:600}
+  /* Dark mode: follows the iPhone's Light/Dark setting unless Your settings > Screen says Light or Dark. Maps keep their own colors. */
+  @media (prefers-color-scheme: dark){
+    html:not([data-theme="light"]){color-scheme:dark;
+      --green:#1f7a50; --green2:#2e9466; --ink:#e7ebe8; --muted:#aab3ba; --bg:#111513;
+      --card:#1b211e; --line:#36403a; --gtext:#86d6a8;}
+    html:not([data-theme="light"]) a{color:#8ab4ff}
+    html:not([data-theme="light"]) a:visited{color:#c4a7ff}
+    html:not([data-theme="light"]) select,html:not([data-theme="light"]) .sin,html:not([data-theme="light"]) .q,html:not([data-theme="light"]) .room,html:not([data-theme="light"]) .swap,html:not([data-theme="light"]) .qbtn,html:not([data-theme="light"]) .sugg,html:not([data-theme="light"]) .sopt,html:not([data-theme="light"]) .offc,html:not([data-theme="light"]) .walkcard,html:not([data-theme="light"]) .credit,html:not([data-theme="light"]) .gmaps,html:not([data-theme="light"]) .msheet,html:not([data-theme="light"]) .factcard,html:not([data-theme="light"]) .evsem,html:not([data-theme="light"]) .evset[open],html:not([data-theme="light"]) .hidebtn,html:not([data-theme="light"]) #qr,html:not([data-theme="light"]) .plcard,html:not([data-theme="light"]) .upbtn,html:not([data-theme="light"]) .qtabs button,html:not([data-theme="light"]) .kwtab,html:not([data-theme="light"]) .chip,html:not([data-theme="light"]) .qgo,html:not([data-theme="light"]) .btn.ghost,html:not([data-theme="light"]) .seg button,html:not([data-theme="light"]) .qitem .qmore{background:var(--card);color:var(--ink);border-color:var(--line)}
+    html:not([data-theme="light"]) [style*="background:#fff"]{background:var(--card)!important}
+    html:not([data-theme="light"]) [style*="border:1px solid #d6ddd5"]{border-color:var(--line)!important}
+    html:not([data-theme="light"]) [style*="background:#e3efe6"]{background:#20392b!important;color:var(--gtext)!important}
+    html:not([data-theme="light"]) .btn.ghost,html:not([data-theme="light"]) .seg button,html:not([data-theme="light"]) .qitem .qmore,html:not([data-theme="light"]) .qgo,html:not([data-theme="light"]) .chip,html:not([data-theme="light"]) .qtabs button,html:not([data-theme="light"]) .mode,html:not([data-theme="light"]) .kwtab,html:not([data-theme="light"]) ol.steps li::before,html:not([data-theme="light"]) .evfold summary,html:not([data-theme="light"]) .evset summary,html:not([data-theme="light"]) .kwcard .kw{color:var(--gtext)}
+    html:not([data-theme="light"]) .btn.ghost,html:not([data-theme="light"]) .qgo,html:not([data-theme="light"]) .chip,html:not([data-theme="light"]) .qitem .qmore{border-color:var(--gtext)}
+    html:not([data-theme="light"]) .chip.on,html:not([data-theme="light"]) .seg button.on,html:not([data-theme="light"]) .qtabs button[aria-selected="true"],html:not([data-theme="light"]) .mode[aria-pressed="true"],html:not([data-theme="light"]) .qbtn.on,html:not([data-theme="light"]) .breakpick .chip.on,html:not([data-theme="light"]) .kwtab.on{background:#245c41;color:#fff;border-color:#4fae7f;box-shadow:none}
+    html:not([data-theme="light"]) .chip.dykchip{background:var(--green);color:#fff}
+    html:not([data-theme="light"]) #quick{background:#16201b}
+    html:not([data-theme="light"]) .nav,html:not([data-theme="light"]) .qmore,html:not([data-theme="light"]) .leave,html:not([data-theme="light"]) .homebtn,html:not([data-theme="light"]) .mode,html:not([data-theme="light"]) .sched th,html:not([data-theme="light"]) .sopt:hover,html:not([data-theme="light"]) .sopt.act,html:not([data-theme="light"]) .mopt:hover,html:not([data-theme="light"]) .appi:hover,html:not([data-theme="light"]) .credit.thanks,html:not([data-theme="light"]) .arrrep{background:#1a2a22;border-color:#2f4a3c;color:var(--ink)}
+    html:not([data-theme="light"]) ol.steps li::before{background:#1a2a22}
+    html:not([data-theme="light"]) .info,html:not([data-theme="light"]) .app,html:not([data-theme="light"]) .newver,html:not([data-theme="light"]) .bgbox{background:#2a2414;border-color:#5a4a1e;color:var(--ink)}
+    html:not([data-theme="light"]) .mopt,html:not([data-theme="light"]) .appi,html:not([data-theme="light"]) .mcancel{background:#222925;color:var(--ink)}
+    html:not([data-theme="light"]) .welcome{background:#2a1f33;border-color:#5b3f73;color:#e6d6f2}
+    html:not([data-theme="light"]) .welcome .tlink{color:#d9b8f0}
+    html:not([data-theme="light"]) .upbtn{color:#ffb36b}
+    html:not([data-theme="light"]) .closedtag{background:#4a1d1b;color:#ffb4ab}
+    html:not([data-theme="light"]) .roomnote.bad{color:#ff8a80}
+    html:not([data-theme="light"]) .linkbtn{color:#8ab4ff}
+    html:not([data-theme="light"]) .evhide summary,html:not([data-theme="light"]) .hidebtn{color:#c9c9c9}
+    html:not([data-theme="light"]) .newsrow{border-top-color:var(--line)}
+    html:not([data-theme="light"]) .newsd{color:var(--muted)}
+    html:not([data-theme="light"]) .evlist{border-color:var(--line)}
+    html:not([data-theme="light"]) .evset[open]{border-color:#4fae7f}
+    html:not([data-theme="light"]) .evset[open]::after{border-top-color:var(--line);color:var(--muted)}
+    html:not([data-theme="light"]) .plcard{box-shadow:none}
+    html:not([data-theme="light"]) .dykbadge,html:not([data-theme="light"]) .qbtn.on .dykbadge,html:not([data-theme="light"]) .chip.on .dykbadge{background:var(--gtext);color:#0d2418}
+    html:not([data-theme="light"]) .qbtn:not(.on) .dykbadge{background:var(--card);color:var(--gtext);box-shadow:inset 0 0 0 1.5px var(--gtext)}
+    html:not([data-theme="light"]) .lmph img{background:#2a2a2a}
+  }
+  html[data-theme="dark"]{color-scheme:dark;
+      --green:#1f7a50; --green2:#2e9466; --ink:#e7ebe8; --muted:#aab3ba; --bg:#111513;
+      --card:#1b211e; --line:#36403a; --gtext:#86d6a8;}
+  html[data-theme="dark"] a{color:#8ab4ff}
+  html[data-theme="dark"] a:visited{color:#c4a7ff}
+  html[data-theme="dark"] select,html[data-theme="dark"] .sin,html[data-theme="dark"] .q,html[data-theme="dark"] .room,html[data-theme="dark"] .swap,html[data-theme="dark"] .qbtn,html[data-theme="dark"] .sugg,html[data-theme="dark"] .sopt,html[data-theme="dark"] .offc,html[data-theme="dark"] .walkcard,html[data-theme="dark"] .credit,html[data-theme="dark"] .gmaps,html[data-theme="dark"] .msheet,html[data-theme="dark"] .factcard,html[data-theme="dark"] .evsem,html[data-theme="dark"] .evset[open],html[data-theme="dark"] .hidebtn,html[data-theme="dark"] #qr,html[data-theme="dark"] .plcard,html[data-theme="dark"] .upbtn,html[data-theme="dark"] .qtabs button,html[data-theme="dark"] .kwtab,html[data-theme="dark"] .chip,html[data-theme="dark"] .qgo,html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .seg button,html[data-theme="dark"] .qitem .qmore{background:var(--card);color:var(--ink);border-color:var(--line)}
+  html[data-theme="dark"] [style*="background:#fff"]{background:var(--card)!important}
+  html[data-theme="dark"] [style*="border:1px solid #d6ddd5"]{border-color:var(--line)!important}
+  html[data-theme="dark"] [style*="background:#e3efe6"]{background:#20392b!important;color:var(--gtext)!important}
+  html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .seg button,html[data-theme="dark"] .qitem .qmore,html[data-theme="dark"] .qgo,html[data-theme="dark"] .chip,html[data-theme="dark"] .qtabs button,html[data-theme="dark"] .mode,html[data-theme="dark"] .kwtab,html[data-theme="dark"] ol.steps li::before,html[data-theme="dark"] .evfold summary,html[data-theme="dark"] .evset summary,html[data-theme="dark"] .kwcard .kw{color:var(--gtext)}
+  html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .qgo,html[data-theme="dark"] .chip,html[data-theme="dark"] .qitem .qmore{border-color:var(--gtext)}
+  html[data-theme="dark"] .chip.on,html[data-theme="dark"] .seg button.on,html[data-theme="dark"] .qtabs button[aria-selected="true"],html[data-theme="dark"] .mode[aria-pressed="true"],html[data-theme="dark"] .qbtn.on,html[data-theme="dark"] .breakpick .chip.on,html[data-theme="dark"] .kwtab.on{background:#245c41;color:#fff;border-color:#4fae7f;box-shadow:none}
+  html[data-theme="dark"] .chip.dykchip{background:var(--green);color:#fff}
+  html[data-theme="dark"] #quick{background:#16201b}
+  html[data-theme="dark"] .nav,html[data-theme="dark"] .qmore,html[data-theme="dark"] .leave,html[data-theme="dark"] .homebtn,html[data-theme="dark"] .mode,html[data-theme="dark"] .sched th,html[data-theme="dark"] .sopt:hover,html[data-theme="dark"] .sopt.act,html[data-theme="dark"] .mopt:hover,html[data-theme="dark"] .appi:hover,html[data-theme="dark"] .credit.thanks,html[data-theme="dark"] .arrrep{background:#1a2a22;border-color:#2f4a3c;color:var(--ink)}
+  html[data-theme="dark"] ol.steps li::before{background:#1a2a22}
+  html[data-theme="dark"] .info,html[data-theme="dark"] .app,html[data-theme="dark"] .newver,html[data-theme="dark"] .bgbox{background:#2a2414;border-color:#5a4a1e;color:var(--ink)}
+  html[data-theme="dark"] .mopt,html[data-theme="dark"] .appi,html[data-theme="dark"] .mcancel{background:#222925;color:var(--ink)}
+  html[data-theme="dark"] .welcome{background:#2a1f33;border-color:#5b3f73;color:#e6d6f2}
+  html[data-theme="dark"] .welcome .tlink{color:#d9b8f0}
+  html[data-theme="dark"] .upbtn{color:#ffb36b}
+  html[data-theme="dark"] .closedtag{background:#4a1d1b;color:#ffb4ab}
+  html[data-theme="dark"] .roomnote.bad{color:#ff8a80}
+  html[data-theme="dark"] .linkbtn{color:#8ab4ff}
+  html[data-theme="dark"] .evhide summary,html[data-theme="dark"] .hidebtn{color:#c9c9c9}
+  html[data-theme="dark"] .newsrow{border-top-color:var(--line)}
+  html[data-theme="dark"] .newsd{color:var(--muted)}
+  html[data-theme="dark"] .evlist{border-color:var(--line)}
+  html[data-theme="dark"] .evset[open]{border-color:#4fae7f}
+  html[data-theme="dark"] .evset[open]::after{border-top-color:var(--line);color:var(--muted)}
+  html[data-theme="dark"] .plcard{box-shadow:none}
+  html[data-theme="dark"] .dykbadge,html[data-theme="dark"] .qbtn.on .dykbadge,html[data-theme="dark"] .chip.on .dykbadge{background:var(--gtext);color:#0d2418}
+  html[data-theme="dark"] .qbtn:not(.on) .dykbadge{background:var(--card);color:var(--gtext);box-shadow:inset 0 0 0 1.5px var(--gtext)}
+  html[data-theme="dark"] .lmph img{background:#2a2a2a}
 </style>
 </head>
 <body>
@@ -342,7 +414,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 10:30 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 10:34 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2444,9 +2516,11 @@ function renderFact(){
     <div class="btns" style="margin-top:10px">${NO_DIR_FACT.includes(factPick.k)?"":`<button type="button" class="btn" id="factGo">Directions</button>`}<button type="button" class="btn ghost" id="factNext">Another one</button></div></div>`;
 }
 // ---- Your settings and hidden gems (preview only for now; kept in this browser) ----
-let US={cost:{free:1,nl:1,cl:1},age:{tod:1,kid:1,teen:1,fam:1,adult:1,sen:1},ageWords:0,laney:"both",fPlaces:0,fEvents:1,faiths:[],hideFaithBtn:0};
+let US={cost:{free:1,nl:1,cl:1},age:{tod:1,kid:1,teen:1,fam:1,adult:1,sen:1},ageWords:0,laney:"both",fPlaces:0,fEvents:1,faiths:[],hideFaithBtn:0,theme:"auto"};
 try{ const o=JSON.parse(localStorage.getItem("laney_us")||"{}"); for(const k in o) US[k]=o[k]; }catch(e){}
-const usSave=()=>{ try{ localStorage.setItem("laney_us",JSON.stringify(US)); }catch(e){} };
+const usTheme=()=>{ const t=US.theme; if(t==="light"||t==="dark") document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; };
+usTheme();
+const usSave=()=>{ usTheme();  try{ localStorage.setItem("laney_us",JSON.stringify(US)); }catch(e){} };
 const US_AGES=[["tod","Babies and toddlers (0 – 3)",/toddler|bab(y|ies)|months|ages? 0/i],["kid","Kids (4 – 12)",/\bkids?\b|children|grades? ?\d|ages? [3-9]\b|ages? 1[0-2]\b/i],["teen","Teens (13 – 17)",/teens?\b|tweens?\b/i],["fam","Families with kids",/famil/i],["adult","Adults (18+)",/18\+|21\+|adults only/i],["sen","Seniors",/senior/i]];
 const usAgeOf=x=>{ const t=(x.n||"")+" "+((x.n||"").match(/\(([^()]*)\)\s*$/)||[])[1]; return US_AGES.filter(a=>a[2].test(t)).map(a=>a[0]); };
 const usCostOf=x=>{ let c=""; try{ c=evCost(x)||""; }catch(e){} c=String(c).replace(/<[^>]*>/g," "); if(!c.trim()) return "nl"; return /\bfree\b/i.test(c)&&!/\$/.test(c)?"free":"cl"; };
@@ -2463,10 +2537,10 @@ function usHideEv(x){ if(x.ek==="a") return false;
 const usWordsHidden=t=>{ if(!US.ageWords) return false; return US_AGES.some(a=>!US.age[a[0]]&&(a[0]==="tod"?/toddler|bab(y|ies)|infant/i:a[0]==="kid"?/\b(kids?|child|children)\b/i:a[0]==="teen"?/\bteens?\b|teenager/i:/(?!)/).test(t)); };
 const usChip=(on,attr,label)=>`<button type="button" class="chip${on?" on":""}" ${attr} aria-pressed="${!!on}" style="margin:3px 4px 3px 0">${on?"✓ ":""}${label}</button>`;
 let usTab="cost";
-const usChanged=t=>t==="cost"?!(US.cost.free&&US.cost.nl&&US.cost.cl):t==="ages"?(Object.values(US.age).some(v=>!v)||!!US.ageWords):t==="laney"?US.laney!=="both":(!!US.fPlaces||!US.fEvents||US.faiths.length>0||!!US.hideFaithBtn);
+const usChanged=t=>t==="cost"?!(US.cost.free&&US.cost.nl&&US.cost.cl):t==="ages"?(Object.values(US.age).some(v=>!v)||!!US.ageWords):t==="laney"?US.laney!=="both":t==="screen"?(US.theme==="light"||US.theme==="dark"):(!!US.fPlaces||!US.fEvents||US.faiths.length>0||!!US.hideFaithBtn);
 function renderSettings(){
   const faiths=[...new Set(usFaithPlaces().map(p=>p.faith))].sort();
-  const tabs=[["cost","Cost"],["ages","Ages"],["laney","Laney"],["faith","Faith"]];
+  const tabs=[["cost","Cost"],["ages","Ages"],["laney","Laney"],["faith","Faith"],["screen","Dark mode"]];
   const T=usTab;
   return `<div class="factcard"><p style="margin:0 0 4px"><b>⚙️ Your settings</b></p><p class="qhint" style="margin:0">Saved only in this browser.<br>Change them anytime.<br>Tap a button to see that setting.<br>A dot means you changed something<br>in that section.</p>
   <div class="chips" style="margin-top:10px">${tabs.map(([k,l])=>`<button type="button" class="chip${T===k?" on":""}" data-ustab="${k}" aria-pressed="${T===k}" style="margin:3px 4px 3px 0">${l}${usChanged(k)?" •":""}</button>`).join("")}</div>
@@ -2482,10 +2556,11 @@ function renderSettings(){
   <p style="margin:10px 0 4px">Which faiths? Tap one or more:</p>${usChip(!US.faiths.length,'data-us="faith:all"',"All")}${faiths.map(f=>usChip(US.faiths.includes(f),`data-us="faith:${f}"`,f)).join("")}
   <p class="qhint" style="margin:6px 0 0">Service times for worship services are only shown on each place's card.</p>
   <p style="margin:10px 0 4px">${usChip(US.hideFaithBtn,'data-us="hideFaithBtn"',"Hide the Faith button in Places to see")}</p></div>
+  <div style="${T==="screen"?"":"display:none"}"><p class="qhint" style="margin:10px 0 0">To start, this app matches your iPhone's<br>Light or Dark setting.</p>${usChanged("screen")?`<p style="margin:6px 0 0"><button type="button" class="linkbtn" data-usreset="screen">Put this section back how it started</button></p>`:""}<p style="margin:14px 0 4px"><b>Dark mode</b></p>${usChip(US.theme!=="light"&&US.theme!=="dark",'data-us="theme:auto"',"Match my iPhone")}${usChip(US.theme==="light",'data-us="theme:light"',"Always light")}${usChip(US.theme==="dark",'data-us="theme:dark"',"Always dark")}<p class="qhint" style="margin:6px 0 0">The maps keep their usual colors.</p></div>
   <p class="qhint" style="margin:12px 0 0">To change these later, tap ⚙️ Your settings at the top of this app.</p></div>`; }
 function usClick(v){ const [k,a]=v.split(":");
   if(k==="cost") US.cost[a]=US.cost[a]?0:1; else if(k==="age") US.age[a]=US.age[a]?0:1; else if(k==="ageWords") US.ageWords=US.ageWords?0:1;
-  else if(k==="laney") US.laney=a; else if(k==="fPlaces") US.fPlaces=+a; else if(k==="fEvents") US.fEvents=+a; else if(k==="hideFaithBtn") US.hideFaithBtn=US.hideFaithBtn?0:1;
+  else if(k==="laney") US.laney=a; else if(k==="fPlaces") US.fPlaces=+a; else if(k==="fEvents") US.fEvents=+a; else if(k==="theme") US.theme=a; else if(k==="hideFaithBtn") US.hideFaithBtn=US.hideFaithBtn?0:1;
   else if(k==="faith"){ if(a==="all") US.faiths=[]; else US.faiths=US.faiths.includes(a)?US.faiths.filter(f=>f!==a):US.faiths.concat(a); }
   usSave(); }
 const usBanner=n=>n?`<p class="evdshow">Some things are hidden by your settings.<br><a href="#" data-bk-go="set">Change</a></p>`:"";
@@ -2574,7 +2649,7 @@ function bindUs(pn){
     if(v==="save") usSave(); if(v==="never"){ usNoAsk=true; try{ localStorage.setItem("laney_qnoask","1"); }catch(e){} }
     usPending=false; const sy=window.scrollY; renderBreak(pn); window.scrollTo(0,sy); }));
   pn.querySelectorAll("[data-usreset]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.usreset;
-    if(k==="cost") US.cost={free:1,nl:1,cl:1}; else if(k==="ages"){ US.age={tod:1,kid:1,teen:1,fam:1,adult:1,sen:1}; US.ageWords=0; } else if(k==="laney") US.laney="both"; else { US.fPlaces=0; US.fEvents=1; US.faiths=[]; US.hideFaithBtn=0; }
+    if(k==="cost") US.cost={free:1,nl:1,cl:1}; else if(k==="ages"){ US.age={tod:1,kid:1,teen:1,fam:1,adult:1,sen:1}; US.ageWords=0; } else if(k==="laney") US.laney="both"; else if(k==="screen") US.theme="auto"; else { US.fPlaces=0; US.fEvents=1; US.faiths=[]; US.hideFaithBtn=0; }
     usSave(); renderBreak(pn); }));
   pn.querySelectorAll("[data-ustab]").forEach(b=>b.addEventListener("click",()=>{ usTab=b.dataset.ustab; renderBreak(pn); }));
   pn.querySelectorAll("[data-us]").forEach(b=>b.addEventListener("click",()=>{ usClick(b.dataset.us); renderBreak(pn); }));
@@ -2899,7 +2974,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T22:30:33";
+const PAGE_VERSION="2026-12-20T22:34:01";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
