@@ -415,7 +415,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 11:31 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 11:33 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2584,12 +2584,12 @@ const GEMS=[
 ["There's a 3.5-acre garden on the roof of a parking garage by the lake: the Kaiser Center Roof Garden. It's free.<span class='lgap'></span>Seems like a peaceful place to gather your thoughts, get work done, or just rejuvenate.",0,"Kaiser Center Roof Garden"],
 ["The Cleveland Cascade is a restored 1923 outdoor stairway park with views over the lake. It's free.<span class='lgap'></span>Fun fact: there's a book about the hidden staircases around the East Bay:<br><span class='nomark'><i>Secret Stairs: East Bay</i> by Charles Fleming.</span><span class='lgap'></span>Joyce has extras.<br>Let Joyce know if you'd like a free copy.",0,"Cleveland Cascade"],
 ["The Gardens at Lake Merritt have seven acres of free gardens, including Japanese, bonsai and succulent gardens.",0,"Gardens at Lake Merritt"],
-["You can rent a pedal boat, canoe, rowboat or kayak on Lake Merritt. No certification needed.<span class='lgap'></span>Rentals cost money, starting at $15 an hour. Tap the name for prices and hours.",0,"Lake Merritt Boating Center"],
+["You can rent a pedal boat, canoe, rowboat or kayak on Lake Merritt. No certification needed.<span class='lgap'></span>Rentals cost money: from $15 an hour for Oakland residents, $18 for others. Tap the name for prices and hours.",0,"Lake Merritt Boating Center"],
 ["The Camron-Stanford House on the lake was built in 1876. It's now a house museum: a historic home kept the way it was, that you can tour.",0,"Camron-Stanford House"],
-["Days Like This is a free outdoor dance party at the Pergola by the lake on Friday evenings. It starts with a beginner dance class.",0,"Days Like This (Friday evenings at the Pergola)"],
+["Days Like This is a free outdoor dance party at the Pergola by the lake on Friday evenings. It starts with a beginner dance class.<span class='lgap'></span>Listings ran through December 4, 2026, so check that it's still happening.",0,"Days Like This (Friday evenings at the Pergola)"],
 ["The Oakland Municipal Band is a 35-piece band that has given free summer concerts at Lakeside Park since 1912, playing marches, classical, big band, movie music and show tunes.<span class='lgap'></span>They play at the Edoff Memorial Bandstand.",0,"Edoff Memorial Bandstand"],
 ["The East 18th Street Pier on Lake Merritt, in Oakland, was first built in 1908 and restored in 2008. It has benches and a view of the lake.",0,"East 18th Street Pier"],
-["The Oakland Main Library (about a 15 minute walk from Laney) is one of the largest public libraries in the Bay Area.",0,"Oakland Public Library, Main Library"],
+["The Oakland Main Library (about an 8 minute walk from Laney) is one of the largest public libraries in the Bay Area.",0,"Oakland Public Library, Main Library"],
 ["At the Oakland Main Library, volunteer tutors are often in the 1st floor computer lab to help with email, resumes and job searches.",0,"Oakland Public Library, Main Library"],
 ["The garden at the Oakland Museum of California, across 10th Street from Laney, is free during museum hours.",0,"Oakland Museum of California (OMCA)"],
 ["The Asian Branch library has books in Chinese, Japanese, Korean and Vietnamese.",0,"Oakland Public Library, Asian Branch"],
@@ -2601,12 +2601,12 @@ const GEMS=[
 ["The Cathedral of Christ the Light has free organ recitals. A guest organist plays, and it's free to come and listen.",0,"ev:organ"],
 ["Jack London Square has free yoga on Sundays, 2 – 3 PM, and free Zumba on the 1st Sunday of the month, 10 – 11 AM. No sign-up needed.",0,"Free yoga at Jack London Square"],
 ["At the East Bay Meditation Center, everything is by donation on a sliding scale, and no one is turned away for lack of funds.",0,"East Bay Meditation Center"],
-["Free tax help is at the Oakland Main Library (about a 15 minute walk from Laney) for the 2027 tax season.",0,"Free tax help"],
+["Free tax help is at the Oakland Main Library (about an 8 minute walk from Laney) for the 2027 tax season.",0,"Free tax help"],
 ["Veterans can get help with VA benefits at the VA Regional Benefit Office.",0,"VA Regional Benefit Office (for veterans)"],
 ["The free Flush app shows public restrooms near you.",0,""],
 ["The Laney Cafeteria has<br>bakery items made by<br>Laney's culinary students,<br>plus a grill and grab-and-go meals.<span class='lgap'></span>It's in the Student Center.<br>You enter on the 2nd floor,<br>and the cafeteria is on the back wall.<span class='lgap'></span>Mon – Fri 8 AM – 4 PM.",1,"fd:Laney Cafeteria"],
-["New Gold Medal is open until 3 AM most nights. Of the sit-down restaurants near Laney in this app, it stays open the latest at night.",0,""],
-["Kamdesh Afghan Cuisine was originally opened by the family of one of Joyce's former students.",0,""],
+["New Gold Medal is open until 3 AM most nights. Of the sit-down restaurants near Laney in this app, it stays open the latest at night.",0,"fd:New Gold Medal Restaurant"],
+["Kamdesh Afghan Cuisine was originally opened by the family of one of Joyce's former students.",0,"fd:Kamdesh Afghan Cuisine"],
 ["The Grand Lake Farmers Market has about 100 vendors and live music, year-round, rain or shine.",0,"Grand Lake Farmers Market"],
 ["Laney's art gallery has a new temporary home: the Atrium Gallery at the Peralta District offices.",1,"Atrium Gallery (Laney art gallery)"],
 ["The Pacific Pinball Museum in Alameda is a Discover & Go museum, so a library card may get you a free pass.",0,"Pacific Pinball Museum"],
@@ -2978,7 +2978,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T23:31:45";
+const PAGE_VERSION="2026-12-20T23:33:49";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
