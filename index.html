@@ -342,7 +342,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 9:53 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 9:58 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2322,7 +2322,25 @@ const CHECKS=[
  ["Shooting Star Cafe:<br>Posted hours?<br>Still open late?","1022 Webster St",37.8027,-122.2715],
  ["Days Like This at the Pergola (Friday evenings):<br>Still happening?<br>18+ or all ages?","The Pergola, Lake Merritt (near the Lakeview library)",37.8108,-122.2518],
  ["Meditation & Prayer Room:<br>Is it in the Student Center (SC-417) or the Tower (T-850)?","Laney Student Center / Tower",37.7962,-122.2628],
- ["Oakland Museum front desk:<br>Do Laney students get in free with a student ID?","1000 Oak St",37.7988,-122.2640]];
+ ["Oakland Museum front desk:<br>Do Laney students get in free with a student ID?","1000 Oak St",37.7988,-122.2640],
+ ["The Rotunda:<br>Can you walk into the lobby to see the dome?<br>Posted hours?","300 Frank H. Ogawa Plaza, Oakland 94612",37.805,-122.273],
+ ["California Cotton Mills:<br>Is the lobby open to the public?","1091 Calcot Place, Oakland 94606",37.783,-122.23],
+ ["Dunsmuir House:<br>Posted days and hours for the grounds and tours?","2960 Peralta Oaks Ct, Oakland 94605",37.7585,-122.155],
+ ["Ratto's:<br>Posted days and hours?","821 Washington St, Oakland 94607",37.8003,-122.2753],
+ ["Oakland City Hall:<br>Posted public hours?<br>Can visitors go into the lobby?","1 Frank H. Ogawa Plaza, Oakland 94612",37.8053,-122.2725],
+ ["Davisson House:<br>Is there a plaque or sign with its history?","1527 Union St, Oakland 94607",37.809,-122.288],
+ ["Swan's Market:<br>Which places to eat are open?<br>Posted hours?","901 Washington St, Oakland 94607",37.8025,-122.2736],
+ ["Claremont Country Club:<br>Can non-members visit, for example the restaurant or the grounds?","5295 Broadway Terrace, Oakland 94618",37.8376,-122.2481],
+ ["Women's Athletic Club (Bellevue Club):<br>What is the building used for now?","525 Bellevue Ave, Oakland 94610",37.8078,-122.2546],
+ ["PG&amp;E Building:<br>Is it offices, or has it been turned into housing?","1625 Clay St, Oakland 94612",37.8068,-122.2727],
+ ["Adelphian Club:<br>What is the building used for now?","2167 Central Ave, Alameda 94501",37.765,-122.247],
+ ["Gardner House:<br>What is the building used for now?","2017 Central Ave, Alameda 94501",37.7663,-122.251],
+ ["Schnabel House:<br>Is it still a private home?","2233 Santa Clara Ave, Alameda 94501",37.7668,-122.244],
+ ["Alameda Veterans Memorial Building:<br>Posted days and hours?","2203 Central Ave, Alameda 94501",37.7646,-122.2468],
+ ["1400 Bar &amp; Grill (Croll Building):<br>Do you have to be 21 to go in?","1400 Webster St, Alameda 94501",37.7716,-122.2766],
+ ["Alameda Naval Air Museum:<br>Posted days and hours?","Building 77, 2151 Ferry Point, Alameda 94501",37.78,-122.296],
+ ["China Clipper and railroad markers:<br>Are both state markers still in place?","950 W Mall Square, Alameda 94501",37.7868,-122.3027],
+ ["Alameda historic signs:<br>Which of the 15 signs are still up?<br>(Webster St and Park St)","Webster St and Park St, Alameda 94501",37.77,-122.26]];
 let chkDone={}; try{ chkDone=JSON.parse(localStorage.getItem("laney_checks")||"{}"); }catch(e){}
 let chkPick=null;
 function chkDist(c,lat,lng){ return Math.hypot((c[2]-lat)*111132,(c[3]-lng)*88000); }
@@ -2876,7 +2894,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T21:53:55";
+const PAGE_VERSION="2026-12-20T21:58:15";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
