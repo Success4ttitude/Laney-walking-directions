@@ -418,7 +418,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 21, 2026, 11:49 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 21, 2026, 11:55 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3051,7 +3051,8 @@ const GEMS=[
 ["This app was made by Joyce Sherman, a Laney student born in 1967, three years before Laney's campus at 10th and Fallon opened. Her daughter graduated from Laney College before going on to Sacramento State.", 0, "", "", "app"],
 ["Oakland grew up around the ferry to San Francisco. Its founders started a ferry when the town began in 1852, and many people lived in Oakland and took the ferry to work.", 0, "https://ecoblock.berkeley.edu/blog/smooth-sailing-across-the-bay|Ferries across the bay (UC Berkeley)", "", "off"],
 ["Many of Oakland's hidden stairways were built so people could walk down the hills to the Key System streetcars. The Key System's trains met the ferries to San Francisco.", 0, "https://localwiki.org/oakland/Key_System|The Key System (Oakland LocalWiki)", "", "off"],
-["Laney began in a high school. In 1927, Central Trade School started in the old Oakland High School building at 12th and Jefferson, the \u201cOld Brick Pile.\u201d", 1, "Old Oakland High School site (\"Old Brick Pile\")", "", "laney"]
+["Laney began in a high school. In 1927, Central Trade School started in the old Oakland High School building at 12th and Jefferson, the \u201cOld Brick Pile.\u201d", 1, "Old Oakland High School site (\"Old Brick Pile\")", "", "laney"],
+["Oakland writer Carolina Ixta's novel Shut Up, This Is Serious, about two teens growing up in East Oakland, won the 2025 Pura Belpr\u00e9 Young Adult Author Award and was a Morris Award finalist. Laney College shows up near the end of the story (not confirmed).", 0, "https://www.carolinaixta.com/sutis|Shut Up, This Is Serious (the author's page)", "", "off"]
 ];
 let gemSeen=[]; try{ gemSeen=JSON.parse(localStorage.getItem("laney_gseen")||"[]"); }catch(e){}
 let dykHist=[], dykPos=-1, dykAll=false, dykNow="both";
@@ -3464,7 +3465,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-21T11:49:24";
+const PAGE_VERSION="2026-12-21T11:55:45";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
