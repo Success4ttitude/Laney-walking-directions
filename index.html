@@ -418,7 +418,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 21, 2026, 10:53 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 21, 2026, 10:56 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1481,12 +1481,12 @@ function restChips(){
   return `<div class="chips" role="group" aria-label="Restroom type">${RTYPES.map(([k,l])=>`<button type="button" class="chip${restSel.has(k)?" on":""}" data-rt="${k}" aria-pressed="${restSel.has(k)}">${l}</button>`).join("")}</div>`;
 }
 const WTYPES=[["filtered","Filtered (bottle filler)"],["drinking","Drinking fountain"]];
-// Tables and places to sit. io: "inside" or "outside"; map: [x,y] spot on the campus map for outdoor tables (from Joyce's campus walk)
+// Tables, benches and places to sit. io: "inside", "outside" or "bench"; map: [x,y] spot on the campus map for outdoor tables (from Joyce's campus walk)
 const TABLES=[
   {id:"LIB",io:"inside",n:"Study tables (inside)",w:"3rd floor",d:"Tables for studying alone or in a group."},
   {id:"STU",io:"inside",n:"Cafeteria tables (inside)",w:"2nd and 3rd floors",d:"Tables on the 2nd floor where food is sold, and on the 3rd floor around the opening that looks down onto the 2nd floor."}
 ];
-const TTYPES=[["inside","Inside"],["outside","Outside"]];
+const TTYPES=[["inside","Inside tables"],["outside","Outside tables"],["bench","Benches"]];
 const tabSel=new Set();
 function tableChips(){ return `<div class="chips" role="group" aria-label="Inside or outside">${TTYPES.map(([k,l])=>`<button type="button" class="chip${tabSel.has(k)?" on":""}" data-tt="${k}" aria-pressed="${tabSel.has(k)}">${l}</button>`).join("")}</div>`; }
 const watSel=new Set();
@@ -1586,7 +1586,7 @@ function renderQuick(){
     if(spotTab==="open") items.splice(0,items.length,...items.filter(x=>!x.closed)); }
   const dtxt=x=>x.dist==null?"":x.dist===0?(quick==="restroom"||quick==="water"?"In this building":"You're here"):`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
   let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:nameOf(f)}.</p>`
-            : `<p class="qhint">To sort these by closest, tell this app where you are.</p><div class="btns" style="margin:0 0 8px"><button type="button" class="btn ghost" data-start="type">Tell this app where you are</button></div>`;
+            : `<p class="qhint">To sort these by closest, tell this app where you are. You can type or choose a building or room, or tap the building on the campus map. You don't have to share your location.</p><div class="btns" style="margin:0 0 8px"><button type="button" class="btn ghost" data-start="type">Tell this app where you are</button></div>`;
   h=tabs+h;
   if(kindQ && spotTab==="open" && !items.length) h+=`<p class="qhint">All of these have been reported closed. Check the All tab.</p>`;
   h+=items.map((x,i)=>`<div class="qitem">${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${x.closed?`<span class="closedtag">Reported closed</span>`:""}${quick==="food"?foodBody(x):quick==="tables"?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span><span class="qm nomark">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's"," <span class='lgap'></span>If it's")}</span>`:""}`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See times and how to ride</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div>${x.closed?`<button type="button" class="btn ghost reopen" data-open="${x.key}" data-i="${i}">I checked, it's open</button>`:""}</div>${x.off?`<button type="button" class="qgo qoff" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button>`:`<button type="button" class="qgo" data-i="${i}" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button>`}</div>`).join("");
@@ -1608,8 +1608,8 @@ function renderQuick(){
     h=waterChips()+h;
   }
   if(quick==="tables"){
-    if(!tabSel.size||tabSel.has("outside")) if(!TABLES.some(t=>t.io==="outside")) h+=`<p class="qhint">Outdoor table locations are coming soon. Know where there are tables or benches outside? <a href="#suggest" onclick="openSuggest('Tables or benches');return false;">Tell Joyce</a>.</p>`;
-    h=`<p class="qhint" style="color:var(--ink)"><b>🪑 Tables and places to sit</b></p>`+tableChips()+h+`<p class="qhint">For more places to sit and study: <a href="#" data-go2="q:study">See Places to study</a></p>`;
+    h+=`<p class="qhint">More indoor tables, outdoor tables and benches are coming soon. Know where some are? <a href="#suggest" onclick="openSuggest('Tables or benches');return false;">Tell Joyce</a>.</p>`;
+    h=`<p class="qhint" style="color:var(--ink)"><b>🪑 Tables, benches and places to sit</b></p>`+tableChips()+h+`<p class="qhint">For more places to sit and study: <a href="#" data-go2="q:study">See Places to study</a></p>`;
   }
   if(quick==="restroom"){
     const missing=RTYPES.filter(([k])=>(!restSel.size||restSel.has(k)) && !RESTROOMS.some(r=>r.g===k)).map(x=>x[1]);
@@ -3229,7 +3229,7 @@ const GO_LINKS=[["🛡️ Campus Security","Phone, safety app and safety links",
  ["🌊 Lake Merritt: places to see","Places around the lake","merritt lake merritt lake","pq:Lake Merritt"],
  ["🏛️ Museums near Laney","Places to see","museum museums omca aamlo","pq:Museum"],
  ["🏮 Chinatown: places to see","Places to see","chinatown china town","pq:Chinatown"],
- ["🪑 Tables and places to sit","Inside and outside, closest first","table tables seat seats seating sit chair chairs bench benches picnic","q:tables"],
+ ["🪑 Tables, benches and places to sit","Inside and outside, closest first","table tables seat seats seating sit chair chairs bench benches picnic","q:tables"],
  ["☕ Coffee and food","Open Food & water","coffee cafe tea snack snacks eat","q:food"]];
 GO_LINKS.forEach(([l,sub,t,go])=>SEARCH.push({k:"g",label:l,sub,go,txt:norm(l+" "+t)}));
 if(typeof STAFF!=="undefined") STAFF.forEach(x=>{ const r=x[1][0]; SEARCH.push({k:"person",label:"👥 "+psName(x[0]),sub:[r[0],r[1]].filter(Boolean).join(" · "),name:x[0],txt:norm(x[0]+" "+psName(x[0]))}); });
@@ -3411,7 +3411,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-21T10:53:59";
+const PAGE_VERSION="2026-12-21T10:56:30";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
