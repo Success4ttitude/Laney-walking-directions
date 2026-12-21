@@ -418,7 +418,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 21, 2026, 3:22 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 21, 2026, 3:24 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3516,7 +3516,7 @@ ${walkTime>20?"":liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+wal
   bindPlaces(pn); bindUs(pn);
   pn.querySelectorAll(".goala").forEach(a=>{ a.addEventListener("click",ev=>{ ev.preventDefault(); backHere(); placeGrp="ala"; placeQ=""; renderBreak(pn); pn.scrollIntoView({block:"start"}); }); });
   pn.querySelectorAll(".gobus").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); backHere(); const b=document.querySelector('[data-q="bus"]'); if(!b) return; if(b.getAttribute("aria-expanded")!=="true") b.click(); setTimeout(()=>{ const c=[...document.querySelectorAll(a.dataset.go==="peralta"?".qitem":".plcard")].find(x=>(a.dataset.go==="peralta"?/Peralta Shuttle stop/i:/water shuttle to Alameda/i).test(x.textContent)); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },400); }));
-  pn.querySelectorAll("[data-goplace]").forEach(b=>b.addEventListener("click",ev=>{ ev.preventDefault(); const k=NEARBY.findIndex(p=>p.n===b.dataset.goplace); const y=window.scrollY, gi=[...pn.querySelectorAll("[data-goplace]")].indexOf(b), from=breakKind; plForce=b.dataset.goplace; breakKind="places"; { const x=NEARBY[k], g=x?placeGroup(x):""; placeGrp=(g==="lm"||(x&&(x.lm||x.alaLm)))?"lm":(g==="mh"?"mh":g==="faith"?"faith":"all"); if(g==="faith"){ faithDen="all"; faithDen2="all"; } lmKind="all"; plOnly=(g==="go")?x.n:""; } placeQ=""; renderBreak(pn); const c=pn.querySelector("#pl"+k); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); showBackBtn(pn,y,gi,from); }));
+  pn.querySelectorAll("[data-goplace]").forEach(b=>b.addEventListener("click",ev=>{ ev.preventDefault(); const k=NEARBY.findIndex(p=>p.n===b.dataset.goplace); const y=window.scrollY, gi=[...pn.querySelectorAll("[data-goplace]")].indexOf(b), from=breakKind; plForce=b.dataset.goplace; breakKind="places"; { const x=NEARBY[k], g=x?placeGroup(x):""; placeGrp=(g==="pp")?"pp":(g==="lm"||(x&&(x.lm||x.alaLm)))?"lm":(g==="mh"?"mh":g==="faith"?"faith":"all"); if(g==="faith"){ faithDen="all"; faithDen2="all"; } if(g==="pp") ppKind="all"; lmKind="all"; plOnly=(g==="go"||g==="pp")?x.n:""; } placeQ=""; renderBreak(pn); const c=pn.querySelector("#pl"+k); if(c){ c.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>{ const c2=pn.querySelector("#pl"+k); if(c2) c2.scrollIntoView({block:"start"}); },600); } showBackBtn(pn,y,gi,from); }));
   { const pk=pn.querySelector("#plPick"); if(pk) pk.addEventListener("change",()=>{ plOnly=pk.value; placeQ=""; renderBreak(pn); setTimeout(()=>{ const c=pn.querySelector(".plcard"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },200); }); }
   { const sa=pn.querySelector("#plShowAll"); if(sa) sa.addEventListener("click",()=>{ plOnly=""; renderBreak(pn); }); }
   pn.querySelectorAll("[data-plfree]").forEach(b=>b.addEventListener("click",()=>{ plFree=!plFree; renderBreak(pn); }));
@@ -3793,7 +3793,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-21T15:22:59";
+const PAGE_VERSION="2026-12-21T15:24:36";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
