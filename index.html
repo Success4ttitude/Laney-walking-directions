@@ -453,7 +453,7 @@
           <div class="qd" id="locMsg">Your location stays on your phone. It isn't sent to anyone.</div>
           <div id="locMark" hidden><input id="locLabel" class="sin" placeholder="Where are you standing? (e.g. G Building front door)"><div class="btns"><a class="btn ghost" id="locSend" href="#">Mark this spot (email to Joyce)</a></div></div>
         </div>
-        <div class="search"><input id="fromQ" class="q" type="search" placeholder="Type a place, office or room (e.g. MESA, G209, parking)" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="fromSugg"><div class="sugg" id="fromSugg" role="listbox"></div></div>
+        <div class="search"><input id="fromQ" class="q" type="search" placeholder="Type a place, office or room" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="fromSugg"><div class="sugg" id="fromSugg" role="listbox"></div></div>
         <div class="or">or choose from the list</div>
         <select id="from"></select>
         <div class="roompick"><select id="fromLetter" aria-label="Room: building letter"></select><select id="fromRoomSel" aria-label="Room number" disabled><option value="">Room #</option></select></div>
@@ -465,7 +465,8 @@
     <div style="height:10px" id="fromGap" hidden></div>
     <div class="field">
       <label><span class="dot" style="background:#ff2bd6;box-shadow:0 0 6px #ff2bd6"></span>Where do you want to go?</label>
-      <div class="search"><input id="toQ" class="q" type="search" placeholder="Type a place, office or room (e.g. financial aid, B203, library)" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="toSugg"><div class="sugg" id="toSugg" role="listbox"></div></div>
+      <div class="search"><input id="toQ" class="q" type="search" placeholder="Type a place, office or room" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="toSugg"><div class="sugg" id="toSugg" role="listbox"></div></div>
+        <div class="qhint" style="margin:4px 0 0">For example: Financial Aid, B-203 or Library</div>
         <div class="or">or choose from the list</div>
         <select id="to"></select>
       <div class="roompick"><select id="toLetter" aria-label="Room: building letter"></select><select id="toRoomSel" aria-label="Room number" disabled><option value="">Room #</option></select></div>
@@ -481,6 +482,7 @@
       <button type="button" class="qbtn" data-q="bus" aria-expanded="false"><span>🚌 🚇 🚐 ⛴️</span>Bus, BART, shuttle, ferry</button>
       <button type="button" class="qbtn" data-q="study" aria-expanded="false"><span>📖</span>Places to study</button>
       <button type="button" class="qbtn" data-q="restroom" aria-expanded="false"><span>🚻</span>Need a restroom?</button>
+      <button type="button" class="qbtn" data-q="campus" aria-expanded="false"><span>🏫 👥 📚</span>Offices, people & classes</button>
       <button type="button" class="qbtn" data-q="apps" aria-expanded="false"><span>🚶 🎮 💬 📰 🗓️ 📍 <i class="dykbadge">DYK</i></span>Take a break</button>
     </div>
     <div id="qpanel"></div>
@@ -1538,7 +1540,7 @@ function renderQuick(){
   { const qm=document.getElementById("qmissing"); if(qm) qm.style.display = quick==="apps" ? "none" : ""; }
   if(!quick){ pn.innerHTML=""; return; }
   const f=fromSel.value.split("~")[0];
-  if(quick==="apps"){ renderBreak(pn); return; }
+  if(quick==="apps"||quick==="campus"){ if(quick==="campus"&&!["offices","people","classes"].includes(breakKind)) breakKind="offices"; renderBreak(pn); return; }
   if(quick==="study"){ pn.innerHTML=renderStudy(); listTools(pn,"study","Closest to Laney"); pn.querySelectorAll("[data-sgo]").forEach(b=>b.addEventListener("click",()=>evGo(STUDY[+b.dataset.sgo]))); pn.querySelectorAll("[data-site]").forEach(b=>b.addEventListener("click",()=>{ siteSel=b.dataset.site; renderQuick(); })); markElevators(pn,{}); return; }
   if(quick==="restroom" && !RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).length){
     const label=restSel.size?[...restSel].map(k=>RTYPES.find(x=>x[0]===k)[1]).join(" or ")+" restroom":"Restroom";
@@ -3027,6 +3029,7 @@ function showBackBtn(pn,y,gi,from){ from=from==="dyk"?"dyk":"events"; let b=docu
   document.body.appendChild(b); }
 function renderBreak(pn){ { const ob=document.getElementById("backEv"); if(ob&&breakKind!=="places") ob.remove(); }
   let h=`<div class="breakpick" role="group" aria-label="Kind of break"><div class="bkrow"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}" aria-label="Take a walk" title="Take a walk"><span class="bki">🚶</span></button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}" aria-label="Play a game" title="Play a game"><span class="bki">🎮</span></button><button type="button" class="chip${breakKind==="quote"?" on":""}" data-bk="quote" aria-pressed="${breakKind==="quote"}" aria-label="A few kind words" title="A few kind words"><span class="bki">💬</span></button><button type="button" class="chip${breakKind==="news"?" on":""}" data-bk="news" aria-pressed="${breakKind==="news"}">📰 Laney news</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="events"?" on":""}" data-bk="events" aria-pressed="${breakKind==="events"}">🗓️ Events</button><button type="button" class="chip${breakKind==="dyk"?" on":""}" data-bk="dyk" aria-pressed="${breakKind==="dyk"}"><i class="dykbadge">DYK</i> Did you know?</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="checks"?" on":""}" data-bk="checks" aria-pressed="${breakKind==="checks"}">🛠️ ${JOYCE?"Joyce, let Claude know":"Help check these places"}</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="offices"?" on":""}" data-bk="offices" aria-pressed="${breakKind==="offices"}">🏫 Laney offices & buildings</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="people"?" on":""}" data-bk="people" aria-pressed="${breakKind==="people"}">👥 Find a person</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="classes"?" on":""}" data-bk="classes" aria-pressed="${breakKind==="classes"}">📚 Classes & programs</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="places"?" on":""}" data-bk="places" aria-pressed="${breakKind==="places"}">📍 Places to see & things to do</button></div></div>`;
+  if(quick==="campus") h=`<div class="breakpick" role="group" aria-label="Offices, people and classes">${[["offices","🏫 Laney offices & buildings"],["people","👥 Find a person"],["classes","📚 Classes & programs"]].map(([k,t])=>`<div class="bkrow"><button type="button" class="chip${breakKind===k?" on":""}" data-bk="${k}" aria-pressed="${breakKind===k}">${t}</button></div>`).join("")}</div>`;
   if(breakKind==="dyk") h+=renderDyk();
   if(breakKind==="set") h+=renderSettings();
   if(breakKind==="quote") h+=renderQuote();
@@ -3040,7 +3043,7 @@ function renderBreak(pn){ { const ob=document.getElementById("backEv"); if(ob&&b
   if(breakKind==="game") h+=document.getElementById("appsTpl").innerHTML;
   if(breakKind==="walk"){
     h+=`<p class="qhint" style="color:var(--ink)"><b>Where are you now?</b></p>
-      <div class="search"><input id="walkQ" class="q" type="search" placeholder="Type a place, office or room (e.g. MESA, G209, parking)" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="walkSugg" aria-label="Where are you now?" value="${currentLabel("from").replace(/"/g,"&quot;")}"><div class="sugg" id="walkSugg" role="listbox"></div></div>
+      <div class="search"><input id="walkQ" class="q" type="search" placeholder="Type a place, office or room" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="walkSugg" aria-label="Where are you now?" value="${currentLabel("from").replace(/"/g,"&quot;")}"><div class="sugg" id="walkSugg" role="listbox"></div></div>
       <div class="or">or choose from the list</div>
       <select id="walkFrom" aria-label="Where are you now? Choose from the list">${fromSel.innerHTML}</select>`;
     h+=`<p class="qhint" style="color:var(--ink)"><b>I have this many minutes:</b></p><div class="chips" role="group" aria-label="Minutes">${WALK_TIMES.map(([m])=>`<button type="button" class="chip${walkTime===m?" on":""}" data-wm="${m}" aria-pressed="${walkTime===m}">${WALK_LABEL(m)}</button>`).join("")}</div>${walkTime>20?`<p class="qhint" style="color:var(--ink)"><b>Add a meal?</b></p><div class="chips" role="group" aria-label="Meal">${MEALS.map(([m,l])=>`<button type="button" class="chip${walkMeal===m?" on":""}" data-wmeal="${m}" aria-pressed="${walkMeal===m}">${m?"🍴 ":""}${l}</button>`).join("")}</div>`:""}
