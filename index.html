@@ -342,7 +342,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 10:20 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 10:30 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1836,7 +1836,7 @@ function renderEvents(){
     const tAttr=x.d===tIso&&x.ek!=="a"?` data-t="${x.st}" data-e="${x.en}"`:"";
     const st=past?"open":evState(x);
     if(st==="fold"){ h+=`<div class="qitem evfolded"${tAttr}><div class="qi"><b>${x.n}</b><span class="qm">${fmt(x.d)}${x.tm?" · "+x.tm:""}</span>${evCtl(x,st)}</div></div>`; return; }
-    h+=`<div class="qitem${past?" evpast":""}"${tAttr}><div class="qi"><b>${paren2(x.n)}</b>${x.wh?`<span class="qm"><b class="flab">What:</b> ${x.wh}</span>`:""}<span class="qm"><b class="flab">When:</b> ${fmt(x.d)}${x.tm?"<br>"+(x.tml?`<a href="${x.tml}" target="_blank" rel="noopener">${x.tm}</a>`:x.tm):""}</span>${x.ek!=="a"&&/Oakland Public Library|AAMLO|African American Museum/.test((x.w||"")+x.n)&&libClosedDays().has(x.d)?`<span class="qm"><b>The library's own calendar says it's closed this day. Check before you go.</b></span>`:""}<span class="qm"><b class="flab">Where:</b> ${x.w}</span>${!past&&evCost(x)?`<span class="qm"><b class="flab">Cost:</b> ${evCost(x)}</span>`:""}${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}${x.links&&x.links.length?`<span class="lgap"></span>`:""}${(x.links||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}${past?"":evCtl(x,st)}</div>${past||x.ek==="p"?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
+    h+=`<div class="qitem${past?" evpast":""}"${tAttr}><div class="qi"><b>${paren2(x.n)}</b>${x.wh?`<span class="qm"><b class="flab">What:</b> ${x.wh}</span>`:""}<span class="qm"><b class="flab">When:</b> ${fmt(x.d)}${x.tm?"<br>"+(x.tml?`<a href="${x.tml}" target="_blank" rel="noopener">${x.tm}</a>`:x.tm):""}</span>${x.ek!=="a"&&/Oakland Public Library|AAMLO|African American Museum/.test((x.w||"")+x.n)&&libClosedDays().has(x.d)?`<span class="qm"><b>The library's own calendar says it's closed this day. Check before you go.</b></span>`:""}<span class="qm"><b class="flab">Where:</b> ${x.w}</span>${!past&&evCost(x)?`<span class="qm"><b class="flab">Cost:</b> ${evCost(x)}</span>`:""}${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}${x.links&&x.links.length?`<span class="lgap"></span>`:""}${(x.links||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}${past?"":`<span class="lgap"></span>`+reportLink("Laney directions: problem with event "+plainTx(x.n),"Event: "+plainTx(x.n)+"\nDate: "+plainTx(fmt(x.d))+"\n\nWhat's wrong (for example, date, time, place, cost, cancelled, or a broken link):\n\n")}${past?"":evCtl(x,st)}</div>${past||x.ek==="p"?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
   if(evDay&&!all.some(x=>x.d===evDay)) h+=`<p class="qhint">Nothing is listed for this day yet.</p>`;
   if(!lined) h+=`<div class="evtoday" id="evtodayline"><span>Today</span></div><p class="qhint">Nothing else is listed yet.</p>`;
   h+=`</div>`;
@@ -1868,8 +1868,11 @@ const sentLines=s=>String(s).replace(/(?<!\b(?:St|Ave|Dr|Mt|Jr|Sr|Mr|Mrs|Ms|vs|e
 function foodBody(x){
   const grp=(lab,lines,notes)=>lines&&lines.length?`<div class="fgrp">${lab?`<b class="flab">${lab}</b>${(lines.length>1||/lgap|<br>/.test(lines[0]||""))&&/hours/.test(lab)?"<br>":" "}`:""}${lines.length>1?lines.map(l=>`<span class="ln">${keepDates(l)}</span>`).join(""):keepDates(lines[0])}${(notes||[]).map(n=>`<div class="fnote">${keepDates(n)}</div>`).join("")}</div>`:"";
   return (x.faith?grp("Faith:",[x.faith+(x.den&&x.den!==x.faith?" ("+x.den+")":"")]):"")+grp("What:",x.d?[sentLines(x.d)]:[])+(x.gf?grp("Good for:",[x.gf]):"")+grp("Where:",[x.w],x.wn)+grp(x.faith?"Service times:":"Days and hours:",x.h||["Not listed yet."],(x.hn||[]).map(sentLines))+(x.sec||[]).filter(s=>!s[2]||s[2]>=new Date().toLocaleDateString("en-CA")).map(([lab,lines])=>`<div class="fgrp"><b class="flab">${lab}</b><ul class="secl">${lines.map(t=>`<li>${t}</li>`).join("")}</ul></div>`).join("")+(x.q?`<div class="fgrp fq">${x.q.replace(" Please let Joyce know","<br>Please let Joyce know")}</div>`:"")
-    +(x.l&&x.l.length?`<div class="fgrp">${x.l.map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(u)}</span><a href="${u}" target="_blank" rel="noopener">${t.length>32?t.replace(/ (\([^()]*\))$/,"<br>$1"):t}</a></span>`).join("")}</div>`:"");
+    +(x.l&&x.l.length?`<div class="fgrp">${x.l.map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(u)}</span><a href="${u}" target="_blank" rel="noopener">${t.length>32?t.replace(/ (\([^()]*\))$/,"<br>$1"):t}</a></span>`).join("")}</div>`:"")+reportHtml(x);
 }
+const plainTx=t=>String(t).replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&");
+const reportLink=(subj,body)=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">✉️</span><a href="mailto:${EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}">Report a problem with this card</a></span>`;
+const reportHtml=x=>`<div class="fgrp">${reportLink("Laney directions: problem with "+plainTx(x.n),"Place: "+plainTx(x.n)+"\n\nWhat's wrong (for example, hours, address, closed, or a broken link):\n\n")}</div>`;
 // Libraries and museum a few blocks from Laney (hours from each place's own website; check before you go)
 const NEARBY=[
   {"n": "Asian Health Services Main Dental Clinic", "ic": "🦷", "svc": "help", "w": "345 9th St, Suite 302<br>Chinatown, Oakland 94607<br>(about a 12 minute walk from Laney)", "d": "General dental care.", "h": ["Mon – Fri: 9 AM – 12:30 PM<br>and 1:30 – 5 PM", "Sat: 8:30 AM – 1 PM"], "gf": "dental care", "off": "345 9th St, Oakland, CA 94607", "hn": ["To book: (510) 986-6888", "Cost isn't listed on its dental page."], "l": [["Asian Health Services dental<br>(its own page)", "https://asianhealthservices.org/dental-services-2/"]], "q": "If anything has changed,<br>please let Joyce know."},
@@ -2896,7 +2899,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T22:20:00";
+const PAGE_VERSION="2026-12-20T22:30:33";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
