@@ -2542,7 +2542,7 @@ function renderSettings(){
   const faiths=[...new Set(usFaithPlaces().map(p=>p.faith))].sort();
   const tabs=[["cost","Cost"],["ages","Ages"],["laney","Laney"],["faith","Faith"],["screen","Dark mode"]];
   const T=usTab;
-  return `<div class="factcard"><p style="margin:0 0 4px"><b>⚙️ Your settings</b></p><p class="qhint" style="margin:0">Saved only in this browser.<br>Change them anytime.<br>Tap a button to see that setting.<br>A dot means you changed something<br>in that section.</p>
+  return `<div class="factcard"><p style="margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px"><b>⚙️ Your settings</b><button type="button" class="qgo" data-usclose="1" style="min-height:36px">✕ Close</button></p><p class="qhint" style="margin:0">Saved only in this browser.<br>Change them anytime.<br>Tap a button to see that setting.<br>A dot means you changed something<br>in that section.</p>
   <div class="chips" style="margin-top:10px">${tabs.map(([k,l])=>`<button type="button" class="chip${T===k?" on":""}" data-ustab="${k}" aria-pressed="${T===k}" style="margin:3px 4px 3px 0">${l}${usChanged(k)?" •":""}</button>`).join("")}</div>
   <div style="${T==="cost"?"":"display:none"}"><p class="qhint" style="margin:10px 0 0">To start, everything is shown.</p>${usChanged("cost")?`<p style="margin:6px 0 0"><button type="button" class="linkbtn" data-usreset="cost">Put this section back how it started</button></p>`:""}
   <p style="margin:14px 0 4px"><b>Cost</b><br>Show things that are:</p>${usChip(US.cost.free,'data-us="cost:free"',"Free")}${usChip(US.cost.nl,'data-us="cost:nl"',"Cost not listed")}${usChip(US.cost.cl,'data-us="cost:cl"',"Cost listed")}
@@ -2557,7 +2557,8 @@ function renderSettings(){
   <p class="qhint" style="margin:6px 0 0">Service times for worship services are only shown on each place's card.</p>
   <p style="margin:10px 0 4px">${usChip(US.hideFaithBtn,'data-us="hideFaithBtn"',"Hide the Faith button in Places to see")}</p></div>
   <div style="${T==="screen"?"":"display:none"}"><p class="qhint" style="margin:10px 0 0">To start, this app matches your iPhone's<br>Light or Dark setting.</p>${usChanged("screen")?`<p style="margin:6px 0 0"><button type="button" class="linkbtn" data-usreset="screen">Put this section back how it started</button></p>`:""}<p style="margin:14px 0 4px"><b>Dark mode</b></p>${usChip(US.theme!=="light"&&US.theme!=="dark",'data-us="theme:auto"',"Match my iPhone")}${usChip(US.theme==="light",'data-us="theme:light"',"Always light")}${usChip(US.theme==="dark",'data-us="theme:dark"',"Always dark")}<p class="qhint" style="margin:6px 0 0">The maps keep their usual colors.</p></div>
-  <p class="qhint" style="margin:12px 0 0">To change these later, tap ⚙️ Your settings at the top of this app.</p></div>`; }
+  <p class="qhint" style="margin:12px 0 0">To change these later, tap ⚙️ Your settings at the top of this app.</p><p style="margin:12px 0 0"><button type="button" class="btn ghost" data-usclose="1">Close settings</button></p></div>`; }
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-usclose]"); if(!b) return; ev.preventDefault(); quick=""; renderQuick(); window.scrollTo({top:0,behavior:"smooth"}); });
 function usClick(v){ const [k,a]=v.split(":");
   if(k==="cost") US.cost[a]=US.cost[a]?0:1; else if(k==="age") US.age[a]=US.age[a]?0:1; else if(k==="ageWords") US.ageWords=US.ageWords?0:1;
   else if(k==="laney") US.laney=a; else if(k==="fPlaces") US.fPlaces=+a; else if(k==="fEvents") US.fEvents=+a; else if(k==="theme") US.theme=a; else if(k==="hideFaithBtn") US.hideFaithBtn=US.hideFaithBtn?0:1;
@@ -2974,7 +2975,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T22:41:10";
+const PAGE_VERSION="2026-12-20T22:41:52";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
