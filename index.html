@@ -415,7 +415,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 10:59 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 11:11 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2977,7 +2977,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T22:59:02";
+const PAGE_VERSION="2026-12-20T23:11:04";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -3044,7 +3044,7 @@ function floorMove(b,n){   // n = floor number; returns how to get there from th
 }
 
 // Destination first: show the place, then ask where the person is
-let fromOpen=false;
+let fromOpen=false, REMEMBERED=false;
 function showFromRow(){ fromOpen=true; const r=document.getElementById("fromRow"), g=document.getElementById("fromGap"); if(r) r.hidden=false; if(g) g.hidden=false; }
 function destHtml(t,office,floor,oroom,tr){
   const nm=office||PL[t].n, bld=PL[t].n;
@@ -3062,7 +3062,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   showFromRow(); const card=document.getElementById("pickCard"); if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
   if(k==="type"){ setTimeout(()=>{ const q=document.getElementById("fromQ"); if(q) q.focus(); },350); }
   if(k==="loc"){ const lb=document.getElementById("locBox"), g=document.getElementById("locGo"); if(lb) lb.hidden=false; if(g&&!g.hidden&&!g.disabled) g.click(); } });
-function update(){
+// A start remembered from an earlier visit stays out of the top box; it's shown above the directions with a Change link
+function startLine(){ const res=document.getElementById("result"), row=document.getElementById("fromRow");
+  if(!res||res.hidden||!row||!row.hidden||!fromSel.value||res.querySelector(".startline")) return;
+  const d=document.createElement("p"); d.className="startline"; d.style.cssText="margin:0 0 10px;font-size:15px";
+  d.innerHTML=`Starting from <b>${currentLabel("from")}</b>. <button type="button" class="linkbtn" data-start="type">Change</button>`; res.prepend(d); }
+function update(){ _update(); try{ startLine(); }catch(e){} }
+function _update(){
   try{ document.getElementById("mapBack").innerHTML=""; }catch(e){}
   try{ if(!MODE && fromSel.value && toSel.value) setMode("type",false); }catch(e){}
   try{ renderQR(); }catch(e){}
@@ -3079,7 +3085,7 @@ function update(){
   document.getElementById("mail").href=mailHref(f,t,office,false,fromName);
   try{ if(f) localStorage.setItem("laney_from",f); }catch(e){}
   const res=document.getElementById("result");
-  if(f) showFromRow();
+  if(f && !REMEMBERED) showFromRow();
   res.hidden=!t;
   // A closed place (like the Peralta Student Health Clinic): show its card, but no walking directions to it
   if(t && opt && NO_DIR_FACT.includes(opt.dataset.office)){
@@ -3312,7 +3318,7 @@ window.addEventListener("hashchange",()=>{ readHash(); update(); });
   const q=new URLSearchParams(location.search);
   let f=q.get("from"), t=q.get("to");
   if(readHash()){ update(); return; }
-  if(!f){ try{ f=localStorage.getItem("laney_from"); }catch(e){} }
+  if(!f){ try{ f=localStorage.getItem("laney_from"); if(f) REMEMBERED=true; }catch(e){} }
   if(f && PL[f]) fromSel.value=f;
   else if(f && parseRoom(f) && !parseRoom(f).bad){ document.getElementById("fromRoom").value=f; setRoom("from"); }
   if(t && PL[t]) toSel.value=t;
