@@ -35,6 +35,7 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
   label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:2px 0 5px}
   .row{display:flex;gap:8px;align-items:flex-end}
+  #fromRow[hidden],#fromGap[hidden]{display:none}
   .row .field{flex:1;min-width:0}
   select{width:100%;font-size:16px;padding:11px 10px;border-radius:10px;border:1px solid #cfc8b8;background:#fff;color:var(--ink)}
   .roompick{display:flex;gap:6px;margin-top:6px}.roompick select{flex:1;font-size:15px;padding:9px 8px}.roompick select:first-child{flex:1.4}
@@ -414,7 +415,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 10:52 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 10:59 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -485,7 +486,7 @@
     <span class="missing" id="qmissing" style="margin-top:10px">Do you know where something is that's not listed? <a href="#suggest" onclick="openSuggest();return false;">Suggest a location</a></span>
   </div>
 
-  <div class="card" id="result"><div class="empty">Choose where you want to go above.</div></div>
+  <div class="card" id="result" hidden><div class="empty">Choose where you want to go above.</div></div>
 
   <div class="card mapwrap" id="mapCard">
     <div class="mapbox">
@@ -536,7 +537,7 @@
     <div class="qrwhat" id="qrwhat"></div>
     <div class="addr" id="qrlink"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" id="copylink" type="button">Copy link</button></div>
-    <p class="tip"><b>Keep it on your Home Screen:</b> open the link in Safari (iPhone) or Chrome (Android), tap Share or the ⋮ menu, then choose <b>Add to Home Screen</b>. It will open like an app.<br><b>Post it on campus:</b> pick "Start from here" with a room or building chosen under "I'm at", then press and hold the QR to save it and print it. Anyone who scans it starts at that spot.</p>
+    <p class="tip"><b>Keep it on your Home Screen:</b> open the link in Safari (iPhone) or Chrome (Android), tap Share or the ⋮ menu, then choose <b>Add to Home Screen</b>. It will open like an app.<br><b>Post it on campus:</b> pick "Start from here" after you choose where you are, then press and hold the QR to save it and print it. Anyone who scans it starts at that spot.</p>
   </div>
 
   <div class="card" id="feedback">
@@ -2976,7 +2977,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T22:52:01";
+const PAGE_VERSION="2026-12-20T22:59:02";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -3079,6 +3080,11 @@ function update(){
   try{ if(f) localStorage.setItem("laney_from",f); }catch(e){}
   const res=document.getElementById("result");
   if(f) showFromRow();
+  res.hidden=!t;
+  // A closed place (like the Peralta Student Health Clinic): show its card, but no walking directions to it
+  if(t && opt && NO_DIR_FACT.includes(opt.dataset.office)){
+    res.innerHTML=destHtml(t,office,floor,oroom,tr)+dykHtml(opt,t,tr).replace('<details class="dyk">','<details class="dyk" open>');
+    markElevators(res); drawMap(null,f,null); return; }
   if(!f||!t){
     res.innerHTML = t ? destHtml(t,office,floor,oroom,tr)+dykHtml(opt,t,tr).replace('<details class="dyk">','<details class="dyk" open>')+startChooser()+navHtml(t)
                       : `<div class="empty">Choose where you want to go above.</div>`;
@@ -3131,6 +3137,8 @@ function update(){
     const flMain=fl.split(",")[0], flRest=fl.includes(",")?fl.slice(fl.indexOf(",")+1).trim():"";
     last.d = (fl && !/floor|level/i.test(fl) ? `Go to ${/^(Building|Eagle Village)/.test(flMain)?"":"the "}${flMain}` : fl && !/^1st|^lower|^main/.test(fl) ? `Go up to the ${flMain.replace(/ \(.*\)/,"")} (stairs or elevator)` : (fl?(/^main/.test(fl)?"Go inside; it's on the main floor":`Stay on the ${flMain}`):"Go inside")) + (oroom?` and look for room ${fmtRoom(oroom)}.`:` and look for ${office}${flRest?", "+flRest.replace(/\.$/,""):""}.`)
       + (/Room \d+/.test(fl)?" "+fl.match(/Room \d+/)[0]+".":"");
+    const rf=/^Room ([^,]+), (\d\w* floor)$/.exec(fl); if(rf) last.d=`Go up to the ${rf[2]} and look for Room ${rf[1]}.`;
+    const rf2=/^Room (\S+) on the (.+), and the (.+)$/.exec(fl); if(rf2) last.d=`${office} are in Room ${rf2[1]} on the ${rf2[2]}, and on the ${rf2[3]}.`;
     if(!fl && !oroom && PL[t].g==="o" && office===PL[t].n) last.d="";
     if(fl && !/floor|level/i.test(fl) && /\.\s/.test(fl)) last.d=`Go inside. ${fl.replace(/\.?$/,".")}`;
     if(/^main/.test(fl)) last.d=`Go inside. The ${office.replace(/^Library /,"")} is on the main floor, where you enter.`; }
