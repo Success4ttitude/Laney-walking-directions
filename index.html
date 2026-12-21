@@ -342,7 +342,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 10:06 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 10:08 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2340,7 +2340,9 @@ const CHECKS=[
  ["1400 Bar &amp; Grill (Croll Building):<br>Do you have to be 21 to go in?","1400 Webster St, Alameda 94501",37.7716,-122.2766],
  ["Alameda Naval Air Museum:<br>Posted days and hours?","Building 77, 2151 Ferry Point, Alameda 94501",37.78,-122.296],
  ["China Clipper and railroad markers:<br>Are both state markers still in place?","950 W Mall Square, Alameda 94501",37.7868,-122.3027],
- ["Alameda historic signs:<br>Which of the 15 signs are still up?<br>(Webster St and Park St)","Webster St and Park St, Alameda 94501",37.77,-122.26]];
+ ["Alameda historic signs:<br>Which of the 15 signs are still up?<br>(Webster St and Park St)","Webster St and Park St, Alameda 94501",37.77,-122.26],
+ ["Heritage Property #80:<br>Is the building on the city's list at 295 MacArthur Blvd or at 369 MacArthur Blvd?<br>(Compare with the photo on the city's Heritage Properties page.)","295 MacArthur Blvd, Oakland 94610",37.81452,-122.25169],
+ ["Sheffield Village:<br>Are the Foothill Blvd addresses there numbered 11810 to 11848?","Foothill Blvd at Sheffield Village, Oakland 94605",37.7700,-122.1430]];
 let chkDone={}; try{ chkDone=JSON.parse(localStorage.getItem("laney_checks")||"{}"); }catch(e){}
 let chkPick=null;
 function chkDist(c,lat,lng){ return Math.hypot((c[2]-lat)*111132,(c[3]-lng)*88000); }
@@ -2894,7 +2896,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T22:06:29";
+const PAGE_VERSION="2026-12-20T22:08:51";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
