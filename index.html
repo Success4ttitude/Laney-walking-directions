@@ -415,7 +415,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 11:24 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 11:26 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2433,7 +2433,7 @@ function renderChecks(){
   if(chkPick!=null){ const c=CHECKS[chkPick];
     h+=`<div class="walkcard"><div class="wk1"><b>${c[0]}</b></div><p class="wk2">${c[1]}</p>
       <textarea id="chkNote" class="sin" rows="3" placeholder="What did you find?"></textarea>
-      <div class="btns"><button type="button" class="btn" id="chkCopy">${JOYCE?"Copy for Claude":"Tell Joyce"}</button><button type="button" class="btn ghost" data-maps="${c[1]}, Oakland, CA" data-label="this spot">Open in Maps</button><button type="button" class="btn ghost" id="chkDone">Mark done</button></div>
+      <div class="btns"><button type="button" class="btn" id="chkCopy">${JOYCE?"Copy for Claude":"Tell Joyce"}</button><button type="button" class="btn ghost" data-maps="${/\b9\d{4}\b/.test(c[1])?c[1]:c[1]+", Oakland, CA"}" data-label="this spot">Open in Maps</button><button type="button" class="btn ghost" id="chkDone">Mark done</button></div>
       ${JOYCE?`<p class="qhint">"Copy for Claude" copies your note so you can paste it into our chat.</p>`:""}</div>`; }
   h+=`<details style="margin-top:10px"><summary>See the whole list</summary>${CHECKS.map((c,i)=>`<p class="wk2">${chkDone[i]?"✅":"⬜"} <a href="#" data-chk="${i}">${c[0]}</a></p>`).join("")}</details><div class="chkask"><b>Have a question about a place?</b><br>Send it to Joyce, and she can add it to this list.<br><button type="button" class="btn ghost" id="chkAsk" style="margin-top:8px">Send a question</button></div>`;
   return h;
@@ -2978,7 +2978,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T23:24:49";
+const PAGE_VERSION="2026-12-20T23:26:55";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
