@@ -414,7 +414,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 10:34 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 10:36 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2470,7 +2470,7 @@ function placeMatches(){ if(plOnly){ const o=NEARBY.find(x=>x.n===plOnly); if(o)
   const dMe=x=>plMe&&x.ll?Math.hypot((x.ll[0]-plMe[0])*69.05,(x.ll[1]-plMe[1])*69.05*Math.cos(plMe[0]*Math.PI/180)):999;
   return L.slice().sort((a,b)=>placeSort==="den"?(faithKey(a)||"").localeCompare(faithKey(b)||"")||plName(a).localeCompare(plName(b)):placeSort==="me"&&plMe?(dMe(a)-dMe(b)):placeSort==="near"?(plWalk(a)-plWalk(b))||plName(a).localeCompare(plName(b)):placeSort==="num"?(lmSortNo(a)-lmSortNo(b))||plName(a).localeCompare(plName(b)):plName(a).localeCompare(plName(b))); }
 let plMe=null;
-function placeListHtml(){ const L=placeMatches(); let last=null; return (plOnly?`<div class="btns"><button type="button" class="btn ghost" id="plShowAll">← Show all places</button></div>`:"")+(L.length?L.map(x=>{ let hd=""; if(placeGrp==="faith"&&placeSort==="den"&&faithKey(x)!==last){ last=faithKey(x); hd=`<p class="qhint sechead">${last}</p>`; } return hd+nearCard(x,L.length===1); }).join(""):`<p class="qhint">No places match "${placeQ.replace(/</g,"&lt;")}". Try a different word.</p>`); }
+function placeListHtml(){ const L=placeMatches(); let last=null; return (plOnly?`<div class="btns"><button type="button" class="btn ghost" id="plShowAll">← Show all places</button></div>`:"")+(L.length?L.map(x=>{ let hd=""; if(placeGrp==="faith"&&placeSort==="den"&&faithKey(x)!==last){ last=faithKey(x); hd=`<p class="qhint sechead">${last}</p>`; } return hd+nearCard(x,true); }).join(""):`<p class="qhint">No places match "${placeQ.replace(/</g,"&lt;")}". Try a different word.</p>`); }
 function bindPlaces(pn){ const inp=pn.querySelector("#plQ"), sug=pn.querySelector("#plSug"), list=pn.querySelector("#plList"); if(!inp) return;
   const showSug=()=>{ const q=placeQ.trim().toLowerCase(); if(!q){ sug.innerHTML=""; return; } const M=placeMatches().slice(0,6);
     sug.innerHTML=M.length?`<p class="plsughead">Did you mean:</p>`+M.map(x=>`<button type="button" class="plsugi" data-plgo="${NEARBY.indexOf(x)}">${x.ic||""} ${x.n}</button>`).join(""):"";
@@ -2974,7 +2974,7 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>set
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T22:34:01";
+const PAGE_VERSION="2026-12-20T22:36:02";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
