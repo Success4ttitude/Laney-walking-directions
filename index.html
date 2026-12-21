@@ -415,7 +415,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 20, 2026, 11:23 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 20, 2026, 11:24 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1566,7 +1566,7 @@ function renderQuick(){
     if(spotTab==="open") items.splice(0,items.length,...items.filter(x=>!x.closed)); }
   const dtxt=x=>x.dist==null?"":x.dist===0?(quick==="restroom"||quick==="water"?"In this building":"You're here"):`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
   let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:nameOf(f)}.</p>`
-            : `<p class="qhint">Pick where you are ("I'm at") above to sort these by closest.</p>`;
+            : `<p class="qhint">To sort these by closest, tell this app where you are.</p><div class="btns" style="margin:0 0 8px"><button type="button" class="btn ghost" data-start="type">Tell this app where you are</button></div>`;
   h=tabs+h;
   if(kindQ && spotTab==="open" && !items.length) h+=`<p class="qhint">All of these have been reported closed. Check the All tab.</p>`;
   h+=items.map((x,i)=>`<div class="qitem">${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${x.closed?`<span class="closedtag">Reported closed</span>`:""}${quick==="food"?foodBody(x):(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's"," <span class='lgap'></span>If it's")}</span>`:""}`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See times and how to ride</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div>${x.closed?`<button type="button" class="btn ghost reopen" data-open="${x.key}" data-i="${i}">I checked, it's open</button>`:""}</div>${x.off?`<button type="button" class="qgo qoff" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button>`:`<button type="button" class="qgo" data-i="${i}" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button>`}</div>`).join("");
@@ -2978,7 +2978,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-20T23:23:47";
+const PAGE_VERSION="2026-12-20T23:24:49";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
