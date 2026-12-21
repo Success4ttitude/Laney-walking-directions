@@ -1867,7 +1867,7 @@ function acadDays(x){
 let evDay="", evMon=null, evQ="";
 const evQs=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const evMatch=x=>{ const q=evQ.trim().toLowerCase(); if(!q) return true; const t=((x.n||"")+" "+(x.wh||"")+" "+(x.w||"")+" "+(x.tm||"")+" "+(x.cost||"")).replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").toLowerCase(); return q.split(/\s+/).every(w=>t.includes(w)); };
-function renderEvents(){
+function renderEvents(){ EVCAL=[];
   const now=new Date(); const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const fmt=d=>evDate(d).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
   const sub=encodeURIComponent("Events: something to add or no longer happening");
@@ -1911,7 +1911,7 @@ function renderEvents(){
     const tAttr=x.d===tIso&&x.ek!=="a"?` data-t="${x.st}" data-e="${x.en}"`:"";
     const st=past?"open":evState(x);
     if(st==="fold"){ h+=`<div class="qitem evfolded"${tAttr}><div class="qi"><b>${x.n}</b><span class="qm">${fmt(x.d)}${x.tm?" · "+x.tm:""}</span>${evCtl(x,st)}</div></div>`; return; }
-    h+=`<div class="qitem${past?" evpast":""}"${tAttr}><div class="qi"><b>${paren2(x.n)}</b>${x.wh?`<span class="qm"><b class="flab">What:</b> ${x.wh}</span>`:""}<span class="qm"><b class="flab">When:</b> ${fmt(x.d)}${x.tm?"<br>"+(x.tml?`<a href="${x.tml}" target="_blank" rel="noopener">${x.tm}</a>`:x.tm):""}</span>${x.ek!=="a"&&/Oakland Public Library|AAMLO|African American Museum/.test((x.w||"")+x.n)&&libClosedDays().has(x.d)?`<span class="qm"><b>The library's own calendar says it's closed this day. Check before you go.</b></span>`:""}<span class="qm"><b class="flab">Where:</b> ${x.w}</span>${!past&&evCost(x)?`<span class="qm"><b class="flab">Cost:</b> ${evCost(x)}</span>`:""}${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}${x.links&&x.links.length?`<span class="lgap"></span>`:""}${(x.links||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}${past?"":`<span class="lgap"></span>`+reportLink("Laney directions: problem with event "+plainTx(x.n),"Event: "+plainTx(x.n)+"\nDate: "+plainTx(fmt(x.d))+"\n\nWhat's wrong (for example, date, time, place, cost, cancelled, or a broken link):\n\n")}${past?"":evCtl(x,st)}</div>${past||x.ek==="p"?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
+    h+=`<div class="qitem${past?" evpast":""}"${tAttr}><div class="qi"><b>${paren2(x.n)}</b>${x.wh?`<span class="qm"><b class="flab">What:</b> ${x.wh}</span>`:""}<span class="qm"><b class="flab">When:</b> ${fmt(x.d)}${x.tm?"<br>"+(x.tml?`<a href="${x.tml}" target="_blank" rel="noopener">${x.tm}</a>`:x.tm):""}</span>${x.ek!=="a"&&/Oakland Public Library|AAMLO|African American Museum/.test((x.w||"")+x.n)&&libClosedDays().has(x.d)?`<span class="qm"><b>The library's own calendar says it's closed this day. Check before you go.</b></span>`:""}<span class="qm"><b class="flab">Where:</b> ${x.w}</span>${!past&&evCost(x)?`<span class="qm"><b class="flab">Cost:</b> ${evCost(x)}</span>`:""}${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}${x.links&&x.links.length?`<span class="lgap"></span>`:""}${(x.links||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}${past?"":`<span class="lgap"></span>`+calLink(x)+reportLink("Laney directions: problem with event "+plainTx(x.n),"Event: "+plainTx(x.n)+"\nDate: "+plainTx(fmt(x.d))+"\n\nWhat's wrong (for example, date, time, place, cost, cancelled, or a broken link):\n\n")}${past?"":evCtl(x,st)}</div>${past||x.ek==="p"?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
   if(evDay&&!all.some(x=>x.d===evDay)) h+=`<p class="qhint">Nothing is listed for this day yet.</p>`;
   if(!lined) h+=`<div class="evtoday" id="evtodayline"><span>Today</span></div><p class="qhint">Nothing else is listed yet.</p>`;
   h+=`</div>`;
@@ -1946,6 +1946,25 @@ function foodBody(x){
     +(x.l&&x.l.length?`<div class="fgrp">${x.l.map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(u)}</span><a href="${u}" target="_blank" rel="noopener">${t.length>32?t.replace(/ (\([^()]*\))$/,"<br>$1"):t}</a></span>`).join("")}</div>`:"")+(x.nolink&&!(x.l&&x.l.length)?`<div class="fgrp qhint">${x.nolink}</div>`:"")+reportHtml(x);
 }
 const plainTx=t=>String(t).replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&");
+// "Add to my calendar": makes a calendar file for one event; the phone's calendar app opens it
+let EVCAL=[];
+const calLink=x=>{ EVCAL.push(x); return `<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">📅</span><a href="#" data-evcal="${EVCAL.length-1}">Add to my calendar</a></span>`; };
+function evIcs(x){
+  const tx=t=>String(t||"").replace(/<br\s*\/?>/gi,", ").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/\s+/g," ").replace(/ ,/g,",").trim();
+  const esc=t=>tx(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,");
+  const ymd=iso=>iso.replace(/-/g,""), hm=m=>String(Math.floor(m/60)).padStart(2,"0")+String(m%60).padStart(2,"0")+"00";
+  const st=evStart(x); let L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Laney walking directions//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+ymd(x.d)+"-"+Math.random().toString(36).slice(2)+"@laney-walking-directions","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")];
+  if(st<0||st>=1440){ const nx=new Date(evDate(x.e||x.d)); nx.setDate(nx.getDate()+1); L.push("DTSTART;VALUE=DATE:"+ymd(x.d),"DTEND;VALUE=DATE:"+ymd(isoDay(nx))); }
+  else { let en=evEnd(x,st); if(!(en>st)) en=st+60; if(en>=1440) en=1439; L.push("DTSTART;TZID=America/Los_Angeles:"+ymd(x.d)+"T"+hm(st),"DTEND;TZID=America/Los_Angeles:"+ymd(x.d)+"T"+hm(en)); }
+  const notes=[x.tm?"When: "+tx(x.tm):"",x.wh?tx(x.wh).replace(/\s*See the other days on the Regal card in this app\.?/,""):"",x.ek==="r"?"In Fall 2026, this was "+tx(x.when).replace(/ \(.*\)/,"")+". Check before you go.":"",x.cost?"Cost: "+tx(x.cost):"",x.u?"More information: "+x.u:"","From the Laney walking directions app."].filter(Boolean).join("\\n\\n");
+  L.push("SUMMARY:"+esc(x.n).replace(/^[^\p{L}\p{N}]+/u,""),"LOCATION:"+esc(x.off||x.w),"DESCRIPTION:"+notes.split("\\n").map(esc).join("\\n"));
+  if(x.u) L.push("URL:"+x.u);
+  L.push("END:VEVENT","END:VCALENDAR");
+  return L.map(l=>{ let o=""; while(l.length>74){ o+=l.slice(0,74)+"\r\n "; l=l.slice(74); } return o+l; }).join("\r\n")+"\r\n"; }
+document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("[data-evcal]"); if(!a) return; ev.preventDefault(); const x=EVCAL[+a.dataset.evcal]; if(!x) return;
+  const ics=evIcs(x), ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios){ window.location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics); return; }
+  const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"})), l=document.createElement("a"); l.href=url; l.download=(x.n.replace(/[^A-Za-z0-9 ]+/g,"").trim().slice(0,40)||"event")+".ics"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); });
 const reportLink=(subj,body)=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">✉️</span><a href="mailto:${EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}">Report a problem with this card</a></span>`;
 const reportHtml=x=>`<div class="fgrp">${reportLink("Laney directions: problem with "+plainTx(x.n),"Place: "+plainTx(x.n)+"\n\nWhat's wrong (for example, hours, address, closed, or a broken link):\n\n")}</div>`;
 // Libraries and museum a few blocks from Laney (hours from each place's own website; check before you go)
