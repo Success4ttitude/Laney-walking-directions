@@ -418,7 +418,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 21, 2026, 3:20 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 21, 2026, 3:22 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1673,7 +1673,7 @@ function renderQuick(){
     showNext();
   }));
 }
-document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{ quick = (quick===b.dataset.q||(b.dataset.q==="food"&&quick==="water")) ? "" : b.dataset.q; renderQuick(); }));
+document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{ quick = (quick===b.dataset.q||(b.dataset.q==="food"&&quick==="water")) ? "" : b.dataset.q; renderQuick(); if(quick) setTimeout(()=>{ const qp=document.getElementById("qpanel"); if(qp&&qp.getBoundingClientRect().top>innerHeight*0.6) qp.scrollIntoView({behavior:"smooth",block:"start"}); },60); }));
 
 /* ---------- Take a break: a short walk to discover something on campus ---------- */
 let breakKind="", walkTime=10, walkPick=null, walkTrip="";
@@ -3474,7 +3474,8 @@ function showBackBtn(pn,y,gi,from){ from=from==="dyk"?"dyk":"events"; let b=docu
 function renderBreak(pn){ { const ob=document.getElementById("backEv"); if(ob&&breakKind!=="places") ob.remove(); }
   let h=`<div class="breakpick" role="group" aria-label="Kind of break"><div class="bkrow"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}" aria-label="Take a walk" title="Take a walk"><span class="bki">🚶</span></button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}" aria-label="Play a game" title="Play a game"><span class="bki">🎮</span></button><button type="button" class="chip${breakKind==="quote"?" on":""}" data-bk="quote" aria-pressed="${breakKind==="quote"}" aria-label="A few kind words" title="A few kind words"><span class="bki">💬</span></button><button type="button" class="chip${breakKind==="news"?" on":""}" data-bk="news" aria-pressed="${breakKind==="news"}">📰 Laney news</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="events"?" on":""}" data-bk="events" aria-pressed="${breakKind==="events"}">🗓️ Events</button><button type="button" class="chip${breakKind==="dyk"?" on":""}" data-bk="dyk" aria-pressed="${breakKind==="dyk"}"><i class="dykbadge">DYK</i> Did you know?</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="checks"?" on":""}" data-bk="checks" aria-pressed="${breakKind==="checks"}">🛠️ ${JOYCE?"Joyce, let Claude know":"Help check these places"}</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="offices"?" on":""}" data-bk="offices" aria-pressed="${breakKind==="offices"}">🏫 Laney offices & buildings</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="people"?" on":""}" data-bk="people" aria-pressed="${breakKind==="people"}">👥 Find a person</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="room"?" on":""}" data-bk="room" aria-pressed="${breakKind==="room"}">🔎 What's in this room?</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="classes"?" on":""}" data-bk="classes" aria-pressed="${breakKind==="classes"}">📚 Classes & programs</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="places"?" on":""}" data-bk="places" aria-pressed="${breakKind==="places"}">📍 Places to see & things to do</button></div></div>`;
   if(quick==="campus") h=`<div class="breakpick" role="group" aria-label="Offices, people and classes">${[["offices","🏫 Laney offices & buildings"],["people","👥 Find a person"],["room","🔎 What's in this room?"],["classes","📚 Classes & programs"]].map(([k,t])=>`<div class="bkrow"><button type="button" class="chip${breakKind===k?" on":""}" data-bk="${k}" aria-pressed="${breakKind===k}">${t}</button></div>`).join("")}</div>`;
-  if(breakKind==="dyk") h+='<div id="dykTop"></div>'+renderDyk();
+  if(breakKind) h+='<div id="bkTop"></div>';
+  if(breakKind==="dyk") h+=renderDyk();
   if(breakKind==="set") h+=renderSettings();
   if(breakKind==="quote") h+=renderQuote();
   if(breakKind==="events") h+=renderEvents();
@@ -3511,7 +3512,7 @@ ${walkTime>20?"":liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+wal
     }
   }
   pn.innerHTML=h; markElevators(pn);
-  pn.querySelectorAll("[data-bk]").forEach(b=>b.addEventListener("click",()=>{ breakKind=breakKind===b.dataset.bk?"":b.dataset.bk; renderBreak(pn); if(breakKind==="dyk") setTimeout(()=>{ const t=document.getElementById("dykTop"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); },60); }));
+  pn.querySelectorAll("[data-bk]").forEach(b=>b.addEventListener("click",()=>{ breakKind=breakKind===b.dataset.bk?"":b.dataset.bk; renderBreak(pn); if(breakKind) setTimeout(()=>{ const t=document.getElementById("bkTop"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); },60); }));
   bindPlaces(pn); bindUs(pn);
   pn.querySelectorAll(".goala").forEach(a=>{ a.addEventListener("click",ev=>{ ev.preventDefault(); backHere(); placeGrp="ala"; placeQ=""; renderBreak(pn); pn.scrollIntoView({block:"start"}); }); });
   pn.querySelectorAll(".gobus").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); backHere(); const b=document.querySelector('[data-q="bus"]'); if(!b) return; if(b.getAttribute("aria-expanded")!=="true") b.click(); setTimeout(()=>{ const c=[...document.querySelectorAll(a.dataset.go==="peralta"?".qitem":".plcard")].find(x=>(a.dataset.go==="peralta"?/Peralta Shuttle stop/i:/water shuttle to Alameda/i).test(x.textContent)); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },400); }));
@@ -3792,7 +3793,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-21T15:20:13";
+const PAGE_VERSION="2026-12-21T15:22:59";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
