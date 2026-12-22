@@ -3016,7 +3016,18 @@ const BCC_FL={M:{0:{vb:[0,0,1040,700],src:"Berkeley City College's ground floor 
     ["221 | 224",50,215,145,55,"c"],["218",50,275,145,130,"c"],["218A",50,410,88,85,"c"],["215",143,410,52,85,"c"],["227",202,215,258,138,"c","Multimedia Lab"],["213",202,358,258,137,"c","Multimedia Lab"],
     ["216",8,535,133,108,"c","Classroom"],["214",145,535,125,108,"c","Classroom"],["212",275,535,182,108,"c","Language Lab"],["211",460,535,118,108,"s","Print room"],
     ["244",865,530,45,72,"a"],["241",958,530,60,52,"a"],["242",938,585,80,58,"a"],["243",775,590,160,52,"a"],["243A",740,600,30,42,"a"]],
-  stairs:[[82,42],[608,88],[717,88],[800,566]],elev:[[490,425]],exits:[]}}};
+  stairs:[[82,42],[608,88],[717,88],[800,566]],elev:[[490,425]],exits:[]},
+ 3:{vb:[0,0,1040,710],src:"Berkeley City College's 3rd floor map (2025)",
+  outline:[[8,12],[472,12],[472,66],[1022,66],[1022,698],[735,698],[735,555],[595,555],[595,698],[8,698]],
+  rooms:[["321A",130,15,123,38,"c"],["321",50,58,205,125,"c","Classroom"],["324",260,15,205,170,"c","Animation Lab"],
+    ["307",466,72,115,55,"m","Women's restrooms"],["306",466,132,42,52,"o"],["305",512,132,45,52,"o"],["309",745,72,115,55,"m","Men's restrooms"],["308",770,132,22,48,"o"],["358",805,132,55,52,"m","Kitchen"],
+    ["357",865,72,50,120,"f"],["356",918,72,100,125,"f"],["355",915,205,103,62,"f"],["353",915,273,103,62,"f"],["351",915,338,62,35,"f"],["349",915,378,40,40,"a"],["347",958,370,60,120,"a"],["345",915,460,40,30,"a"],["343",945,495,73,50,"f"],
+    ["352",742,228,70,65,"a"],["354",815,228,65,50,"a"],["346",815,285,65,55,"a"],["348",742,298,68,198,"a","EOPS"],["344",815,380,65,60,"a"],["342",815,440,65,55,"a"],
+    ["Atrium (open to downstairs)",598,228,140,255,"open"],
+    ["322",50,215,140,142,"c","Classroom"],["323",197,215,265,142,"c","Multiuse PC Lab"],["315",50,362,140,135,"c","Classroom"],["312",197,362,265,135,"c","Multiuse PC Lab"],
+    ["316",8,540,122,155,"c","Classroom"],["313",133,540,302,155,"c","Multiuse PC Lab"],["311",440,540,152,155,"c","Classroom"],
+    ["341C",742,620,38,48,"f"],["341B",785,620,78,48,"f"],["341A",868,550,150,145,"f","Teaching & Learning"]],
+  stairs:[[82,42],[608,88],[717,88],[805,585]],elev:[[490,425]],exits:[]}}};
 function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return ""; const [vx,vy,vw,vh]=F.vb, H=vh+40;
   const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea",f:"#7b5ba6"}, ink={s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b",f:"#fff"};
   let g=`<polygon points="${F.outline.map(p=>p.join(",")).join(" ")}" fill="#f7f5f0" stroke="#2b2b2b" stroke-width="3"/>`;
@@ -3024,7 +3035,7 @@ function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return "";
     if(k==="open"){ g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fff" stroke="#2b2b2b" stroke-width="3"/>`; }
     else g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${col[k]}" stroke="${on?"#ff2bd6":"#fff"}" stroke-width="${on?7:2}"/>`;
     const fs=Math.max(10,Math.min(20,w/((l.length||1)*0.62),h*0.42)), c=k==="open"?"#3a3320":ink[k];
-    if(sub&&h>=45&&w>=70) g+=`<text x="${x+w/2}" y="${y+h/2-fs*0.55}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text><text x="${x+w/2}" y="${y+h/2+fs*0.7}" font-size="${Math.min(fs*0.8,w/(sub.length*0.55))}" fill="${c}" text-anchor="middle" dominant-baseline="middle">${sub}</text>`;
+    if(sub&&h>=45&&w>=60) g+=`<text x="${x+w/2}" y="${y+h/2-fs*0.55}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text><text x="${x+w/2}" y="${y+h/2+fs*0.7}" font-size="${Math.min(fs*0.8,w/(sub.length*0.55))}" fill="${c}" text-anchor="middle" dominant-baseline="middle">${sub}</text>`;
     else g+=`<text x="${x+w/2}" y="${y+h/2}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text>`; });
   F.stairs.forEach(([x,y])=>{ g+=`<rect x="${x-14}" y="${y-14}" width="28" height="28" rx="6" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><path d="M${x-10} ${y+9} H${x-3} V${y+2} H${x+4} V${y-5} H${x+10} V${y+9} Z" fill="#2b2b2b"/>`; });
   F.elev.forEach(([x,y])=>{ g+=`<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="6" fill="#1e88e5"/><path d="M${x} ${y-9} L${x+6} ${y-2} H${x-6} Z M${x} ${y+9} L${x-6} ${y+2} H${x+6} Z" fill="#fff"/>`; });
