@@ -2972,7 +2972,7 @@ function renderTiles(){ const top=document.getElementById("campTop"), L=document
   const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp) fp.style.display=c!=="laney"?"none":""; if(c==="laney") return;
   const nm=CAMPUS[c].full, a=CAMP_ADDR[c], w=(OFFICES_C[c]||[]).find(x=>x.k==="Welcome Center");
   C.innerHTML=`<div class="tile offc"><span class="tt">Coming from off campus?</span><span class="ts"><span class="nw">${nm}</span><br><span class="nw">${a[0]}</span><br><span class="nw">${a[1]}</span></span><button type="button" class="btn" data-maps="${nm}, ${a[2]}" data-label="${nm}">Open in Maps</button></div>`
-   +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br>${CAMPUS[c].sh} Welcome Center<br>${w.where.split("<br>")[0]}</span>${w.links&&w.links[0]?`<a class="tlink" href="${w.links[0][1]}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(w.links[0][1])}</span> Learn more</a>`:""}<button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
+   +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${w.where.split("<br>")[0]}</span>${w.links&&w.links[0]?`<a class="tlink" href="${w.links[0][1]}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(w.links[0][1])}</span> Learn more</a>`:""}<button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
 }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-campwel]"); if(!b) return; const c=b.dataset.campwel;
   const L=c==="bcc"?bccPlaces():cmPlaces(c), i=L.findIndex(x=>x.o&&x.o.k==="Welcome Center"); cmSel.from=""; cmSel.to=i<0?"":String(i); renderCampDir();
@@ -4316,6 +4316,7 @@ function setMode(m,scroll){
   pick.hidden = false;
   if(m==="map"){ mode.after(map); map.after(res); res.after(quick); }
   else { mode.after(pick); pick.after(quick); quick.after(res); res.after(map); }
+  { const cd=document.getElementById("campDir"); if(cd) mode.after(cd); }
   const h=document.getElementById("mapHint");
   if(m==="map" && h && !fromSel.value && !toSel.value) h.textContent="Tap the building where you are, then the building you want to go to.";
   if(scroll && mode.scrollIntoView) mode.scrollIntoView({behavior:"smooth",block:"start"});
