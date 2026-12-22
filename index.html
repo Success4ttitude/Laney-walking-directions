@@ -3087,9 +3087,23 @@ function renderTiles(){ document.querySelectorAll(".wcinline").forEach(b=>b.remo
    +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${TILE_W[c].room}<br>${TILE_W[c].mark}</span><a class="tlink" href="#" data-wcard="${c}">📇 Learn more</a><a class="tlink" href="${TILE_W[c].learn}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(TILE_W[c].learn)}</span> ${TILE_W[c].lab}</a><button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
   wcFold(C,c);
 }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-campwel]"); if(!b) return; const c=b.dataset.campwel;
-  const L=c==="bcc"?bccPlaces():cmPlaces(c), i=L.findIndex(x=>x.o&&x.o.k==="Welcome Center"); cmSel.from=""; cmSel.to=i<0?"":String(i); renderCampDir();
-  const el=document.getElementById("campDir"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>{ const f=document.getElementById("cmFrom"); if(f) f.focus({preventScroll:true}); },400); });
+// "Get directions" on a New-to tile: walking steps to the Welcome Center right under the tiles, from where new students usually arrive
+const WEL_START={coa:"AC Transit bus stop on Webster Street",mer:"Bus stop and Peralta shuttle stop (line 54 and the shuttle use the same stop)",bcc:"Main Building entrance (2050 Center St)"};
+function welDirHtml(c,fi){ const L=c==="bcc"?bccPlaces():cmPlaces(c), ti=L.findIndex(x=>x.o&&x.o.k==="Welcome Center"); if(ti<0) return "";
+  const sh=CAMPUS[c].sh, dflt=fi==null||fi<0; if(dflt) fi=L.findIndex(x=>(x.n||"").endsWith(" "+WEL_START[c])); const f=L[fi], t=L[ti]; let body="";
+  if(f&&t){ if(c==="bcc"){ const st=bccDir(f,t); body=`<ol class="secl" style="margin:6px 0 0 18px;padding:0">${st.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ol>`; }
+    else { const m=CMAP[c], r=f.k===t.k?null:cmPath(m,f.k,t.k); if(r){ const ft=Math.round(r.px*m.ftpx/10)*10, S=cmSteps(c,m,r,f,t), fm=S.fl!=null&&S.fl!==1?floorTime(Math.abs(S.fl-1)):0;
+      body=`<div class="qd">About ${walkMin(ft)+fm} min (an estimate), about ${ft.toLocaleString()} ft.</div><ol class="secl" style="margin:6px 0 0 18px;padding:0">${S.st.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ol>`; } else body=`<p class="qd">${f.k===t.k?"You're already there.":"No route found yet. Please let Joyce know."}</p>`; } }
+  const opts=L.map((x,i)=>`<option value="${i}"${i===fi?" selected":""}>${x.n.replace(sh+" ","")}</option>`).join("");
+  return `<div class="walkcard"><div class="wk1">🚶 To the <b>${sh} Welcome Center</b>${t.where?` (${t.where.replace(/<[^>]+>/g," ")})`:""}</div><div class="qd">From <b>${f?f.n.replace(sh+" ",""):""}</b>${dflt?", where most new students arrive":""}.</div>${body}
+  <label class="evdlab" for="welFrom" style="margin-top:8px;display:block">Starting somewhere else?</label><select id="welFrom" class="sin" data-welc="${c}">${opts}</select>
+  <div class="btns" style="margin-top:8px"><button type="button" class="btn ghost" data-welmap="${c}|${fi}">See it on the map</button><button type="button" class="btn ghost" data-welclose="1">Close</button></div></div>`; }
+function welDirShow(c,fi){ const C=document.getElementById("tilesC"); if(!C) return; let d=C.querySelector(".weldir"); if(!d){ d=document.createElement("div"); d.className="tile weldir"; d.style.gridColumn="1/-1"; d.style.display="block"; const fold=C.querySelector(".wcfold"); if(fold) C.insertBefore(d,fold); else C.appendChild(d); }
+  d.innerHTML=welDirHtml(c,fi); return d; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-campwel]"); if(!b) return; e.preventDefault(); const C=document.getElementById("tilesC"), ex=C&&C.querySelector(".weldir"); if(ex){ ex.remove(); return; } const d=welDirShow(b.dataset.campwel); if(d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); });
+document.addEventListener("change",e=>{ if(e.target&&e.target.id==="welFrom") welDirShow(e.target.dataset.welc,+e.target.value); });
+document.addEventListener("click",e=>{ const x=e.target.closest&&e.target.closest("[data-welclose]"); if(x){ e.preventDefault(); const d=x.closest(".weldir"); if(d) d.remove(); return; }
+  const m=e.target.closest&&e.target.closest("[data-welmap]"); if(!m) return; e.preventDefault(); const [c,fi]=m.dataset.welmap.split("|"); const L=c==="bcc"?bccPlaces():cmPlaces(c); cmSel.from=String(fi); cmSel.to=String(L.findIndex(x=>x.o&&x.o.k==="Welcome Center")); renderCampDir(); const el=document.getElementById("campDir"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); });
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-fromc]")) setTimeout(renderTiles,0); });
 setTimeout(setH1,0);
 setTimeout(renderTiles,0);
