@@ -1772,7 +1772,7 @@ document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{ q
 
 /* ---------- Take a break: a short walk to discover something on campus ---------- */
 let breakKind="", walkTime=10, walkPick=null, walkTrip=""; let walkWay="round", walkHere="", walkMi=0;
-function herePick(n){ const pl=NEARBY.find(x=>x.n===n); if(!pl) return null; const w=plWalk(pl); return walkWay==="one"?{n,w,pl,total:w,key:"off:"+n,long:true,one:true}:{n,w,look:30,a:"",pl,total:2*w+30+walkMeal,key:"off:"+n,long:true}; }
+function herePick(n){ const pl=NEARBY.find(x=>x.n===n); if(!pl) return null; const w=plWalk(pl); const lk=pl.sign?5:30; return walkWay==="one"?{n,w,pl,total:w,key:"off:"+n,long:true,one:true}:{n,w,look:lk,a:"",pl,total:2*w+lk+walkMeal,key:"off:"+n,long:true}; }
 const walkCats=new Set();
 const WALK_TIMES=[[10,6,10],[15,11,15],[20,16,20],[30,22,35],[60,45,70],[120,95,135],[999,150,9999]];
 const WALK_LABEL=m=>m===999?"Rest of the day":m===60?"About 1 hour":m===120?"About 2 hours":"About "+m;
@@ -1929,7 +1929,7 @@ function offPool(){ const have=new Set(OFF_WALK.map(x=>x[0])); return OFF_WALK.m
 function pickMiles(){
   const M=walkMi, one=walkWay==="one";
   let recent=[]; try{ recent=JSON.parse(localStorage.getItem("laney_walk_recent")||"[]"); }catch(e){}
-  const pool=offPool().map(([n])=>{ const pl=NEARBY.find(x=>x.n===n); if(!pl||plMi(pl)==null) return null; const d=one?plMi(pl):2*plMi(pl); if(d>M) return null; const w=plWalk(pl); if(!openFor(pl,w)) return null; return {n,w,pl,d,look:30,a:"",total:one?w:2*w+30+walkMeal,key:"off:"+n,long:true,one,mi:true}; }).filter(Boolean);
+  const pool=offPool().map(([n])=>{ const pl=NEARBY.find(x=>x.n===n); if(!pl||plMi(pl)==null) return null; const d=one?plMi(pl):2*plMi(pl); if(d>M) return null; const w=plWalk(pl); if(!openFor(pl,w)) return null; const lk=pl.sign?5:30; return {n,w,pl,d,look:lk,a:"",total:one?w:2*w+lk+walkMeal,key:"off:"+n,long:true,one,mi:true}; }).filter(Boolean);
   if(!pool.length) return null;
   let fit=pool.filter(c=>c.d>=M*0.6&&!recent.includes(c.key)); if(!fit.length) fit=pool.filter(c=>c.d>=M*0.6); if(!fit.length) fit=pool.filter(c=>!recent.includes(c.key)); if(!fit.length) fit=pool;
   const c=fit[Math.floor(Math.random()*fit.length)];
@@ -1951,7 +1951,7 @@ function pickLong(){
   const T=walkTime, meal=walkMeal;
   let recent=[]; try{ recent=JSON.parse(localStorage.getItem("laney_walk_recent")||"[]"); }catch(e){}
   const pool=offPool().map(([n,w,v,a,mn])=>{ const pl=NEARBY.find(x=>x.n===n); if(!pl) return null;
-      let look=v; if(T<999) look=Math.min(v,T-2*w-meal); if(look<(mn||15)) return null;
+      let look=v; if(pl.sign){ look=5; if(T<999&&2*w+5+meal>T) return null; } else { if(T<999) look=Math.min(v,T-2*w-meal); if(look<(mn||15)) return null; }
       if(!openFor(pl,w+look)) return null;
       return {n,w,look,a,pl,total:2*w+look+meal,key:"off:"+n}; }).filter(Boolean);
   if(!pool.length) return null;
@@ -1972,7 +1972,7 @@ function mealNear(pl){ if(fromC==="laney"||!pl||!pl.ll) return null; if(typeof f
 function longCard(c){
   if(c.one) return `<div class="walkcard"><div class="wk1">Your spot: <b>${c.pl.ic} ${c.n}</b> (off campus)</div>
     <div class="qd">About ${hm2(c.w)} ${viaAla(c.pl)?(alaBest(c.pl).way==="tube"?"walk there, through the Posey Tube":"to get there, with the shuttle ride"):"walk there"}${plMi(c.pl)!=null?` (${miTxt(plMi(c.pl))}${viaAla(c.pl)?" of walking":""})`:""}, one way, from ${fromName()}.${walkMeal?(()=>{ const m=mealNear(c.pl); return m&&m.self?`<br>Then about ${hm2(walkMeal)} to eat there.`:m?`<br>Then about ${hm2(walkMeal)} to eat, for example at <a href="#" data-showpl="${m.n.replace(/"/g,"&quot;")}">${m.n}</a> nearby.`:`<br>Then about ${hm2(walkMeal)} to eat. No food places near this spot are in this app yet, so bring food or eat before you go.`; })():""}</div>
-    ${viaAla(c.pl)&&alaBest(c.pl).way==="tube"?`<p class="wk2">🚶 This walk goes through the Posey Tube to Alameda. ${WS_OUT?"The free water shuttle is suspended right now (see Bus, BART, shuttle, water).":`Or take the free water shuttle from Jack London Square: about ${alaShuttle(c.pl)?alaShuttle(c.pl).min:"?"} minutes each way with the ride.`} <a href="#" data-showpl="Posey Tube (Alameda portal)">About the Posey Tube</a>.</p>`:""}${viaAla(c.pl)&&alaBest(c.pl).way!=="tube"?`${WS_OUT?`<div class="app wsout">${WS_TXT}</div>`:""}<p class="wk2">🛥️ This trip uses the free water shuttle: walk to Jack London Square, ride about ${SH_RIDE} minutes, then walk from the Alameda dock. The times don\'t count the wait for the boat. <a href="#" data-showpl="Free water shuttle to Alameda">See the shuttle\'s days and hours</a>.</p>`:""}<p class="wk2"><b>Where:</b> ${wOf(c.pl)}</p>${c.pl.h?`<p class="wk2"><b>Days and hours:</b><br>${c.pl.h.join("<br>")}</p>`:""}
+    ${viaAla(c.pl)&&alaBest(c.pl).way==="tube"?`<p class="wk2">🚶 This walk goes through the Posey Tube to Alameda. ${WS_OUT?"The free water shuttle is suspended right now (see Bus, BART, shuttle, water).":`Or take the free water shuttle from Jack London Square: about ${alaShuttle(c.pl)?alaShuttle(c.pl).min:"?"} minutes each way with the ride.`} <a href="#" data-showpl="Posey Tube (Alameda portal)">About the Posey Tube</a>.</p>`:""}${viaAla(c.pl)&&alaBest(c.pl).way!=="tube"?`${WS_OUT?`<div class="app wsout">${WS_TXT}</div>`:""}<p class="wk2">🛥️ This trip uses the free water shuttle: walk to Jack London Square, ride about ${SH_RIDE} minutes, then walk from the Alameda dock. The times don\'t count the wait for the boat. <a href="#" data-showpl="Free water shuttle to Alameda">See the shuttle\'s days and hours</a>.</p>`:""}${c.pl.d?`<p class="wk2"><b>What it is:</b> ${c.pl.d}</p>`:""}<p class="wk2"><b>Where:</b> ${wOf(c.pl)}</p>${c.pl.h?`<p class="wk2"><b>Days and hours:</b><br>${c.pl.h.join("<br>")}</p>`:""}
     ${bgHtml(c.pl)}
     <p class="wk2">The times are just a guide, and hours can change, so check before you go.</p>
     <div class="btns"><button type="button" class="btn" data-maps="${c.pl.off}" data-label="${c.n}">Open in Maps</button></div></div>`;
@@ -1983,7 +1983,7 @@ function longCard(c){
   lines.push(`about ${c.w} min ${viaAla(c.pl)?(alaBest(c.pl).way==="tube"?"walk back, through the Posey Tube":"to get back, with the shuttle ride"):"walk back"}${plMi(c.pl)!=null?` (${miTxt(plMi(c.pl))}${viaAla(c.pl)?" of walking":""})`:""}`);
   return `<div class="walkcard"><div class="wk1">Your spot: <b>${c.pl.ic} ${c.n}</b> (off campus)</div>
     <div class="qd">About ${hm2(c.total)} in all:<br>• ${lines.join("<br>• ")}</div>
-    ${viaAla(c.pl)&&alaBest(c.pl).way==="tube"?`<p class="wk2">🚶 This walk goes through the Posey Tube to Alameda. ${WS_OUT?"The free water shuttle is suspended right now (see Bus, BART, shuttle, water).":`Or take the free water shuttle from Jack London Square: about ${alaShuttle(c.pl)?alaShuttle(c.pl).min:"?"} minutes each way with the ride.`} <a href="#" data-showpl="Posey Tube (Alameda portal)">About the Posey Tube</a>.</p>`:""}${viaAla(c.pl)&&alaBest(c.pl).way!=="tube"?`${WS_OUT?`<div class="app wsout">${WS_TXT}</div>`:""}<p class="wk2">🛥️ This trip uses the free water shuttle: walk to Jack London Square, ride about ${SH_RIDE} minutes, then walk from the Alameda dock. The times don\'t count the wait for the boat. <a href="#" data-showpl="Free water shuttle to Alameda">See the shuttle\'s days and hours</a>.</p>`:""}<p class="wk2"><b>Where:</b> ${wOf(c.pl)}</p>${c.pl.h?`<p class="wk2"><b>Days and hours:</b><br>${c.pl.h.join("<br>")}</p>`:""}
+    ${viaAla(c.pl)&&alaBest(c.pl).way==="tube"?`<p class="wk2">🚶 This walk goes through the Posey Tube to Alameda. ${WS_OUT?"The free water shuttle is suspended right now (see Bus, BART, shuttle, water).":`Or take the free water shuttle from Jack London Square: about ${alaShuttle(c.pl)?alaShuttle(c.pl).min:"?"} minutes each way with the ride.`} <a href="#" data-showpl="Posey Tube (Alameda portal)">About the Posey Tube</a>.</p>`:""}${viaAla(c.pl)&&alaBest(c.pl).way!=="tube"?`${WS_OUT?`<div class="app wsout">${WS_TXT}</div>`:""}<p class="wk2">🛥️ This trip uses the free water shuttle: walk to Jack London Square, ride about ${SH_RIDE} minutes, then walk from the Alameda dock. The times don\'t count the wait for the boat. <a href="#" data-showpl="Free water shuttle to Alameda">See the shuttle\'s days and hours</a>.</p>`:""}${c.pl.d?`<p class="wk2"><b>What it is:</b> ${c.pl.d}</p>`:""}<p class="wk2"><b>Where:</b> ${wOf(c.pl)}</p>${c.pl.h?`<p class="wk2"><b>Days and hours:</b><br>${c.pl.h.join("<br>")}</p>`:""}
     ${bgHtml(c.pl)}
     ${c.more?`<p class="wk2">Still have time? <a href="#" data-showpl="${c.more}"><b>${c.more}</b></a> is close by.</p>`:""}
     <p class="wk2">Stay longer or move faster, it's up to you. The times are just a guide, and hours can change, so check before you go.</p>
