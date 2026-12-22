@@ -2750,7 +2750,7 @@ function renderStudy(){
 }
 const PGROUPS=[["all","All"],["mus","Museums & libraries"],["lake","Parks & outdoors"],["show","Shows & movies"],["mkt","Farmers markets"],["comm","Classes & community"],["lm","Landmarks"],["help","Help & services"],["mh","Mental health & support"],["faith","Faith"]]; PGROUPS.splice(PGROUPS.length-1,0,["ala","Across the water (Alameda)"]); PGROUPS.splice(PGROUPS.length-1,0,["pc","Other Peralta campuses"]); PGROUPS.splice(PGROUPS.length-1,0,["pp","People who came before you"]);
 // Starting campus for walks, Places to see and Food: Laney, Alameda (CoA), Berkeley (BCC) or Merritt
-let fromC="laney"; try{ fromC=localStorage.getItem("laney_fromc")||"laney"; }catch(e){} if(!["laney","coa","bcc","mer"].includes(fromC)) fromC="laney"; try{ const m=decodeURIComponent(location.hash||"").match(/campus-(laney|coa|bcc|mer)/); if(m){ fromC=m[1]; localStorage.setItem("laney_fromc",fromC); } }catch(e){}
+let fromC="laney"; try{ fromC=localStorage.getItem("laney_fromc")||"laney"; }catch(e){} if(!["laney","coa","bcc","mer"].includes(fromC)) fromC="laney"; try{ const m=decodeURIComponent(location.hash||"").match(/campus-(laney|coa|bcc|mer)/); if(m){ fromC=m[1]; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} localStorage.setItem("laney_fromc",fromC); } }catch(e){}
 const FROMC=[["laney","Laney"],["coa","Alameda (CoA)"],["bcc","Berkeley (BCC)"],["mer","Merritt"]];
 const fromName=()=>fromC==="laney"?"Laney":CAMPUS[fromC].full;
 const aMin=n=>(/^(8|11|18|8\d)$/.test(String(n))?"an ":"a ")+n;
