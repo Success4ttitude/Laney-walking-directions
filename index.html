@@ -2971,7 +2971,7 @@ function cmSvg(c,route,fromK,toK){ const m=CMAP[c], {P}=cmGraph(m), [x0,y0,w,h]=
 // Berkeley City College: two buildings a short walk apart, so directions are floors and rooms
 const BCC_IN={src:"Berkeley City College's floor-by-floor maps (2025)",walk:{ft:590,min:3},
   bld:{M:{n:"Main Building",addr:"2050 Center St",maps:{0:"2025%20-%20Ground%20Floor%202.jpg",1:"2025%20-%201st%20Floor%20b.jpg",2:"2025%20-%202nd%20Floor%20b-1.jpg",3:"2025%20-%203rd%20Floor%20b.jpg",4:"2025%20-%204th%20Floor%20b.jpg",5:"2025%20-%205th%20Floor%20b.jpg"}},
-       W:{n:"West Building",addr:"2118 Milvia St",maps:{1:"Floor%201%20-%20Web.jpg",2:"Floor%202%20-%20Web.jpg",3:"Floor%203%20-%20Web.jpg",4:"Floor%204%20-%20Web.jpg",5:"Floor%205%20-%20Web.jpg"}}}};
+       W:{n:"West Building",addr:"2118 Milvia St",maps:{1:"Floor%201%20-%20Web.jpg",2:"Floor%202%20-%20Web.jpg",3:"Floor%203%20-%20Web.jpg",4:"Floor%204%20-%20Web.jpg",5:"Floor%205%20-%20Web.jpg",6:"Floor%206%20-%20Web.jpg"}}}};
 const flName=f=>f===0?"ground floor":ord(f)+" floor";
 /* Berkeley City College floor maps, drawn by this app from the college's own 2025 floor plans (no logo copied).
    Each room: [label, x, y, w, h, kind, second line]. kind: s = student services, a = administration, o = other, open = open area outline. */
@@ -3086,6 +3086,15 @@ const BCC_FL={M:{0:{vb:[0,0,1040,700],src:"Berkeley City College's ground floor 
     ["",15,265,240,70,"g"],["",15,340,240,25,"g"],["",15,370,55,215,"g"],["",70,437,50,70,"wd"],["Restrooms",100,490,95,80,"wd"],["Lactation",198,545,57,45,"wd"],
     ["502",12,600,222,195,"wc","Society of Scholars Classroom"],["501",340,625,226,185,"wc","Umoja Village"],["Open study",235,660,100,92,"wa"],["",235,758,100,52,"g","Staff only"],["Stairs",385,540,185,85,"wd","South"]],
   stairs:[[262,52],[545,582]],elev:[[128,400],[200,400]],exits:[],
+  labels:[[470,845,"Center Street",0],[600,690,"Milvia Street",-87]]},
+ 6:{vb:[0,0,640,870],src:"Berkeley City College's BCC West floor 6 map",
+  outline:[[10,60],[232,60],[232,18],[345,18],[345,25],[615,25],[565,812],[10,812]],
+  rooms:[["604",12,68,220,190,"wc","Classroom"],["Stairs",238,25,95,130,"wd","North"],["",325,32,262,500,"wf"],
+    ["603G",345,35,55,100,"wf"],["603F",402,40,62,60,"wf"],["603E",467,40,62,60,"wf"],["603D",532,32,80,105,"wf"],["603C",532,140,70,65,"wf"],["603H",400,140,80,105,"wf","Workroom"],
+    ["605",325,242,70,68,"wa","Reflection Room"],["603J",400,250,80,58,"wf"],["603K",327,315,118,58,"wf"],["603L",327,375,118,62,"wf"],["603B",487,370,95,110,"wf","President's Office"],["603A",487,482,95,48,"wf"],["603",327,440,155,90,"wf","Administration Suite"],
+    ["",15,265,240,70,"g"],["",15,340,240,25,"g"],["",15,370,45,340,"g"],["",198,545,60,75,"g"],["",65,440,50,60,"wd"],["Restrooms",100,495,95,80,"wd"],
+    ["Stairs",385,540,185,85,"wd","South"],["602",10,625,555,185,"wa","Roof Patio"],["601",335,630,190,110,"wf","Conference room"]],
+  stairs:[[262,52],[545,582]],elev:[[128,400],[200,400]],exits:[],
   labels:[[470,845,"Center Street",0],[600,690,"Milvia Street",-87]]}}};
 function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return ""; const [vx,vy,vw,vh]=F.vb, H=vh+40;
   const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea",f:"#7b5ba6",cl:"#bcd3a3",wc:"#1f6a86",wa:"#d8a92e",wo:"#ef5b3f",g:"#8f969c",wd:"#4a4f55",wf:"#ef7d22",wr:"#857550",ww:"#5f8f35"}, ink={wf:"#fff",wr:"#fff",ww:"#fff",s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b",f:"#fff",cl:"#2b2b2b",wc:"#fff",wa:"#2b2b2b",wo:"#fff",g:"#fff",wd:"#fff"};
@@ -3106,7 +3115,7 @@ function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return "";
 let bccView=null;
 function bccFloorHtml(t){ const v=bccView||(t&&t.f!=null?{b:t.b,f:t.f}:{b:"M",f:1}); bccView=v; const B=BCC_IN.bld;
   const fls=Object.keys(B[v.b].maps).map(Number).sort((a,b)=>a-b);
-  const hi=t&&t.b===v.b&&t.f===v.f?((l,sub)=>{ const rm=(t.room||"").replace(/^Rooms? /,""); if(rm&&rm.split(/[–\- ,]+/).some(r=>r&&r===l)) return true; return /Welcome Center/.test(t.n)&&/^(Front desk|Lobby)$/.test(l); }):null;
+  const hi=t&&t.b===v.b&&t.f===v.f?((l,sub)=>{ const rm=(t.room||"").replace(/^Rooms? /,""); if(rm&&rm.split(/[–\- ,]+/).some(r=>r&&(r===l||(l.startsWith(r)&&/^[A-Z]$/.test(l.slice(r.length)))))) return true; return /Welcome Center/.test(t.n)&&/^(Front desk|Lobby)$/.test(l); }):null;
   const svg=bccFloorSvg(v.b,v.f,hi), mu=bccMap(v.b,v.f);
   return `<div style="margin-top:10px"><p class="qhint" style="color:var(--ink);margin:0 0 4px"><b>Floor map</b></p><div class="chips" role="group" aria-label="Building">${["M","W"].map(k=>`<button type="button" class="chip${v.b===k?" on":""}" data-bccb="${k}" aria-pressed="${v.b===k}">${B[k].n}</button>`).join("")}</div><div class="chips" role="group" aria-label="Floor" style="margin-top:6px">${fls.map(f=>`<button type="button" class="chip${v.f===f?" on":""}" data-bccf="${f}" aria-pressed="${v.f===f}">${f===0?"Ground":ord(f)}</button>`).join("")}</div>
   <div style="margin-top:8px">${svg||`<p class="qhint">This floor isn't drawn in this app yet.</p>`}</div>${svg?`<p class="qhint" style="margin-top:4px">${hi?"🩷 Pink outline: where you're going. ":""}Drawn by this app from ${BCC_FL[v.b][v.f].src}. Not to scale.</p>`:""}${mu?`<p class="qhint" style="margin-top:2px"><a href="${mu}" target="_blank" rel="noopener">Berkeley City College's own map of the ${B[v.b].n}, ${flName(v.f)}</a></p>`:""}</div>`; }
