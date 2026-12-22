@@ -3054,7 +3054,14 @@ const BCC_FL={M:{0:{vb:[0,0,1040,700],src:"Berkeley City College's ground floor 
     ["",22,272,95,72,"g"],["",22,348,95,140,"g"],["",22,492,95,125,"g"],["",120,272,165,110,"g"],["Restrooms",112,520,163,90,"wd"],
     ["102",22,630,262,195,"wa","Student Lounge"],["",228,580,56,52,"wa"],["Stairs",380,570,165,55,"wd"],["",268,718,62,107,"g","Security"],["",528,712,55,45,"o"]],
   stairs:[[295,55],[400,597]],elev:[[158,415],[235,415]],exits:[],
-  labels:[[360,875,"Center Street",0],[665,640,"Milvia Street",-87],[470,740,"Main entrance",0]],icons:[[573,592,"🚲"],[405,770,"ℹ️"]]}}};
+  labels:[[360,875,"Center Street",0],[665,640,"Milvia Street",-87],[470,740,"Main entrance",0]],icons:[[573,592,"🚲"],[405,770,"ℹ️"]]},
+ 2:{vb:[0,0,640,870],src:"Berkeley City College's BCC West floor 2 map",
+  outline:[[10,60],[232,60],[232,18],[345,18],[345,25],[585,25],[565,812],[10,812]],
+  rooms:[["204",12,68,220,190,"wc","LRC Classroom"],["Stairs",238,25,95,130,"wd","North"],["",345,32,235,130,"wo"],["203",330,160,232,315,"wo","Learning Resource Center"],["",345,160,58,75,"g"],
+    ["",15,265,240,70,"g"],["",15,340,240,25,"g"],["",15,370,90,85,"g"],["",15,458,90,122,"g"],["Restrooms",100,490,145,80,"wd"],
+    ["202",12,600,220,195,"wc","Classroom"],["Stairs",345,532,222,88,"wd","South"],["201",340,625,226,185,"wc","Classroom"],["Open study",235,665,100,90,"wa"],["",235,758,100,52,"g","Staff only"]],
+  stairs:[[262,52],[540,576]],elev:[[128,400],[200,400]],exits:[],
+  labels:[[470,845,"Center Street",0],[600,690,"Milvia Street",-87]]}}};
 function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return ""; const [vx,vy,vw,vh]=F.vb, H=vh+40;
   const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea",f:"#7b5ba6",cl:"#bcd3a3",wc:"#1f6a86",wa:"#d8a92e",wo:"#ef5b3f",g:"#8f969c",wd:"#4a4f55"}, ink={s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b",f:"#fff",cl:"#2b2b2b",wc:"#fff",wa:"#2b2b2b",wo:"#fff",g:"#fff",wd:"#fff"};
   let g=`<polygon points="${F.outline.map(p=>p.join(",")).join(" ")}" fill="#f7f5f0" stroke="#2b2b2b" stroke-width="3"/>`;
