@@ -450,6 +450,7 @@
     </div>
   </div>
 
+  <div class="card" id="campDir" style="display:none"></div>
   <div class="card" id="pickCard">
     <div class="row" id="fromRow" hidden>
       <div class="field">
@@ -2826,8 +2827,50 @@ function footSec(){ const el=document.getElementById("footSec"); if(!el) return;
   const k=c==="coa"?"Public Safety (information booth)":"Campus Security";
   el.innerHTML=`<b><a href="#" data-campsec="${c}">${CAMPUS[c].sh} Campus Security</a>:</b> (510) 466-7236. It's the same Peralta number for all four colleges. For emergencies, call 911.`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-campsec]"); if(!b) return; e.preventDefault(); const c=b.dataset.campsec; openCampusCard(c,c==="coa"?"Public Safety (information booth)":"Campus Security"); });
+// Walking directions inside College of Alameda, Merritt College and Berkeley City College.
+// Each map is drawn by this app from the college's own official campus map, the same way Laney's map is. Work in progress.
+const CMAP={coa:{"src":"College of Alameda campus map (September 2026)","srcUrl":"https://alameda.edu/hubfs/Campus%20Map%20sep%202026.pdf","ftpx":1.69,"vb":[30,330,940,720],"streets":[["Webster Street",[[955,260],[955,1040]]],["Ralph Appezzato Memorial Pkwy (Atlantic Ave)",[[40,1040],[960,1040]]],["Fifth Street",[[55,330],[55,1040]]]],"lots":[["Lot A",[80,540,150,350]],["Lot B",[160,390,220,90]],["Lot B",[390,390,125,105]],["Lot C",[535,390,165,175]],["Staff parking",[430,560,80,50]]],"bld":[{"id":"A","box":[460,785,140,45],"door":[519,770]},{"id":"C","box":[360,690,145,35],"door":[405,725]},{"id":"D","box":[500,665,165,50],"door":[517,718]},{"id":"F","box":[700,750,75,90],"door":[693,767]},{"id":"G","box":[300,525,110,125],"door":[415,645]},{"id":"H","box":[770,690,120,100],"door":[772,712]},{"id":"L","box":[628,850,122,90],"door":[660,858]},{"id":"P","box":[275,690,40,65],"door":[300,758]},{"id":"T","box":[305,885,175,115],"door":[430,925]}],"pts":{"i":[540,748,"Information booth (Public Safety)"],"J1":[560,760],"J2":[470,740],"J3":[640,740],"J4":[420,665],"J5":[420,785],"J6":[560,860],"J7":[640,855],"J8":[690,770],"J10":[740,620],"J11":[600,640],"J12":[380,585],"J13":[300,770],"J14":[430,880],"J16":[900,610],"ATL":[600,1035,"Ralph Appezzato Memorial Pkwy (Atlantic Ave) entrance"],"WEB":[945,560,"Webster Street entrance"],"BUS":[945,425,"AC Transit bus stop on Webster Street"],"SHU":[725,610,"Peralta shuttle stop"],"LA":[235,650,"Lot A"],"LB":[455,500,"Lot B"],"LC":[615,570,"Lot C"],"SP":[470,612,"Staff parking"],"J9":[738,728]},"edges":[["J1","i"],["J1","J2"],["J1","J3"],["J1","Ad"],["J1","Dd"],["J2","Cd"],["J2","J5"],["J2","J4"],["J4","Gd"],["J4","J12"],["J4","SP"],["J5","J13"],["J13","Pd"],["J13","LA"],["J5","J6"],["J1","J6"],["J6","J7"],["J7","Ld"],["J6","J14"],["J14","Td"],["J6","ATL"],["J3","J8"],["J3","Dd"],["J8","Fd"],["J3","J11"],["J11","SP"],["J11","LC"],["J11","J10"],["J10","SHU"],["J10","LC"],["J10","J16"],["J16","WEB"],["WEB","BUS"],["J12","LB"],["J11","LB"],["J7","J8"],["J8","J9"],["J9","Hd"],["J9","J16"],["J3","J9"]]}};
+const cmSel={from:"",to:""};
+function cmGraph(m){ const P={}; m.bld.forEach(b=>P[b.id+"d"]=b.door); for(const k in m.pts) P[k]=m.pts[k].slice(0,2); const adj={}; m.edges.forEach(([a,b])=>{ (adj[a]=adj[a]||[]).push(b); (adj[b]=adj[b]||[]).push(a); }); return {P,adj}; }
+function cmPath(m,s,t){ const {P,adj}=cmGraph(m), d={}, prev={}, done=new Set(); for(const k in P) d[k]=Infinity; d[s]=0;
+  const D=(a,b)=>Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1]);
+  while(true){ let u=null,best=Infinity; for(const k in d) if(!done.has(k)&&d[k]<best){ best=d[k]; u=k; } if(u===null||u===t) break; done.add(u);
+    for(const v of adj[u]||[]){ const nd=d[u]+D(u,v); if(nd<d[v]){ d[v]=nd; prev[v]=u; } } }
+  if(d[t]===Infinity) return null; const path=[t]; while(path[0]!==s) path.unshift(prev[path[0]]); return {path,px:d[t],P}; }
+function cmPlaces(c){ const m=CMAP[c]; if(!m) return []; const L=[];
+  m.bld.forEach(b=>L.push({k:b.id+"d",n:(m.bname&&m.bname[b.id])||("Building "+b.id),g:"Buildings"}));
+  for(const k in m.pts) if(m.pts[k][2]) L.push({k,n:m.pts[k][2],g:"Entrances, parking and transit"});
+  (OFFICES_C[c]||[]).forEach(o=>{ if(o.grp!=="off") return; const w=(o.where||"").replace(/<[^>]*>/g," "); let node=null;
+    const mm=w.match(/Building ([A-Z])\b/); if(mm&&m.bld.some(b=>b.id===mm[1])) node=mm[1]+"d"; else if(/information booth/i.test(w)&&m.pts.i) node="i";
+    if(m.match) for(const [re,nd] of m.match) if(!node&&new RegExp(re,"i").test(w)) node=nd;
+    if(node) L.push({k:node,n:o.k,where:(o.where||"").split("<br>")[0],g:"Offices and services"}); });
+  return L; }
+function cmSvg(c,route,fromK,toK){ const m=CMAP[c], {P}=cmGraph(m), [x0,y0,w,h]=m.vb;
+  let s=`<svg viewBox="${x0} ${y0} ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of ${CAMPUS[c].full}" style="width:100%;height:auto;display:block;background:#cfe3c8;border-radius:10px">`;
+  (m.streets||[]).forEach(([n,pts])=>{ s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#8a8a8a" stroke-width="22"/>`; const a=pts[0], b=pts[pts.length-1], v=Math.abs(a[0]-b[0])<Math.abs(a[1]-b[1]); s+=`<text x="${(a[0]+b[0])/2}" y="${(a[1]+b[1])/2}" font-size="15" fill="#fff" font-weight="700" text-anchor="middle" dominant-baseline="middle"${v?` transform="rotate(-90 ${(a[0]+b[0])/2} ${(a[1]+b[1])/2})"`:""}>${n}</text>`; });
+  (m.lots||[]).forEach(([n,[x,y,lw,lh]])=>{ s+=`<rect x="${x}" y="${y}" width="${lw}" height="${lh}" fill="#4f8a93" rx="4"/><text x="${x+lw/2}" y="${y+lh/2}" font-size="16" fill="#fff" font-weight="700" text-anchor="middle" dominant-baseline="middle">${n}</text>`; });
+  m.edges.forEach(([a,b])=>{ if(P[a]&&P[b]) s+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="#eee6b8" stroke-width="11" stroke-linecap="round"/>`; });
+  m.bld.forEach(b=>{ const [x,y,bw,bh]=b.box; s+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="#2c4fa3" rx="4"/><text x="${x+bw/2}" y="${y+bh/2}" font-size="${Math.min(26,bh*0.7)}" fill="#fff" font-weight="800" text-anchor="middle" dominant-baseline="middle">${b.lab||b.id}</text>`; });
+  for(const k in m.pts) if(m.pts[k][2]){ const [x,y]=m.pts[k]; const ic=k==="BUS"?"🚌":k==="SHU"?"🚐":k==="i"?"ℹ️":/^L|SP/.test(k)?"🅿️":"🚶"; s+=`<text x="${x}" y="${y}" font-size="20" text-anchor="middle" dominant-baseline="middle">${ic}</text>`; }
+  if(route){ s+=`<polyline points="${route.path.map(k=>P[k].join(",")).join(" ")}" fill="none" stroke="#e6007e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  if(fromK&&P[fromK]) s+=`<circle cx="${P[fromK][0]}" cy="${P[fromK][1]}" r="11" fill="#1f9d55" stroke="#fff" stroke-width="3"/>`;
+  if(toK&&P[toK]) s+=`<circle cx="${P[toK][0]}" cy="${P[toK][1]}" r="11" fill="#e6007e" stroke="#fff" stroke-width="3"/>`;
+  return s+`</svg>`; }
+function renderCampDir(){ const el=document.getElementById("campDir"); if(!el) return; const c=fromC; if(c==="laney"){ el.style.display="none"; return; } el.style.display="";
+  const nm=CAMPUS[c].full, m=CMAP[c], maps=(CAMPUS_MAPS[c]||[]).map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">🗺️</span><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("");
+  const wip=`<p class="qhint" style="background:#fff7e0;border-radius:8px;padding:8px 10px;color:var(--ink)">🚧 <b>This map is still a work in progress.</b> This app drew it from ${m?"the "+m.src:nm+"'s official campus map"}, and the routes haven't been walked and checked yet. Times and distances are estimates. If something's off, <a href="#suggest" onclick="openSuggest('${nm} map');return false;">let Joyce know</a>.</p>`;
+  if(!m){ el.innerHTML=`<h2 style="margin:0 0 6px">Walking directions at ${nm}</h2>${wip}<p class="qhint">The map for ${nm} is being drawn next. For now, see the college's own map:</p>${maps}`; return; }
+  const L=cmPlaces(c), opts=sel=>{ const gs=[...new Set(L.map(x=>x.g))]; return `<option value="">Choose…</option>`+gs.map(g=>`<optgroup label="${g}">${L.map((x,i)=>[x,i]).filter(([x])=>x.g===g).map(([x,i])=>`<option value="${i}"${String(i)===sel?" selected":""}>${x.n}</option>`).join("")}</optgroup>`).join(""); };
+  let res="", route=null, fk="", tk="";
+  if(cmSel.from!==""&&cmSel.to!==""){ const f=L[+cmSel.from], t=L[+cmSel.to]; if(f&&t){ fk=f.k; tk=t.k;
+    if(f.k===t.k) res=`<p class="qd">They're in the same place.${t.where?` ${t.n}: ${t.where}.`:""}</p>`;
+    else { route=cmPath(m,f.k,t.k); if(route){ const ft=Math.round(route.px*m.ftpx/10)*10; res=`<div class="walkcard"><div class="wk1">From <b>${f.n}</b> to <b>${t.n}</b></div><div class="qd">About ${walkMin(ft)} min walking (an estimate), about ${ft.toLocaleString()} ft.</div>${t.where?`<p class="wk2"><b>Where it is:</b> ${t.where}</p>`:""}<p class="wk2">Follow the pink line on the map. Go in the door of the building closest to the end of the line.</p></div>`; } else res=`<p class="qd">No route found yet. Please let Joyce know.</p>`; } } }
+  el.innerHTML=`<h2 style="margin:0 0 6px">Walking directions at ${nm}</h2>${wip}<label class="evdlab" for="cmFrom">I'm at</label><select id="cmFrom" class="sin">${opts(cmSel.from)}</select><label class="evdlab" for="cmTo" style="margin-top:8px;display:block">Where do you want to go?</label><select id="cmTo" class="sin">${opts(cmSel.to)}</select>${res}<div style="margin-top:10px">${cmSvg(c,route,fk,tk)}</div><p class="qhint" style="margin-top:6px">🟢 Where you are · 🩷 Where you're going · 🅿️ Parking · 🚌 Bus · 🚐 Peralta shuttle</p>${maps}`;
+  el.querySelector("#cmFrom").addEventListener("change",e=>{ cmSel.from=e.target.value; renderCampDir(); });
+  el.querySelector("#cmTo").addEventListener("change",e=>{ cmSel.to=e.target.value; renderCampDir(); }); }
+function campView(){ const lan=fromC==="laney"; ["modeCard","pickCard","result","mapCard"].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display=lan?"":"none"; }); if(!lan){ cmSel.from=""; cmSel.to=""; } renderCampDir(); }
 function renderTiles(){ const top=document.getElementById("campTop"), L=document.getElementById("tilesL"), C=document.getElementById("tilesC"), fp=document.getElementById("fromPer"); if(!top||!L||!C) return;
-  footSec(); top.innerHTML=fromChips("Your campus:")+'<div style="height:10px"></div>';
+  footSec(); campView(); top.innerHTML=fromChips("Your campus:")+'<div style="height:10px"></div>';
   const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp) fp.style.display=c!=="laney"?"none":""; if(c==="laney") return;
   const nm=CAMPUS[c].full, a=CAMP_ADDR[c], w=(OFFICES_C[c]||[]).find(x=>x.k==="Welcome Center");
   C.innerHTML=`<div class="tile offc"><span class="tt">Coming from off campus?</span><span class="ts"><span class="nw">${nm}</span><br><span class="nw">${a[0]}</span><br><span class="nw">${a[1]}</span></span><button type="button" class="btn" data-maps="${nm}, ${a[2]}" data-label="${nm}">Open in Maps</button></div>`
