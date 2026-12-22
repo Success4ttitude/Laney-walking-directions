@@ -3089,19 +3089,6 @@ function wcFold(T,c){ T.querySelectorAll(".wcfold").forEach(x=>x.remove()); cons
   d.innerHTML=`<summary class="tt"><span class="wtri" aria-hidden="true">▶</span> ${nm} Welcome Center: what it helps with, hours, phone, tours and student ID</summary><div class="wcbody">${html}</div>`;
   T.appendChild(d); }
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; cardSheet(c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center",c); });
-/* Laney's Welcome Center card screen: Directions ask where you are, then show this app's own Laney steps inside the card. */
-function lwelSteps(box,to){ const v=box.querySelector("#lwelFrom").value, out=box.querySelector(".lwelout"); if(!v){ out.innerHTML=""; return; }
-  try{ clearRoom("to"); clearRoom("from"); }catch(e){} curSpot=null; fromSel.value=v; toSel.value=to; update();
-  const r=document.getElementById("result"); if(!r){ out.innerHTML=""; return; } const cl=r.cloneNode(true);
-  cl.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id")); cl.querySelectorAll("button,select,input,svg,canvas,.btns").forEach(x=>x.remove()); cl.querySelectorAll("details,.dyk").forEach(x=>x.remove()); [...cl.querySelectorAll("*")].filter(x=>!x.children.length&&/^(Stairs or elevator\?|Walking pace:)$/.test(x.textContent.trim())).forEach(x=>x.remove()); [...cl.querySelectorAll("p,div")].filter(x=>/phone's map app|Gets you to the building/.test(x.textContent)&&!/min to get there/.test(x.textContent)).forEach(x=>x.remove());
-  out.innerHTML=cl.innerHTML; }
-window.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#cardSheet [data-ofgo]"); if(!b||!/^WEL~/.test(b.dataset.ofgo)) return;
-  e.preventDefault(); e.stopImmediatePropagation(); const body=document.querySelector("#cardSheet .cs-body"); if(!body) return; let d=body.querySelector(".lweldir"); if(d){ d.remove(); return; }
-  d=document.createElement("div"); d.className="lweldir walkcard"; d.style.marginTop="12px";
-  d.innerHTML=`<div class="wk1">🚶 To the <b>Laney Welcome Center</b> (Room A-101)</div><label class="qhint" for="lwelFrom" style="display:block;margin-top:8px;color:var(--ink)"><b>Where are you now?</b></label><select id="lwelFrom">${fromSel.innerHTML}</select><div class="lwelout" style="margin-top:8px"></div><div class="btns" style="margin-top:8px"><button type="button" class="btn ghost" data-lwelclose="1">Close</button></div>`;
-  d.querySelector("#lwelFrom").value=""; d.dataset.to=b.dataset.ofgo; body.appendChild(d); d.scrollIntoView({behavior:"smooth",block:"start"}); },true);
-window.addEventListener("change",e=>{ if(e.target&&e.target.id==="lwelFrom"){ const d=e.target.closest(".lweldir"); if(d) lwelSteps(d,d.dataset.to); } },true);
-window.addEventListener("click",e=>{ const x=e.target.closest&&e.target.closest("[data-lwelclose]"); if(!x) return; e.preventDefault(); e.stopImmediatePropagation(); const d=x.closest(".lweldir"); if(d) d.remove(); },true);
 /* Inside the card screen: Welcome Center Directions show the walking steps right there, without leaving the card. */
 window.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#cardSheet [data-cmgo]"); if(!b) return; const [c,k]=b.dataset.cmgo.split("|"); if(k!=="Welcome Center"||c==="laney") return;
   e.preventDefault(); e.stopImmediatePropagation(); const body=document.querySelector("#cardSheet .cs-body"); if(!body) return; let d=body.querySelector(".weldir"); if(d){ d.remove(); return; }
