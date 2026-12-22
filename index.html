@@ -3153,20 +3153,29 @@ function cmFind(c,L,q){ q=(q||"").trim(); if(!q) return []; const out=[];
   return out.slice(0,8); }
 function cmSearchHtml(id,ph){ return `<div class="search"><input id="${id}Q" class="q" type="search" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false"><div class="sbox" id="${id}Box" hidden></div></div><div class="or">or choose from the list</div>`; }
 
+
+/* Room numbers from each college's Summer & Fall 2026 class schedule (classes listed with a room on campus). */
+const CM_ROOMS={coa:["A222","A224","A225","D103","D115","D116","D119","G105","G111","G119","G214","H102","H108","H109","H112","H113","H151","H152","H153","H154","H202","H208","H212","H213","H222","H302","H305","H308","H312","H313","H322","L210","T102","T103","T104","T105","T106","T164","T168","T198","T204","T212","T213"],
+  mer:["A106","A113","A117","A122","A128","A133","A137","A206","A208","A211","A215","A218","H100","H108","H200","H300","P111","P203","P208","P306","P307","S106","S110","S111","S112","S116","S202","S203","S207","S208","S210","S211","S213","S220","S303","S305","S308","S309","S315","S331","S344","S348","S403","S417","S421","S437","S449","S452","S455"]};
 /* Room choice, like Laney's: pick the building, then the room number (Berkeley lists every room from its floor plans; Alameda and Merritt: type the number). */
 function cmRoomPickHtml(key){ const c=fromC, K=key==="from"?"From":"To", cur=cmSel[key+"Room"]||"";
   if(c==="bcc"){ const R=bccRooms(), b=cmSel[key+"RB"]||(cur?((R.find(r=>r[2]===cur)||["M"])[0]):"");
     const rooms=b?R.filter(r=>r[0]===b).sort((x,y)=>x[2].localeCompare(y[2],undefined,{numeric:true})):[];
     return `<div class="roompick"><select id="cm${K}RB" aria-label="Room: building"><option value="">Room: building…</option>${["M","W"].map(k=>`<option value="${k}"${b===k?" selected":""}>${BCC_IN.bld[k].n}</option>`).join("")}</select><select id="cm${K}RN" aria-label="Room number"${b?"":" disabled"}><option value="">Room #</option>${rooms.map(([bb,f,l,sub])=>`<option value="${f}|${l}"${l===cur?" selected":""}>${l}${sub?" · "+sub:""}</option>`).join("")}</select></div>`; }
-  const m=CMAP[c]; if(!m) return ""; const ids=m.bld.map(b=>b.id), b=cmSel[key+"RB"]||(cur?cur.split("-")[0]:"");
-  return `<div class="roompick"><select id="cm${K}RB" aria-label="Room: building letter"><option value="">Room: building…</option>${ids.map(k=>`<option value="${k}"${b===k?" selected":""}>${(m.bname&&m.bname[k])||"Building "+k}</option>`).join("")}</select><input id="cm${K}RN" class="sin" style="flex:1;padding:9px 8px" inputmode="numeric" placeholder="Room #" value="${cur&&cur.startsWith(b+"-")?cur.slice(b.length+1):""}"${b?"":" disabled"} aria-label="Room number"></div>`; }
+  const m=CMAP[c]; if(!m) return ""; const ids=m.bld.map(b=>b.id), b=cmSel[key+"RB"]||(cur?cur.split("-")[0]:""), num=cur&&cur.startsWith(b+"-")?cur.slice(b.length+1):"";
+  const list=b?(CM_ROOMS[c]||[]).filter(r=>r.startsWith(b)).map(r=>r.slice(b.length)).sort((x,y)=>x.localeCompare(y,undefined,{numeric:true})):[], typed=num&&!list.includes(num);
+  return `<div class="roompick"><select id="cm${K}RB" aria-label="Room: building letter"><option value="">Room: building…</option>${ids.map(k=>`<option value="${k}"${b===k?" selected":""}>${(m.bname&&m.bname[k])||"Building "+k}</option>`).join("")}</select><select id="cm${K}RN" aria-label="Room number"${b?"":" disabled"}><option value="">Room #</option>${list.map(r=>`<option value="${r}"${r===num?" selected":""}>${b}-${r}</option>`).join("")}<option value="__type"${typed?" selected":""}>Not listed? Type it</option></select></div><input id="cm${K}RT" class="room" style="margin-top:6px" placeholder="Type the room number, like ${b||"A"}-101" value="${typed?b+"-"+num:""}"${typed?"":" hidden"} autocomplete="off" autocapitalize="characters" aria-label="Room number">${b&&list.length?`<p class="qhint" style="margin:2px 0 0">Rooms listed: the ones in ${CAMPUS[c].full}'s Summer &amp; Fall 2026 class schedule.</p>`:""}`; }
 function cmRoomWire(el,c,L){ [["from","From"],["to","To"]].forEach(([key,K])=>{ const bs=el.querySelector(`#cm${K}RB`), rn=el.querySelector(`#cm${K}RN`); if(!bs||!rn) return;
   bs.addEventListener("change",()=>{ cmSel[key+"RB"]=bs.value; const y=window.scrollY; renderCampDir(); window.scrollTo(0,y); const n=document.getElementById(`cm${K}RN`); if(n&&!n.disabled) n.focus({preventScroll:true}); });
   const go=()=>{ const b=bs.value, v=rn.value.trim(); if(!b||!v) return; let i=-1, room="";
     if(c==="bcc"){ const [f,l]=v.split("|"); i=L.findIndex(x=>x.g==="Floors"&&x.b===b&&x.f===+f); room=l; if(key==="to") bccView=null; }
-    else { i=L.findIndex(x=>x.k===b+"d"&&x.g==="Buildings"); room=b+"-"+v.toUpperCase().replace(/^[A-Z]-?/,""); }
+    else { if(v==="__type") return; i=L.findIndex(x=>x.k===b+"d"&&x.g==="Buildings"); room=b+"-"+v.toUpperCase(); }
     if(i<0) return; cmSel[key]=String(i); cmSel[key+"Room"]=room; const y=window.scrollY; renderCampDir(); window.scrollTo(0,y); };
-  rn.addEventListener("change",go); rn.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } }); }); }
+  const rt=el.querySelector(`#cm${K}RT`);
+  if(rt){ rn.addEventListener("change",()=>{ if(rn.value==="__type"){ rt.hidden=false; rt.focus(); return; } rt.hidden=true; go(); });
+    const goT=()=>{ const v=rt.value.trim(); if(!v||!bs.value) return; const i=L.findIndex(x=>x.k===bs.value+"d"&&x.g==="Buildings"); if(i<0) return; cmSel[key]=String(i); cmSel[key+"Room"]=bs.value+"-"+v.toUpperCase().replace(new RegExp("^"+bs.value+"-?"),""); const y=window.scrollY; renderCampDir(); window.scrollTo(0,y); };
+    rt.addEventListener("change",goT); rt.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); goT(); } }); }
+  else { rn.addEventListener("change",go); rn.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } }); } }); }
 function cmWire(el,c,L){ [["cmFrom","from"],["cmTo","to"]].forEach(([id,key])=>{ const q=el.querySelector("#"+id+"Q"), box=el.querySelector("#"+id+"Box"); if(!q||!box) return; let res=[];
     if(cmSel[key]!==""&&L[+cmSel[key]]){ const rm=cmSel[key+"Room"]; q.value=(rm?"Room "+rm+", ":"")+L[+cmSel[key]].n; }
     q.addEventListener("input",()=>{ res=cmFind(c,L,q.value); if(!q.value.trim()){ box.hidden=true; return; } box.innerHTML=res.length?res.map((r,j)=>`<button type="button" class="sopt" data-j="${j}"><b>${r.label}</b>${r.sub?`<span>${r.sub}</span>`:""}</button>`).join(""):`<div class="snone">No match. Try a building letter, an office or a room number.</div>`; box.hidden=false; });
@@ -3202,6 +3211,7 @@ function cmSteps(c,m,route,f,t){ const nm=k=>{ if(/d$/.test(k)){ const id=k.slic
   for(let i=1;i<G.length;i++) if(G[i].len*m.ftpx<35&&G.length>2){ const prev=G[i-1]; prev.pts.push(...G[i].pts.slice(1)); prev.len+=G[i].len; prev.h=hd(prev.pts[0],prev.pts[prev.pts.length-1]); G.splice(i,1); i--; }
   const sid=/d$/.test(sk)?sk.slice(0,-1):"", eid=/d$/.test(end)?end.slice(0,-1):"", used=new Set([sid,eid]);
   st.push(`Start at <b>${f.n}</b>.`);
+  { const ff=f.rm&&/^[A-Z]+-?(\d)\d\d/.exec(f.rm); if(ff&&+ff[1]>1) st.push(`Go down to the <b>1st floor</b> by the stairs or the elevator, and leave the building (the first number of a room is usually its floor, not confirmed).`); }
   G.forEach((g,i)=>{ const a=g.pts[0], b=g.pts[g.pts.length-1];
     const pass=bl.filter(x=>!used.has(x.id)&&g.pts.some((q,j)=>j&&segD(g.pts[j-1],q,x.c)<75)).map(x=>{ used.add(x.id); return `<b>${x.n}</b> on your ${side(a,b,x.c)}`; });
     let lead; if(i===0){ const ahead=bl.filter(x=>x.id!==sid&&x.id!==eid).map(x=>({x,d:Math.hypot(x.c[0]-a[0],x.c[1]-a[1]),t:Math.abs(((hd(a,x.c)-g.h+540)%360)-180)})).filter(o=>o.t<35).sort((p,q)=>p.d-q.d)[0]; lead=ahead?`Head toward <b>${ahead.x.n}</b>`:`Head out`; }
