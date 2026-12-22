@@ -4737,7 +4737,7 @@ const ACRONYMS=[["AAMLO","African American Museum and Library at Oakland"],["OAC
 function expandAcr(root){ root.querySelectorAll(".qitem,.app,.factcard,.plcard,.bgbox,.walkcard,p.wk2").forEach(card=>{ if(card.dataset.acr) return; card.dataset.acr="1"; const txt=card.textContent;
   const txtN=txt.replace(/\s+/g," ");
   ACRONYMS.forEach(([ac,full])=>{ if(txtN.includes(full+" ("+ac+")")||txtN.includes(full+"("+ac+")")) return; const re=new RegExp("\\b"+ac+"\\b(?!\\s*\\()");
-    const w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(n.parentNode.closest("button,select,option,.acrx,.pccd")) continue; const m=re.exec(n.nodeValue); if(m){ const after=n.splitText(m.index+ac.length); const s=document.createElement("span"); s.className="acrx"; s.textContent=" ("+full+")"; after.parentNode.insertBefore(s,after); break; } } }); }); }
+    const w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(n.parentNode.closest("button,select,option,.acrx,.pccd")) continue; const m=re.exec(n.nodeValue); if(m){ const nx=m.index+ac.length===n.nodeValue.length?n.nextSibling:null; if(nx&&nx.classList&&nx.classList.contains("acrx")) break; const after=n.splitText(m.index+ac.length); const s=document.createElement("span"); s.className="acrx"; s.textContent=" ("+full+")"; after.parentNode.insertBefore(s,after); break; } } }); }); }
 let joyceT=0; new MutationObserver(()=>{ clearTimeout(joyceT); joyceT=setTimeout(()=>{ joyceLinks(document.body); linkIcons(document.body); fillTides(); expandAcr(document.body); },30); }).observe(document.body,{childList:true,subtree:true});
 joyceLinks(document.body);
 
