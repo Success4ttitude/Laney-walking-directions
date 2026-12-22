@@ -1963,17 +1963,23 @@ function pickLong(){
   return {...c,long:true};
 }
 const hm2=m=>m<60?`${m} min`:`${Math.floor(m/60)} hour${m>=120?"s":""}${m%60?" "+(m%60)+" min":""}`;
+/* Other campuses: a food place close to the walk spot (straight line, about 0.25 miles or less). */
+function mealNear(pl){ if(fromC==="laney"||!pl||!pl.ll) return null; if(typeof foodish==="function"&&foodish(pl)&&!/🥕/u.test(pl.ic||"")&&(walkMeal<=15||!(/🛒/u.test(pl.ic||"")||/Supermarket|Market\b|Safeway|Target|Grocery/i.test(pl.n)))) return {self:true};
+  const R=3958.8, rad=x=>x*Math.PI/180, mi=(a,b)=>{ const dl=rad(b[0]-a[0]), dn=rad(b[1]-a[1]); const q=Math.sin(dl/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(q)); };
+  const ok=x=>!/🥕/u.test(x.ic||"")&&!/Farmers/.test(x.n)&&(walkMeal<=15||!(/🛒/u.test(x.ic||"")||/Supermarket|Market\b|Safeway|Target|Grocery/i.test(x.n)));
+  const pool=FOOD.filter(x=>x.camp===fromC&&x.ll).concat(NEARBY.filter(x=>!x.camp&&x.ll&&typeof foodish==="function"&&foodish(x)&&x.n!==pl.n)).filter(ok);
+  let best=null,bd=0.25; for(const f of pool){ const d=mi(pl.ll,f.ll); if(d<=bd){ bd=d; best=f; } } return best; }
 function longCard(c){
   if(c.one) return `<div class="walkcard"><div class="wk1">Your spot: <b>${c.pl.ic} ${c.n}</b> (off campus)</div>
-    <div class="qd">About ${hm2(c.w)} ${viaAla(c.pl)?(alaBest(c.pl).way==="tube"?"walk there, through the Posey Tube":"to get there, with the shuttle ride"):"walk there"}${plMi(c.pl)!=null?` (${miTxt(plMi(c.pl))}${viaAla(c.pl)?" of walking":""})`:""}, one way, from ${fromName()}.${walkMeal?`<br>Then about ${hm2(walkMeal)} to eat, once you get there.`:""}</div>
+    <div class="qd">About ${hm2(c.w)} ${viaAla(c.pl)?(alaBest(c.pl).way==="tube"?"walk there, through the Posey Tube":"to get there, with the shuttle ride"):"walk there"}${plMi(c.pl)!=null?` (${miTxt(plMi(c.pl))}${viaAla(c.pl)?" of walking":""})`:""}, one way, from ${fromName()}.${walkMeal?(()=>{ const m=mealNear(c.pl); return m&&m.self?`<br>Then about ${hm2(walkMeal)} to eat there.`:m?`<br>Then about ${hm2(walkMeal)} to eat, for example at <a href="#" data-showpl="${m.n.replace(/"/g,"&quot;")}">${m.n}</a> nearby.`:`<br>Then about ${hm2(walkMeal)} to eat. No food places near this spot are in this app yet, so bring food or eat before you go.`; })():""}</div>
     ${viaAla(c.pl)&&alaBest(c.pl).way==="tube"?`<p class="wk2">🚶 This walk goes through the Posey Tube to Alameda. ${WS_OUT?"The free water shuttle is suspended right now (see Bus, BART, shuttle, water).":`Or take the free water shuttle from Jack London Square: about ${alaShuttle(c.pl)?alaShuttle(c.pl).min:"?"} minutes each way with the ride.`} <a href="#" data-showpl="Posey Tube (Alameda portal)">About the Posey Tube</a>.</p>`:""}${viaAla(c.pl)&&alaBest(c.pl).way!=="tube"?`${WS_OUT?`<div class="app wsout">${WS_TXT}</div>`:""}<p class="wk2">🛥️ This trip uses the free water shuttle: walk to Jack London Square, ride about ${SH_RIDE} minutes, then walk from the Alameda dock. The times don\'t count the wait for the boat. <a href="#" data-showpl="Free water shuttle to Alameda">See the shuttle\'s days and hours</a>.</p>`:""}<p class="wk2"><b>Where:</b> ${wOf(c.pl)}</p>${c.pl.h?`<p class="wk2"><b>Days and hours:</b><br>${c.pl.h.join("<br>")}</p>`:""}
     ${bgHtml(c.pl)}
     <p class="wk2">The times are just a guide, and hours can change, so check before you go.</p>
     <div class="btns"><button type="button" class="btn" data-maps="${c.pl.off}" data-label="${c.n}">Open in Maps</button></div></div>`;
   const lines=[`about ${c.w} min ${viaAla(c.pl)?(alaBest(c.pl).way==="tube"?"walk there, through the Posey Tube":"to get there, with the shuttle ride"):"walk there"}${plMi(c.pl)!=null?` (${miTxt(plMi(c.pl))}${viaAla(c.pl)?" of walking":""})`:""}`,`allow about ${hm2(c.look)} to look around`];
   const MEALAT={near:"Town Fare Cafe",lake:"Lake Chalet"};
-  if(walkMeal){ const f=fromC==="laney"&&MEALAT[c.a]&&FOOD.find(x=>x.n.startsWith(MEALAT[c.a]));
-    lines.push(f?`about ${hm2(walkMeal)} to eat, for example at <a href="#" data-showpl="${f.n}">${f.n}</a> nearby`:`about ${hm2(walkMeal)} to eat (see Food & water for places nearby)`); }
+  if(walkMeal){ const f=fromC==="laney"&&MEALAT[c.a]&&FOOD.find(x=>x.n.startsWith(MEALAT[c.a])), m=mealNear(c.pl);
+    if(m&&m.self) lines.push(`about ${hm2(walkMeal)} to eat there`); else if(m) lines.push(`about ${hm2(walkMeal)} to eat, for example at <a href="#" data-showpl="${m.n.replace(/"/g,"&quot;")}">${m.n}</a> nearby`); else lines.push(f?`about ${hm2(walkMeal)} to eat, for example at <a href="#" data-showpl="${f.n}">${f.n}</a> nearby`:fromC!=="laney"?`about ${hm2(walkMeal)} to eat. No food places near this spot are in this app yet, so bring food or eat before you go`:`about ${hm2(walkMeal)} to eat (see Food & water for places nearby)`); }
   lines.push(`about ${c.w} min ${viaAla(c.pl)?(alaBest(c.pl).way==="tube"?"walk back, through the Posey Tube":"to get back, with the shuttle ride"):"walk back"}${plMi(c.pl)!=null?` (${miTxt(plMi(c.pl))}${viaAla(c.pl)?" of walking":""})`:""}`);
   return `<div class="walkcard"><div class="wk1">Your spot: <b>${c.pl.ic} ${c.n}</b> (off campus)</div>
     <div class="qd">About ${hm2(c.total)} in all:<br>• ${lines.join("<br>• ")}</div>
@@ -4677,6 +4683,7 @@ ${walkTime>20||walkMi||walkWay==="one"||walkHere||fromC!=="laney"?"":liftChips("
     else if(walkTime>20||walkMi) h+=`<p class="qhint">${walkMi?"Mile walks go off campus.":"Longer walks go off campus."} Walk times are counted from ${fromName()}, and they're estimates. Check your phone's map before you go.</p>`;
     if(fromC==="laney"&&!fromSel.value&&walkTime<=20&&!walkMi&&walkWay==="round") h+=`<p class="qhint">Choose where you are now (at the top), so the walk fits your time.</p>`;
     else h+=`<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="walkGo">${walkPick?"Pick another spot":"Pick something for me, please"}</button></div>`;
+    if(!walkPick&&window.walkNone&&window.walkNone===[walkTime,walkMi,walkMeal,walkWay,fromC].join("|")) h+=`<p class="qhint" style="color:var(--ink)">${walkMeal?`No spot fits that time with ${(MEALS.find(x=>x[0]===walkMeal)||[0,"a meal"])[1].replace(/ \(.*\)/,"").toLowerCase()}. Try more time, or a shorter meal.`:"No spot fits those choices. Try a different time or distance."}</p>`;
     if(walkPick&&walkPick.long) h+=longCard(walkPick);
     else if(walkPick){ const c=walkPick;
       h+=`<div class="walkcard"><div class="wk1">Your spot: <b>${c.name}</b>${c.card?` (${c.card})`:PL[c.b]&&PL[c.b].g==="b"&&!c.name.startsWith(PL[c.b].n)?` (${PL[c.b].n})`:c.b==="ELS"&&c.name!==PL.ELS.n?" (E Building)":""}</div>
@@ -4755,7 +4762,7 @@ ${walkTime>20||walkMi||walkWay==="one"||walkHere||fromC!=="laney"?"":liftChips("
         else if(ev.key==="Enter"){ ev.preventDefault(); choose(res[act]); }
         else if(ev.key==="Escape"){ close(); } }); } }
   pn.querySelectorAll("[data-addsome]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); const c=pn.querySelector('[data-dk^="Something"]'); if(c) c.click(); const n=pn.querySelector("#dkNote"); if(n) n.focus(); }));
-  const go=pn.querySelector("#walkGo"); if(go) go.addEventListener("click",()=>{ walkHere=""; walkPick=pickWalk(); renderBreak(pn); });
+  const go=pn.querySelector("#walkGo"); if(go) go.addEventListener("click",()=>{ walkHere=""; walkPick=pickWalk(); window.walkNone=walkPick?"":[walkTime,walkMi,walkMeal,walkWay,fromC].join("|"); renderBreak(pn); });
   const sh=pn.querySelector("#walkShow"); if(sh) sh.addEventListener("click",()=>{ const c=walkPick; altBack=null; clearRoom("to");
     if(c.room){ document.getElementById("toRoom").value=c.room; setRoom("to"); } else { toSel.value=c.val; update(); }
     walkTrip=fromSel.value+"|"+toSel.value+"|"+(room.to?room.to.label:""); update(); showNext(); });
