@@ -446,7 +446,7 @@
     <div class="tile welcome">
       <span class="tt">New to Laney?</span>
       <span class="ts">Start at the<br>Laney Welcome Center<br>Room A-101<br>By the flagpole</span>
-      <a class="tlink" href="https://laney.edu/welcome_center" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">🦅</span> Laney's Welcome Center page</a><a class="tlink" href="#" data-wcard="laney">📇 Welcome Center card</a>
+      <a class="tlink" href="#" data-wcard="laney">📇 Learn more</a><a class="tlink" href="https://laney.edu/welcome_center" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">🦅</span> Laney's Welcome Center page</a>
       <button type="button" class="tgo" id="welcomeBtn">Get directions</button>
     </div>
   </div>
@@ -3019,7 +3019,7 @@ function renderTiles(){ const top=document.getElementById("campTop"), L=document
   if(c==="laney") return;
   const nm=CAMPUS[c].full, a=CAMP_ADDR[c], w=(OFFICES_C[c]||[]).find(x=>x.k==="Welcome Center");
   C.innerHTML=`<div class="tile offc"><span class="tt">Coming from off campus?</span><span class="ts"><span class="nw">${nm}</span><br><span class="nw">${a[0]}</span><br><span class="nw">${a[1]}</span></span><button type="button" class="btn" data-maps="${nm}, ${a[2]}" data-label="${nm}">Open in Maps</button></div>`
-   +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${TILE_W[c].room}<br>${TILE_W[c].mark}</span><a class="tlink" href="${TILE_W[c].learn}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(TILE_W[c].learn)}</span> ${TILE_W[c].lab}</a><a class="tlink" href="#" data-wcard="${c}">📇 Welcome Center card</a><button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
+   +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${TILE_W[c].room}<br>${TILE_W[c].mark}</span><a class="tlink" href="#" data-wcard="${c}">📇 Learn more</a><a class="tlink" href="${TILE_W[c].learn}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(TILE_W[c].learn)}</span> ${TILE_W[c].lab}</a><button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
 }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-campwel]"); if(!b) return; const c=b.dataset.campwel;
   const L=c==="bcc"?bccPlaces():cmPlaces(c), i=L.findIndex(x=>x.o&&x.o.k==="Welcome Center"); cmSel.from=""; cmSel.to=i<0?"":String(i); renderCampDir();
