@@ -2839,12 +2839,12 @@ function cmPath(m,s,t){ const {P,adj}=cmGraph(m), d={}, prev={}, done=new Set();
     for(const v of adj[u]||[]){ const nd=d[u]+D(u,v); if(nd<d[v]){ d[v]=nd; prev[v]=u; } } }
   if(d[t]===Infinity) return null; const path=[t]; while(path[0]!==s) path.unshift(prev[path[0]]); return {path,px:d[t],P}; }
 function cmPlaces(c){ const m=CMAP[c]; if(!m) return []; const L=[];
-  m.bld.forEach(b=>L.push({k:b.id+"d",n:(m.bname&&m.bname[b.id])||("Building "+b.id),g:"Buildings"}));
+  m.bld.forEach(b=>L.push({k:b.id+"d",n:CAMPUS[c].sh+" "+((m.bname&&m.bname[b.id])||("Building "+b.id)),g:"Buildings"}));
   for(const k in m.pts) if(m.pts[k][2]) L.push({k,n:m.pts[k][2],g:"Entrances, parking and transit"});
   (OFFICES_C[c]||[]).forEach(o=>{ if(o.grp!=="off") return; const w=(o.where||"").replace(/<[^>]*>/g," "); let node=null;
     const mm=w.match(/Building ([A-Z])\b/); if(mm&&m.bld.some(b=>b.id===mm[1])) node=mm[1]+"d"; else if(/information booth/i.test(w)&&m.pts.i) node="i";
     if(m.match) for(const [re,nd] of m.match) if(!node&&new RegExp(re,"i").test(w)) node=nd;
-    if(node) L.push({k:node,n:o.k,where:(o.where||"").split("<br>")[0],g:"Offices and services"}); });
+    if(node) L.push({k:node,n:CAMPUS[c].sh+" "+o.k,where:(o.where||"").split("<br>")[0],o,g:"Offices and services"}); });
   return L; }
 function cmSvg(c,route,fromK,toK){ const m=CMAP[c], {P}=cmGraph(m), [x0,y0,w,h]=m.vb;
   let s=`<svg viewBox="${x0} ${y0} ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of ${CAMPUS[c].full}" style="width:100%;height:auto;display:block;background:#cfe3c8;border-radius:10px">`;
@@ -2863,11 +2863,11 @@ const BCC_IN={src:"Berkeley City College's floor-by-floor maps (2025)",walk:{ft:
        W:{n:"West Building",addr:"2118 Milvia St",maps:{1:"Floor%201%20-%20Web.jpg",2:"Floor%202%20-%20Web.jpg",3:"Floor%203%20-%20Web.jpg",4:"Floor%204%20-%20Web.jpg",5:"Floor%205%20-%20Web.jpg"}}}};
 const flName=f=>f===0?"ground floor":ord(f)+" floor";
 const bccMap=(b,f)=>{ const m=BCC_IN.bld[b].maps[f]; return m?`https://www.berkeleycitycollege.edu/hs-fs/hubfs/${m}`:""; };
-function bccPlaces(){ const L=[{n:"Main Building entrance (2050 Center St)",b:"M",f:1,g:"Entrances"},{n:"West Building entrance (2118 Milvia St)",b:"W",f:1,g:"Entrances"}];
+function bccPlaces(){ const L=[{n:"Berkeley (BCC) Main Building entrance (2050 Center St)",b:"M",f:1,g:"Entrances"},{n:"Berkeley (BCC) West Building entrance (2118 Milvia St)",b:"W",f:1,g:"Entrances"}];
   (OFFICES_C.bcc||[]).forEach(o=>{ if(o.grp!=="off") return; const w=(o.where||"").split("<br>")[0]; const b=/^West Building/.test(w)?"W":/^Main Building/.test(w)?"M":null; if(!b) return;
     let f=null; const seg=w.split(/[.;(]/)[0]; let m=/(\d)(?:st|nd|rd|th) floor/i.exec(seg); if(m) f=+m[1]; else if(/ground floor/i.test(seg)) f=0; else if(/lobby/i.test(seg)) f=1; else { m=/Rooms? (\d)(\d)\d/.exec(seg); if(m) f=+m[1]; }
     const rm=(/Rooms? ([\dA-Z–\- ]+?\d[A-Z]?)\b/.exec(seg)||[])[0]||"";
-    L.push({n:o.k,b,f,room:rm,where:w,g:"Offices and services"}); });
+    L.push({n:CAMPUS.bcc.sh+" "+o.k,b,f,room:rm,where:w,o,g:"Offices and services"}); });
   return L; }
 function bccDir(a,t){ const A=BCC_IN.bld[a.b], T=BCC_IN.bld[t.b], st=[];
   if(a.b===t.b){ if(a.f!=null&&t.f!=null&&a.f!==t.f) st.push(`Take the elevator or the stairs ${t.f<a.f?"down":"up"} from the ${flName(a.f)} to the <b>${flName(t.f)}</b>.`); else if(a.f!=null&&a.f===t.f) st.push(`It's on the same floor, the ${flName(t.f)}.`); }
@@ -2876,10 +2876,13 @@ function bccDir(a,t){ const A=BCC_IN.bld[a.b], T=BCC_IN.bld[t.b], st=[];
   return st; }
 function renderBccDir(el,wip,maps){ const L=bccPlaces(), opts=sel=>{ const gs=[...new Set(L.map(x=>x.g))]; return `<option value="">Choose…</option>`+gs.map(g=>`<optgroup label="${g}">${L.map((x,i)=>[x,i]).filter(([x])=>x.g===g).map(([x,i])=>`<option value="${i}"${String(i)===sel?" selected":""}>${x.n}</option>`).join("")}</optgroup>`).join(""); };
   let res=""; if(cmSel.from!==""&&cmSel.to!==""){ const a=L[+cmSel.from], t=L[+cmSel.to]; if(a&&t){ const st=bccDir(a,t), mu=t.f!=null?bccMap(t.b,t.f):"";
-    res=`<div class="walkcard"><div class="wk1">From <b>${a.n}</b> to <b>${t.n}</b></div><ol class="secl" style="margin:6px 0 0 18px;padding:0">${st.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ol>${t.where?`<p class="wk2"><b>Where it is:</b> ${t.where}</p>`:""}${mu?`<p class="wk2"><span aria-hidden="true">🦉</span> <a href="${mu}" target="_blank" rel="noopener" data-ic="1">See the ${flName(t.f)} map of the ${BCC_IN.bld[t.b].n}</a></p>`:""}</div>`; } }
-  el.innerHTML=`<h2 style="margin:0 0 6px">Walking directions at ${CAMPUS.bcc.full}</h2>${wip}<p class="qhint">Berkeley City College is two buildings: the Main Building (2050 Center St) and the West Building (2118 Milvia St), about ${BCC_IN.walk.min} minutes apart. So these directions are mostly which building, which floor and which room.</p><label class="evdlab" for="cmFrom">I'm at</label><select id="cmFrom" class="sin">${opts(cmSel.from)}</select>${cmSel.to!==""&&cmSel.from===""?`<p class="qhint" style="color:var(--ink);margin:4px 0 0">👆 Choose where you are now.</p>`:""}<label class="evdlab" for="cmTo" style="margin-top:8px;display:block">Where do you want to go?</label><select id="cmTo" class="sin">${opts(cmSel.to)}</select>${res}${maps}`;
+    res=`<div class="walkcard"><div class="wk1">From <b>${a.n}</b> to <b>${t.n}</b></div><ol class="secl" style="margin:6px 0 0 18px;padding:0">${st.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ol>${t.where&&!t.o?`<p class="wk2"><b>Where it is:</b> ${t.where}</p>`:""}${mu?`<p class="wk2"><span aria-hidden="true">🦉</span> <a href="${mu}" target="_blank" rel="noopener" data-ic="1">See the ${flName(t.f)} map of the ${BCC_IN.bld[t.b].n}</a></p>`:""}</div>`; } }
+  el.innerHTML=`<h2 style="margin:0 0 6px">Walking directions at ${CAMPUS.bcc.full}</h2>${wip}<p class="qhint">Berkeley City College is two buildings: the Main Building (2050 Center St) and the West Building (2118 Milvia St), about ${BCC_IN.walk.min} minutes apart. So these directions are mostly which building, which floor and which room.</p><label class="evdlab" for="cmFrom">I'm at</label><select id="cmFrom" class="sin">${opts(cmSel.from)}</select>${cmSel.to!==""&&cmSel.from===""?`<p class="qhint" style="color:var(--ink);margin:4px 0 0">👆 Choose where you are now.</p>`:""}<label class="evdlab" for="cmTo" style="margin-top:8px;display:block">Where do you want to go?</label><select id="cmTo" class="sin">${opts(cmSel.to)}</select>${cmSel.to!==""?cmDestInfo(L[+cmSel.to]):""}${res}${maps}`;
   el.querySelector("#cmFrom").addEventListener("change",e=>{ cmSel.from=e.target.value; renderCampDir(); });
   el.querySelector("#cmTo").addEventListener("change",e=>{ cmSel.to=e.target.value; renderCampDir(); }); }
+// Everything about the place you're going, from its card, right under "Where do you want to go?"
+function cmDestInfo(t){ if(!t||!t.o) return ""; const o=t.o;
+  return `<div class="walkcard" style="margin-top:8px"><div class="wk1">📍 <b>${t.n}</b></div><p class="wk2"><b>Where:</b> ${o.where}</p><p class="wk2"><b>About:</b> ${o.about}</p>${(o.links||[]).map(([l,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(u)}</span><a href="${u}" target="_blank" rel="noopener" data-ic="1">${l}</a></span>`).join("")}</div>`; }
 function renderCampDir(){ const el=document.getElementById("campDir"); if(!el) return; const c=fromC; if(c==="laney"){ el.style.display="none"; return; } el.style.display="";
   const nm=CAMPUS[c].full, m=CMAP[c], maps=(CAMPUS_MAPS[c]||[]).map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">🗺️</span><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("");
   const wip=`<p class="qhint" style="background:#fff7e0;border-radius:8px;padding:8px 10px;color:var(--ink)">🚧 <b>This map is still a work in progress.</b> This app drew it from ${m?"the "+m.src:nm+"'s official campus map"}, and the routes haven't been walked and checked yet. Times and distances are estimates. If something's off, <a href="#suggest" onclick="openSuggest('${nm} map');return false;">let Joyce know</a>.</p>`;
@@ -2889,8 +2892,8 @@ function renderCampDir(){ const el=document.getElementById("campDir"); if(!el) r
   let res="", route=null, fk="", tk="";
   if(cmSel.from!==""&&cmSel.to!==""){ const f=L[+cmSel.from], t=L[+cmSel.to]; if(f&&t){ fk=f.k; tk=t.k;
     if(f.k===t.k) res=`<p class="qd">They're in the same place.${t.where?` ${t.n}: ${t.where}.`:""}</p>`;
-    else { route=cmPath(m,f.k,t.k); if(route){ const ft=Math.round(route.px*m.ftpx/10)*10; res=`<div class="walkcard"><div class="wk1">From <b>${f.n}</b> to <b>${t.n}</b></div><div class="qd">About ${walkMin(ft)} min walking (an estimate), about ${ft.toLocaleString()} ft.</div>${t.where?`<p class="wk2"><b>Where it is:</b> ${t.where}</p>`:""}<p class="wk2">Follow the pink line on the map. Go in the door of the building closest to the end of the line.</p></div>`; } else res=`<p class="qd">No route found yet. Please let Joyce know.</p>`; } } }
-  el.innerHTML=`<h2 style="margin:0 0 6px">Walking directions at ${nm}</h2>${wip}<label class="evdlab" for="cmFrom">I'm at</label><select id="cmFrom" class="sin">${opts(cmSel.from)}</select>${cmSel.to!==""&&cmSel.from===""?`<p class="qhint" style="color:var(--ink);margin:4px 0 0">👆 Choose where you are now.</p>`:""}<label class="evdlab" for="cmTo" style="margin-top:8px;display:block">Where do you want to go?</label><select id="cmTo" class="sin">${opts(cmSel.to)}</select>${res}<div style="margin-top:10px">${cmSvg(c,route,fk,tk)}</div><p class="qhint" style="margin-top:6px">🟢 Where you are · 🩷 Where you're going · 🅿️ Parking · 🚌 Bus · 🚐 Peralta shuttle</p>${maps}`;
+    else { route=cmPath(m,f.k,t.k); if(route){ const ft=Math.round(route.px*m.ftpx/10)*10; res=`<div class="walkcard"><div class="wk1">From <b>${f.n}</b> to <b>${t.n}</b></div><div class="qd">About ${walkMin(ft)} min walking (an estimate), about ${ft.toLocaleString()} ft.</div>${t.where&&!t.o?`<p class="wk2"><b>Where it is:</b> ${t.where}</p>`:""}<p class="wk2">Follow the pink line on the map. Go in the door of the building closest to the end of the line.</p></div>`; } else res=`<p class="qd">No route found yet. Please let Joyce know.</p>`; } } }
+  el.innerHTML=`<h2 style="margin:0 0 6px">Walking directions at ${nm}</h2>${wip}<label class="evdlab" for="cmFrom">I'm at</label><select id="cmFrom" class="sin">${opts(cmSel.from)}</select>${cmSel.to!==""&&cmSel.from===""?`<p class="qhint" style="color:var(--ink);margin:4px 0 0">👆 Choose where you are now.</p>`:""}<label class="evdlab" for="cmTo" style="margin-top:8px;display:block">Where do you want to go?</label><select id="cmTo" class="sin">${opts(cmSel.to)}</select>${cmSel.to!==""?cmDestInfo(L[+cmSel.to]):""}${res}<div style="margin-top:10px">${cmSvg(c,route,fk,tk)}</div><p class="qhint" style="margin-top:6px">🟢 Where you are · 🩷 Where you're going · 🅿️ Parking · 🚌 Bus · 🚐 Peralta shuttle</p>${maps}`;
   el.querySelector("#cmFrom").addEventListener("change",e=>{ cmSel.from=e.target.value; renderCampDir(); });
   el.querySelector("#cmTo").addEventListener("change",e=>{ cmSel.to=e.target.value; renderCampDir(); }); }
 function campView(){ const lan=fromC==="laney"; ["modeCard","pickCard","result","mapCard"].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display=lan?"":"none"; }); if(!lan){ cmSel.from=""; cmSel.to=""; } renderCampDir(); }
@@ -2902,7 +2905,7 @@ function renderTiles(){ const top=document.getElementById("campTop"), L=document
    +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br>Welcome Center<br>${w.where.split("<br>")[0]}</span>${w.links&&w.links[0]?`<a class="tlink" href="${w.links[0][1]}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(w.links[0][1])}</span> Learn more</a>`:""}<button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
 }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-campwel]"); if(!b) return; const c=b.dataset.campwel;
-  const L=c==="bcc"?bccPlaces():cmPlaces(c), i=L.findIndex(x=>x.n==="Welcome Center"); cmSel.from=""; cmSel.to=i<0?"":String(i); renderCampDir();
+  const L=c==="bcc"?bccPlaces():cmPlaces(c), i=L.findIndex(x=>x.o&&x.o.k==="Welcome Center"); cmSel.from=""; cmSel.to=i<0?"":String(i); renderCampDir();
   const el=document.getElementById("campDir"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>{ const f=document.getElementById("cmFrom"); if(f) f.focus({preventScroll:true}); },400); });
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-fromc]")) setTimeout(renderTiles,0); });
 setTimeout(renderTiles,0);
