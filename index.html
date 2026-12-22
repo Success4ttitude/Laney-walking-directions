@@ -418,7 +418,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 21, 2026, 6:53 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 21, 2026, 6:57 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1678,7 +1678,8 @@ function renderQuick(){
 document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{ quick = (quick===b.dataset.q||(b.dataset.q==="food"&&quick==="water")) ? "" : b.dataset.q; renderQuick(); if(quick) setTimeout(()=>{ const qp=document.getElementById("qpanel"); if(qp&&qp.getBoundingClientRect().top>innerHeight*0.6) qp.scrollIntoView({behavior:"smooth",block:"start"}); },60); }));
 
 /* ---------- Take a break: a short walk to discover something on campus ---------- */
-let breakKind="", walkTime=10, walkPick=null, walkTrip="";
+let breakKind="", walkTime=10, walkPick=null, walkTrip=""; let walkWay="round", walkHere="";
+function herePick(n){ const pl=NEARBY.find(x=>x.n===n); if(!pl) return null; const w=plWalk(pl); return walkWay==="one"?{n,w,pl,total:w,key:"off:"+n,long:true,one:true}:{n,w,look:30,a:"",pl,total:2*w+30+walkMeal,key:"off:"+n,long:true}; }
 const walkCats=new Set();
 const WALK_TIMES=[[10,6,10],[15,11,15],[20,16,20],[30,22,35],[60,45,70],[120,95,135],[999,150,9999]];
 const WALK_LABEL=m=>m===999?"Rest of the day":m===60?"About 1 hour":m===120?"About 2 hours":"About "+m;
@@ -1830,10 +1831,23 @@ function fmtFloors(t){
 function withBoth(f,c){ const keep=lift, by={};
   for(const m of ["stairs","elevator"]){ lift=m; by[m]=roundTrip(f,c); } lift=keep;
   const mins=by[lift]; return {...c,mins,way:(mins-LOOK)/2,minsBy:by}; }
+// Every place card with a walk time on it can be a walk spot, plus the hand-picked OFF_WALK spots.
+function offPool(){ const have=new Set(OFF_WALK.map(x=>x[0])); return OFF_WALK.concat(NEARBY.filter(x=>!have.has(x.n)&&!x.ala&&rndCanGo(x)&&plWalk(x)<999&&!(x.faith&&(!US.fPlaces||!usFaithOk(x.faith)))).map(x=>[x.n,plWalk(x),30,"",15])); }
+function pickOne(){
+  const T=walkTime;
+  let recent=[]; try{ recent=JSON.parse(localStorage.getItem("laney_walk_recent")||"[]"); }catch(e){}
+  const pool=offPool().map(([n,w])=>{ const pl=NEARBY.find(x=>x.n===n); if(!pl||(T<999&&w>T)) return null; if(!openFor(pl,w)) return null; return {n,w,pl,total:w,key:"off:"+n}; }).filter(Boolean);
+  if(!pool.length) return null;
+  const lo=T===999?45:T*0.6;
+  let fit=pool.filter(c=>c.w>=lo&&!recent.includes(c.key)); if(!fit.length) fit=pool.filter(c=>c.w>=lo); if(!fit.length) fit=pool.filter(c=>!recent.includes(c.key)); if(!fit.length) fit=pool;
+  const c=fit[Math.floor(Math.random()*fit.length)];
+  recent=[c.key,...recent.filter(k=>k!==c.key)].slice(0,8); try{ localStorage.setItem("laney_walk_recent",JSON.stringify(recent)); }catch(e){}
+  return {...c,long:true,one:true};
+}
 function pickLong(){
   const T=walkTime, meal=walkMeal;
   let recent=[]; try{ recent=JSON.parse(localStorage.getItem("laney_walk_recent")||"[]"); }catch(e){}
-  const pool=OFF_WALK.map(([n,w,v,a,mn])=>{ const pl=NEARBY.find(x=>x.n===n); if(!pl) return null;
+  const pool=offPool().map(([n,w,v,a,mn])=>{ const pl=NEARBY.find(x=>x.n===n); if(!pl) return null;
       let look=v; if(T<999) look=Math.min(v,T-2*w-meal); if(look<(mn||15)) return null;
       if(!openFor(pl,w+look)) return null;
       return {n,w,look,a,pl,total:2*w+look+meal,key:"off:"+n}; }).filter(Boolean);
@@ -1847,6 +1861,12 @@ function pickLong(){
 }
 const hm2=m=>m<60?`${m} min`:`${Math.floor(m/60)} hour${m>=120?"s":""}${m%60?" "+(m%60)+" min":""}`;
 function longCard(c){
+  if(c.one) return `<div class="walkcard"><div class="wk1">Your spot: <b>${c.pl.ic} ${c.n}</b> (off campus)</div>
+    <div class="qd">About ${hm2(c.w)} walk there, one way, from Laney.${walkMeal?`<br>Then about ${hm2(walkMeal)} to eat, once you get there.`:""}</div>
+    <p class="wk2"><b>Where:</b> ${c.pl.w}</p>${c.pl.h?`<p class="wk2"><b>Days and hours:</b><br>${c.pl.h.join("<br>")}</p>`:""}
+    ${bgHtml(c.pl)}
+    <p class="wk2">The times are just a guide, and hours can change, so check before you go.</p>
+    <div class="btns"><button type="button" class="btn" data-maps="${c.pl.off}" data-label="${c.n}">Open in Maps</button></div></div>`;
   const lines=[`about ${c.w} min walk there`,`allow about ${hm2(c.look)} to look around`];
   const MEALAT={near:"Town Fare Cafe",lake:"Lake Chalet"};
   if(walkMeal){ const f=MEALAT[c.a]&&FOOD.find(x=>x.n.startsWith(MEALAT[c.a]));
@@ -1861,6 +1881,7 @@ function longCard(c){
     <div class="btns"><button type="button" class="btn" data-maps="${c.pl.off}" data-label="${c.n}">Open in Maps</button></div></div>`;
 }
 function pickWalk(){
+  if(walkWay==="one") return pickOne();
   if(walkTime>20) return pickLong();
   const f=fromSel.value.split("~")[0]; if(!f) return null;
   const [m,lo,hi]=WALK_TIMES.find(x=>x[0]===walkTime);
@@ -2649,7 +2670,7 @@ const rndCanGo=x=>!x.person&&!/\(removed\)/i.test(x.n)&&!/^(Online|Mobile|No lon
 const tagHtml=x=>x.tg?`<div style="margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:6px">${x.tg.map(([k,t])=>`<span style="display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;${k==="age"?"background:#e6ecf7;color:#26457a":"background:#e3efe6;color:#1d5a3a"}">${t}</span>`).join("")}</div>`:"";
 const plMapHtml=x=>{ const q=x.off?encodeURIComponent(x.off):(x.ll?x.ll.join(","):""); return `<iframe title="Map of ${x.n.replace(/"/g,"&quot;")}" src="https://maps.google.com/maps?q=${q}&z=16&output=embed" style="width:100%;height:230px;border:1px solid #d6ddd5;border-radius:10px;margin-top:8px" loading="lazy"></iframe>`; };
 const lmNo=x=>x.lno||x.lmAlso||0; const lmSortNo=x=>lmNo(x)||(x.alm?1000+x.alm:9999);
-const nearCard=(x,showMap)=>`<div class="qitem plcard" id="pl${NEARBY.indexOf(x)}"><div class="qi"><b>${placeGrp==="lm"&&lmNo(x)?`<span class="lmno">Oakland #${lmNo(x)}</span> `:(placeGrp==="lm"||placeGrp==="ala")&&x.alm?`<span class="lmno">Alameda #${x.alm}</span> `:placeGrp==="lm"&&x.hp?`<span class="lmno">Oakland Heritage #${x.hp}</span> `:placeGrp==="lm"&&x.pd?`<span class="lmno">Oakland District #${x.pd}</span> `:placeGrp==="lm"?`<span class="lmno">${x.lmCity||(x.alaLm?"Alameda":"Oakland")}</span> `:""}${x.ic||"🍴"} ${paren2(x.n)}</b>${x.ph?`<figure class="lmph"><img src="${x.ph[0]}" alt="Photo of ${x.n.replace(/"/g,"&quot;")}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>Photo: ${x.ph[1]}, <a href="${x.ph[2]}" target="_blank" rel="noopener">${x.ph[3]}</a></figcaption></figure>`:""}${tagHtml(x)}${foodBody(x)}${x.pc?pcHow(x):""}${bgHtml(x)}${x.tide?`<div class="tidebox" data-tide="${x.tide}" data-pl="${NEARBY.indexOf(x)}"></div>`:""}${exhibitsHtml(x)}${x.off?`<div class="plmapbox" data-mapfor="${NEARBY.indexOf(x)}">${showMap?plMapHtml(x):""}</div>`:""}${x.off?`<div class="btns" style="margin-top:8px">${x.off?`<button type="button" class="btn ghost" data-showmap="${NEARBY.indexOf(x)}">${showMap?"Hide the map":"Show on a map"}</button>`:""}${x.pc?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.off)}">Open in Maps</a>`:`<button type="button" class="btn" data-maps="${x.off}" data-label="${x.n}">Walking directions</button>`}</div>`:""}</div></div>`;
+const nearCard=(x,showMap)=>`<div class="qitem plcard" id="pl${NEARBY.indexOf(x)}"><div class="qi"><b>${placeGrp==="lm"&&lmNo(x)?`<span class="lmno">Oakland #${lmNo(x)}</span> `:(placeGrp==="lm"||placeGrp==="ala")&&x.alm?`<span class="lmno">Alameda #${x.alm}</span> `:placeGrp==="lm"&&x.hp?`<span class="lmno">Oakland Heritage #${x.hp}</span> `:placeGrp==="lm"&&x.pd?`<span class="lmno">Oakland District #${x.pd}</span> `:placeGrp==="lm"?`<span class="lmno">${x.lmCity||(x.alaLm?"Alameda":"Oakland")}</span> `:""}${x.ic||"🍴"} ${paren2(x.n)}</b>${x.ph?`<figure class="lmph"><img src="${x.ph[0]}" alt="Photo of ${x.n.replace(/"/g,"&quot;")}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>Photo: ${x.ph[1]}, <a href="${x.ph[2]}" target="_blank" rel="noopener">${x.ph[3]}</a></figcaption></figure>`:""}${tagHtml(x)}${foodBody(x)}${x.pc?pcHow(x):""}${bgHtml(x)}${x.tide?`<div class="tidebox" data-tide="${x.tide}" data-pl="${NEARBY.indexOf(x)}"></div>`:""}${exhibitsHtml(x)}${x.off?`<div class="plmapbox" data-mapfor="${NEARBY.indexOf(x)}">${showMap?plMapHtml(x):""}</div>`:""}${x.off?`<div class="btns" style="margin-top:8px">${x.off?`<button type="button" class="btn ghost" data-showmap="${NEARBY.indexOf(x)}">${showMap?"Hide the map":"Show on a map"}</button>`:""}${x.pc?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.off)}">Open in Maps</a>`:`<button type="button" class="btn" data-maps="${x.off}" data-label="${x.n}">Walking directions</button>`}${!x.ala&&!x.pc&&rndCanGo(x)&&plWalk(x)<999?`<button type="button" class="btn ghost" data-walkhere="${x.n.replace(/"/g,"&quot;")}">🚶 Take a walk here</button>`:""}</div>`:""}</div></div>`;
 
 // Other Peralta campuses: how to get there from Laney (shuttle, bus or BART, car)
 const PC_INFO={coa:{sh:"coa",map:["College of Alameda campus map","https://alameda.edu/hubfs/Campus%20Map%20sep%202026.pdf"]},mer:{sh:"mer",map:["Merritt College campus map and directions","https://merritt.edu/campus-map-and-directions"]},bcc:{sh:"bcc",map:["Berkeley City College campus map","https://www.berkeleycitycollege.edu/campus-life"],more:"Downtown Berkeley BART is half a block away, per Berkeley City College's contact page."}};
@@ -3635,10 +3656,10 @@ document.addEventListener("click",e=>{ const t=e.target; if(!t) return;
 // A "Back" button after jumping to another part of this app, so nobody loses their place
 // "Back to where you were" remembers every step, so back, back, back retraces click, click, click
 const BACK_STACK=[];
-function backHere(){ BACK_STACK.push({q:quick,bk:breakKind,pg:placeGrp,pq:placeQ,of:(typeof ofOnly!=="undefined"?ofOnly:""),pf:(typeof plForce!=="undefined"?plForce:""),y:window.scrollY}); if(BACK_STACK.length>30) BACK_STACK.shift(); backBtnShow(); }
+function backHere(){ BACK_STACK.push({q:quick,bk:breakKind,pg:placeGrp,pq:placeQ,of:(typeof ofOnly!=="undefined"?ofOnly:""),pf:(typeof plForce!=="undefined"?plForce:""),po:(typeof plOnly!=="undefined"?plOnly:""),y:window.scrollY}); if(BACK_STACK.length>30) BACK_STACK.shift(); backBtnShow(); }
 function backBtnShow(){ let b=document.getElementById("backAny"); if(b) b.remove(); if(!BACK_STACK.length) return;
   b=document.createElement("button"); b.type="button"; b.id="backAny"; b.className="backev"; b.textContent="← Back to where you were";
-  b.addEventListener("click",()=>{ const st=BACK_STACK.pop(); b.remove(); quick=st.q; breakKind=st.bk; placeGrp=st.pg; placeQ=st.pq; if(typeof ofOnly!=="undefined") ofOnly=st.of; if(typeof plForce!=="undefined") plForce=st.pf; renderQuick(); setTimeout(()=>{ window.scrollTo(0,st.y); backBtnShow(); },60); });
+  b.addEventListener("click",()=>{ const st=BACK_STACK.pop(); b.remove(); quick=st.q; breakKind=st.bk; placeGrp=st.pg; placeQ=st.pq; if(typeof ofOnly!=="undefined") ofOnly=st.of; if(typeof plForce!=="undefined") plForce=st.pf; if(typeof plOnly!=="undefined"&&st.po!==undefined) plOnly=st.po; renderQuick(); setTimeout(()=>{ window.scrollTo(0,st.y); backBtnShow(); },60); });
   document.body.appendChild(b); }
 // links inside cards that go somewhere else in this app
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-go2]"); if(!a) return; e.preventDefault(); goSearch({k:"g",go:a.dataset.go2}); });
@@ -3667,11 +3688,14 @@ function renderBreak(pn){ { const ob=document.getElementById("backEv"); if(ob&&b
       <div class="search"><input id="walkQ" class="q" type="search" placeholder="Type a place, office or room" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="walkSugg" aria-label="Where are you now?" value="${currentLabel("from").replace(/"/g,"&quot;")}"><div class="sugg" id="walkSugg" role="listbox"></div></div>
       <div class="or">or choose from the list</div>
       <select id="walkFrom" aria-label="Where are you now? Choose from the list">${fromSel.innerHTML}</select>`;
-    h+=`<p class="qhint" style="color:var(--ink)"><b>I have this many minutes:</b></p><div class="chips" role="group" aria-label="Minutes">${WALK_TIMES.map(([m])=>`<button type="button" class="chip${walkTime===m?" on":""}" data-wm="${m}" aria-pressed="${walkTime===m}">${WALK_LABEL(m)}</button>`).join("")}</div>${walkTime>20?`<p class="qhint" style="color:var(--ink)"><b>Add a meal?</b></p><div class="chips" role="group" aria-label="Meal">${MEALS.map(([m,l])=>`<button type="button" class="chip${walkMeal===m?" on":""}" data-wmeal="${m}" aria-pressed="${walkMeal===m}">${m?"🍴 ":""}${l}</button>`).join("")}</div>`:""}
-${walkTime>20?"":liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+walkPick.minsBy.stairs+" min",elevator:"about "+walkPick.minsBy.elevator+" min"}:null)}
-      ${walkTime>20?"":`<p class="qhint" style="color:var(--ink)"><b>Only show:</b> <span style="font-weight:400">(optional, leave them all off for everything)</span></p><div class="chips" role="group" aria-label="Kinds of places">${WALK_CATS.map(([k,l])=>`<button type="button" class="chip${walkCats.has(k)?" on":""}" data-wc="${k}" aria-pressed="${walkCats.has(k)}">${l}</button>`).join("")}</div>`}`;
-    if(walkTime>20) h+=`<p class="qhint">Longer walks go off campus. Times are counted from Laney.</p>`;
-    if(!fromSel.value&&walkTime<=20) h+=`<p class="qhint">Choose where you are now (at the top), so the walk fits your time.</p>`;
+    h+=`<p class="qhint" style="color:var(--ink)"><b>Do you need to come back?</b></p><div class="chips" role="group" aria-label="Round trip or one way" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[["round","Round trip (I need to be back)"],["one","One way (I'm done for the day)"]].map(([k,l])=>`<button type="button" class="chip${walkWay===k?" on":""}" data-wway="${k}" aria-pressed="${walkWay===k}">${l}</button>`).join("")}</div>
+    ${walkHere?"":`<p class="qhint" style="color:var(--ink)"><b>${walkWay==="one"?"I want to walk about this many minutes:":"I have this many minutes:"}</b></p><div class="chips" role="group" aria-label="Minutes">${WALK_TIMES.map(([m])=>`<button type="button" class="chip${walkTime===m?" on":""}" data-wm="${m}" aria-pressed="${walkTime===m}">${WALK_LABEL(m)}</button>`).join("")}</div>`}${walkTime>20||walkWay==="one"||walkHere?`<p class="qhint" style="color:var(--ink)"><b>${walkWay==="one"?"Eat when you get there?":"Add a meal?"}</b></p><div class="chips" role="group" aria-label="Meal">${MEALS.map(([m,l])=>`<button type="button" class="chip${walkMeal===m?" on":""}" data-wmeal="${m}" aria-pressed="${walkMeal===m}">${m?"🍴 ":""}${l}</button>`).join("")}</div>`:""}
+${walkTime>20||walkWay==="one"||walkHere?"":liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+walkPick.minsBy.stairs+" min",elevator:"about "+walkPick.minsBy.elevator+" min"}:null)}
+      ${walkTime>20||walkWay==="one"||walkHere?"":`<p class="qhint" style="color:var(--ink)"><b>Only show:</b> <span style="font-weight:400">(optional, leave them all off for everything)</span></p><div class="chips" role="group" aria-label="Kinds of places">${WALK_CATS.map(([k,l])=>`<button type="button" class="chip${walkCats.has(k)?" on":""}" data-wc="${k}" aria-pressed="${walkCats.has(k)}">${l}</button>`).join("")}</div>`}`;
+    if(walkHere) h+=`<p class="qhint">You picked this place. Choose round trip or one way. Tap below for a random spot instead.</p>`;
+    else if(walkWay==="one") h+=`<p class="qhint">One way: you walk about that long and end there. Walk times are counted from Laney.</p>`;
+    else if(walkTime>20) h+=`<p class="qhint">Longer walks go off campus. Times are counted from Laney.</p>`;
+    if(!fromSel.value&&walkTime<=20&&walkWay==="round") h+=`<p class="qhint">Choose where you are now (at the top), so the walk fits your time.</p>`;
     else h+=`<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="walkGo">${walkPick?"Pick another spot":"Pick something for me, please"}</button></div>`;
     if(walkPick&&walkPick.long) h+=longCard(walkPick);
     else if(walkPick){ const c=walkPick;
@@ -3718,8 +3742,9 @@ ${walkTime>20?"":liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+wal
       pn.querySelectorAll("[data-evqclr]").forEach(b=>b.addEventListener("click",()=>{ evQ=""; renderBreak(pn); })); }
     pn.querySelectorAll("[data-evd]").forEach(b=>b.addEventListener("click",()=>{ const sx=pn.querySelector(".evdstrip"); const keep=sx?sx.scrollLeft:0; evDay=evDay===b.dataset.evd?"":b.dataset.evd; if(evDay) evQ=""; if(b.classList.contains("evmd")) evMon=null; renderBreak(pn); if(evDay){ const st2=pn.querySelector(".evdstrip"), sel=st2&&st2.querySelector(".on"); if(sel) st2.scrollLeft=Math.max(0,sel.offsetLeft-st2.offsetLeft-st2.clientWidth/2+sel.offsetWidth/2); } const s2=pn.querySelector(".evdstrip"); if(s2&&!b.classList.contains("evmd")) s2.scrollLeft=keep; })); const so=pn.querySelector(".evold"); if(so) so.addEventListener("change",()=>{ if(so.value){ evGo(pn,so.value); so.value=""; so.blur(); } }); }
   pn.querySelectorAll("[data-lift]").forEach(b=>b.addEventListener("click",()=>{ lift=b.dataset.lift; try{ localStorage.setItem("laney_lift",lift); }catch(e){} if(walkPick){ walkPick={...withBoth(fromSel.value.split("~")[0],walkPick),longer:walkPick.longer}; } renderBreak(pn); }));
-  pn.querySelectorAll("[data-wm]").forEach(b=>b.addEventListener("click",()=>{ walkTime=+b.dataset.wm; walkPick=null; renderBreak(pn); }));
-  pn.querySelectorAll("[data-wmeal]").forEach(b=>b.addEventListener("click",()=>{ walkMeal=+b.dataset.wmeal; walkPick=null; renderBreak(pn); }));
+  pn.querySelectorAll("[data-wway]").forEach(b=>b.addEventListener("click",()=>{ walkWay=b.dataset.wway; walkPick=walkHere?herePick(walkHere):null; renderBreak(pn); }));
+  pn.querySelectorAll("[data-wm]").forEach(b=>b.addEventListener("click",()=>{ walkTime=+b.dataset.wm; walkHere=""; walkPick=null; renderBreak(pn); }));
+  pn.querySelectorAll("[data-wmeal]").forEach(b=>b.addEventListener("click",()=>{ walkMeal=+b.dataset.wmeal; walkPick=walkHere?herePick(walkHere):null; renderBreak(pn); }));
   pn.querySelectorAll("[data-wc]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.wc; walkCats.has(k)?walkCats.delete(k):walkCats.add(k); walkPick=null; renderBreak(pn); }));
   { let dk=""; pn.querySelectorAll("[data-dk]").forEach(c=>c.addEventListener("click",()=>{ dk=c.dataset.dk; pn.querySelectorAll("[data-dk]").forEach(x=>{ const on=x===c; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); }); }));
     const ds=pn.querySelector("#dkSend"); if(ds) ds.addEventListener("click",()=>{ const c=walkPick;
@@ -3748,7 +3773,7 @@ ${walkTime>20?"":liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+wal
         else if(ev.key==="Enter"){ ev.preventDefault(); choose(res[act]); }
         else if(ev.key==="Escape"){ close(); } }); } }
   pn.querySelectorAll("[data-addsome]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); const c=pn.querySelector('[data-dk^="Something"]'); if(c) c.click(); const n=pn.querySelector("#dkNote"); if(n) n.focus(); }));
-  const go=pn.querySelector("#walkGo"); if(go) go.addEventListener("click",()=>{ walkPick=pickWalk(); renderBreak(pn); });
+  const go=pn.querySelector("#walkGo"); if(go) go.addEventListener("click",()=>{ walkHere=""; walkPick=pickWalk(); renderBreak(pn); });
   const sh=pn.querySelector("#walkShow"); if(sh) sh.addEventListener("click",()=>{ const c=walkPick; altBack=null; clearRoom("to");
     if(c.room){ document.getElementById("toRoom").value=c.room; setRoom("to"); } else { toSel.value=c.val; update(); }
     walkTrip=fromSel.value+"|"+toSel.value+"|"+(room.to?room.to.label:""); update(); showNext(); });
@@ -3973,7 +3998,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-21T18:53:19";
+const PAGE_VERSION="2026-12-21T18:57:17";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -4053,6 +4078,7 @@ function startChooser(){
   <button type="button" class="btn ghost" data-start="map">🗺️ Tap where I am on the map</button>
   <button type="button" class="btn ghost" data-start="type">⌨️ Type where I am</button></div>
   ${LOC_SHOW?`<p class="qhint" style="margin:8px 0 4px">Your location is used only when you tap the button, and it stays in your browser.</p>`:""}</div>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-walkhere]"); if(!b) return; e.preventDefault(); backHere(); walkHere=b.dataset.walkhere; breakKind="walk"; walkPick=herePick(walkHere); const q=document.querySelector('[data-q="apps"]'); if(q&&q.getAttribute("aria-expanded")!=="true") q.click(); else renderQuick(); setTimeout(()=>{ const c=document.querySelector("#qpanel .walkcard")||document.getElementById("bkTop"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },300); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-start]"); if(!b) return; const k=b.dataset.start;
   if(k==="map"){ const m=document.getElementById("mapCard"), h=document.getElementById("mapHint"); if(h) h.textContent="Tap the building where you are."; if(m) m.scrollIntoView({behavior:"smooth",block:"start"}); return; }
   showFromRow(); const card=document.getElementById("pickCard"); if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
