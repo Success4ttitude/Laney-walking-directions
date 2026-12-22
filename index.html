@@ -422,6 +422,10 @@
   html[data-theme="dark"] .lmph img{background:#2a2a2a}
   .lkb .pccd{transform:scaleX(-1)}
   .pccd{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.3px;color:#fff;background:#00356b;border-radius:5px;padding:2px 3px;line-height:1.2;vertical-align:2px;font-style:normal}
+  #cardSheet{position:fixed;inset:0;z-index:9999;background:var(--bg,#f6f4ee);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px calc(24px + env(safe-area-inset-bottom))}
+  #cardSheet[hidden]{display:none}
+  #cardSheet .cs-bar{position:sticky;top:0;background:var(--bg,#f6f4ee);padding:calc(10px + env(safe-area-inset-top)) 0 8px;display:flex;justify-content:flex-end;z-index:1}
+  #cardSheet .cs-body .qitem{margin-top:0}
 </style>
 </head>
 <body>
@@ -3043,8 +3047,20 @@ function wcInline(a,k,c){ const host=a.closest(".wcinline"); if(host&&host.datas
   box.innerHTML=html+`<p class="qhint" style="margin:4px 0 10px"><a href="#" data-wcclose="1">▲ Close</a></p>`;
   t.after(box); a.setAttribute("aria-expanded","true"); }
 document.addEventListener("click",e=>{ const x=e.target.closest&&e.target.closest("[data-wcclose]"); if(!x) return; e.preventDefault(); const b=x.closest(".wcinline"); if(b){ const t=b.previousElementSibling; b.remove(); if(t) t.querySelectorAll("[aria-expanded]").forEach(y=>y.setAttribute("aria-expanded","false")); } });
-document.addEventListener("click",e=>{ const a2=e.target.closest&&e.target.closest("[data-wcardk]"); if(!a2) return; e.preventDefault(); ofShow("Students from other Peralta colleges",a2.dataset.wcardk,1); });
-document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; ofShow(c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center",c==="laney"?"":c,1); });
+
+function cardSheet(k,c){ const A=c==="laney"?ofCards():(OFFICES_C[c]||[]), x=A.find(y=>y.k===k); if(!x){ ofShow(k,c==="laney"?"":c); return; }
+  const sp=ofPfx, sc=ofCampC; ofPfx=CAMPUS[c].sh; ofCampC=c;
+  const html=ofCardHtml(x,c==="laney"?A.indexOf(x):9000+Object.keys(CAMPUS).indexOf(c)*500+A.indexOf(x)).replace(/ id="ofc\d+"/,"");
+  ofPfx=sp; ofCampC=sc;
+  let d=document.getElementById("cardSheet"); if(!d){ d=document.createElement("div"); d.id="cardSheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); document.body.appendChild(d); }
+  d.innerHTML=`<div class="cs-bar"><button type="button" class="btn ghost cs-x" data-csclose="1">✕ Close</button></div><div class="cs-body">${html}</div>`;
+  d.hidden=false; d.scrollTop=0; document.body.style.overflow="hidden"; const f=d.querySelector(".cs-x"); if(f) f.focus({preventScroll:true}); }
+function cardSheetClose(){ const d=document.getElementById("cardSheet"); if(d){ d.hidden=true; d.innerHTML=""; } document.body.style.overflow=""; }
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-csclose]")){ e.preventDefault(); cardSheetClose(); return; }
+  const d=document.getElementById("cardSheet"); if(d&&!d.hidden&&e.target.closest&&e.target.closest("#cardSheet [data-cmgo],#cardSheet [data-ofgo],#cardSheet [data-maps],#cardSheet [data-go2],#cardSheet .gobus,#cardSheet [data-ofcardc],#cardSheet [data-q]")) cardSheetClose(); },true);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") cardSheetClose(); });
+document.addEventListener("click",e=>{ const a2=e.target.closest&&e.target.closest("[data-wcardk]"); if(!a2) return; e.preventDefault(); cardSheet("Students from other Peralta colleges",a2.dataset.wcardk); });
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; cardSheet(c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center",c); });
 function renderTiles(){ document.querySelectorAll(".wcinline").forEach(b=>b.remove()); const top=document.getElementById("campTop"), L=document.getElementById("tilesL"), C=document.getElementById("tilesC"), fp=document.getElementById("fromPer"); if(!top||!L||!C) return;
   footSec(); campView(); top.innerHTML=fromChips("Your campus:")+'<div style="height:10px"></div>';
   const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp){ fp.style.display=""; fp.innerHTML=c==="laney"?`<a href="#" data-go2="oc:Students from other Peralta colleges">From another Peralta college?<br>See what you can use at Laney</a>`:`<a href="#" data-wcardk="${c}">From another Peralta college?<br>See what you can use at ${CAMPUS[c].full}</a>`; }
