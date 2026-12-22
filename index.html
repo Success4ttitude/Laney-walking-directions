@@ -1619,7 +1619,7 @@ function renderQuick(){ renderQuick0(); if(typeof fromC==="undefined"||fromC==="
   h+=offs.map(o=>`<div class="app"><b>${o.ic} ${o.k}</b><br>${o.where}<br><a href="#" data-cof="${o.k}">See the card</a></div>`).join("");
   if(d.src) h+=`<div class="app">From: <a href="${d.src[1]}" target="_blank" rel="noopener">${d.src[0]}</a></div>`;
   const miss=d.more||(it.length||offs.length?"":`${nm}'s ${lab.toLowerCase()} aren't in this app yet.`);
-  if(miss) h+=`<div class="app campnote">${miss}${/Joyce/.test(miss)?"":" If you know where they are, please let Joyce know."}<br><a href="#suggest" onclick="openSuggest('${nm} ${lab.toLowerCase()}');return false;">Let Joyce know</a></div>`;
+  if(miss) h+=`<div class="app campnote">${miss}${/Joyce/.test(miss)?"":" If you know where they are, please let Joyce know."}</div>`;
   if(quick==="bus") h+=`<div class="app"><a href="#" class="gobus" data-go="peralta">Peralta shuttle: times and other shuttle information</a></div>`;
   pn.innerHTML=h; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-cof]"); if(!b) return; e.preventDefault(); openCampusCard(fromC,b.dataset.cof); });
