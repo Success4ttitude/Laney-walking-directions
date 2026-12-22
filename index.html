@@ -2975,7 +2975,19 @@ const BCC_IN={src:"Berkeley City College's floor-by-floor maps (2025)",walk:{ft:
 const flName=f=>f===0?"ground floor":ord(f)+" floor";
 /* Berkeley City College floor maps, drawn by this app from the college's own 2025 floor plans (no logo copied).
    Each room: [label, x, y, w, h, kind, second line]. kind: s = student services, a = administration, o = other, open = open area outline. */
-const BCC_FL={M:{1:{vb:[0,0,1040,700],src:"Berkeley City College's 1st floor map (2025)",
+const BCC_FL={M:{0:{vb:[0,0,1040,700],src:"Berkeley City College's ground floor map (2025)",
+  outline:[[8,12],[472,12],[472,66],[1022,66],[1022,692],[45,692],[45,555],[8,555],[8,525],[125,525],[125,235],[90,232],[90,195],[8,195]],
+  rooms:[["031A",10,15,113,48,"c"],["032A",128,15,220,48,"c"],["034A",353,15,115,48,"c"],
+    ["031",10,68,113,122,"c"],["032",128,68,108,122,"c"],["033",241,68,108,122,"c"],["034",353,68,108,122,"c"],
+    ["007",470,72,85,62,"m","Women's restrooms"],["006",470,140,90,50,"o"],["009",748,72,115,62,"m","Men's restrooms"],["008",770,140,22,50,"o"],["056",797,140,65,50,"o"],
+    ["055",868,72,150,122,"c"],["054",893,200,125,122,"c"],["053",893,327,125,100,"c"],["052",893,432,125,90,"c"],
+    ["021",125,235,295,285,"c","Amphitheater"],["021A",425,323,40,105,"c"],["001",600,240,120,265,"x","Atrium"],
+    ["057",743,235,115,140,"s","Associated Students"],["051",743,380,115,140,"c"],
+    ["016",50,558,107,130,"m"],["Stairs",162,558,72,130,"o","Emergency"],["015",238,558,105,130,"c","Basic Needs Center"],["014",350,558,105,130,"c","Reflection / Prayer Room"],
+    ["011",460,558,52,88,"s","Bikes"],["012",545,558,35,45,"m"],["10A",465,650,40,38,"m"],["10",510,650,25,38,"m"],["10B",540,650,40,38,"m"],
+    ["041",588,560,50,60,"o"],["042",640,565,95,123,"o"],["043",588,625,48,63,"o"],["Stairs",740,558,72,130,"o","Emergency"],["045",848,600,80,88,"o"],["044",930,565,90,123,"o"]],
+  stairs:[[612,92],[720,92],[615,538]],elev:[[495,422],[565,628]],exits:[]},
+ 1:{vb:[0,0,1040,700],src:"Berkeley City College's 1st floor map (2025)",
   outline:[[5,12],[478,12],[478,66],[1022,66],[1022,646],[490,646],[490,618],[200,618],[200,420],[5,420]],
   rooms:[["133E",55,15,98,50,"s"],["133D",158,15,50,50,"s"],["133C",213,15,55,50,"s"],["133B",273,15,55,50,"s"],["133A",333,15,55,50,"s"],
     ["131",55,70,478,160,"s","Library"],["131",55,230,140,36,"s"],["131",370,230,163,36,"s"],
@@ -2994,7 +3006,7 @@ const BCC_FL={M:{1:{vb:[0,0,1040,700],src:"Berkeley City College's 1st floor map
   stairs:[[632,90],[748,90],[72,218],[655,553],[740,553],[806,600]],elev:[[515,423],[590,617]],exits:[[8,185],[178,422]],
   entrance:[684,646,"Center Street: main entrance"]}}};
 function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return ""; const [vx,vy,vw,vh]=F.vb, H=vh+40;
-  const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0"}, ink={s:"#fff",a:"#3a3320",o:"#3a3320"};
+  const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea"}, ink={s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b"};
   let g=`<polygon points="${F.outline.map(p=>p.join(",")).join(" ")}" fill="#f7f5f0" stroke="#2b2b2b" stroke-width="3"/>`;
   F.rooms.forEach(([l,x,y,w,h,k,sub])=>{ const on=hi&&hi(l,sub);
     if(k==="open"){ g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fff" stroke="#2b2b2b" stroke-width="3"/>`; }
@@ -3005,7 +3017,7 @@ function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return "";
   F.stairs.forEach(([x,y])=>{ g+=`<rect x="${x-14}" y="${y-14}" width="28" height="28" rx="6" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><path d="M${x-10} ${y+9} H${x-3} V${y+2} H${x+4} V${y-5} H${x+10} V${y+9} Z" fill="#2b2b2b"/>`; });
   F.elev.forEach(([x,y])=>{ g+=`<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="6" fill="#1e88e5"/><path d="M${x} ${y-9} L${x+6} ${y-2} H${x-6} Z M${x} ${y+9} L${x-6} ${y+2} H${x+6} Z" fill="#fff"/>`; });
   F.exits.forEach(([x,y])=>{ g+=`<text x="${x}" y="${y}" font-size="22" text-anchor="middle" dominant-baseline="middle">🚪</text>`; });
-  const [ex,ey,et]=F.entrance; g+=`<path d="M${ex} ${ey+30} V${ey+4} M${ex-8} ${ey+14} L${ex} ${ey+4} L${ex+8} ${ey+14}" stroke="#1f9d55" stroke-width="4" fill="none"/><text x="${ex}" y="${ey+34}" font-size="16" font-weight="700" fill="#2b2b2b" text-anchor="middle" dominant-baseline="hanging">${et}</text>`;
+  if(F.entrance){ const [ex,ey,et]=F.entrance; g+=`<path d="M${ex} ${ey+30} V${ey+4} M${ex-8} ${ey+14} L${ex} ${ey+4} L${ex+8} ${ey+14}" stroke="#1f9d55" stroke-width="4" fill="none"/><text x="${ex}" y="${ey+34}" font-size="16" font-weight="700" fill="#2b2b2b" text-anchor="middle" dominant-baseline="hanging">${et}</text>`; }
   return `<svg role="img" aria-label="Map of the ${BCC_IN.bld[b].n}, ${flName(f)}" viewBox="${vx} ${vy} ${vw} ${H}" style="width:100%;height:auto;display:block;background:#fff;border-radius:12px">${g}</svg>`; }
 let bccView=null;
 function bccFloorHtml(t){ const v=bccView||(t&&t.f!=null?{b:t.b,f:t.f}:{b:"M",f:1}); bccView=v; const B=BCC_IN.bld;
