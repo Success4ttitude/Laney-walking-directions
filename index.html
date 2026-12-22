@@ -2732,7 +2732,7 @@ function renderStudy(){
 }
 const PGROUPS=[["all","All"],["mus","Museums & libraries"],["lake","Parks & outdoors"],["show","Shows & movies"],["mkt","Farmers markets"],["comm","Classes & community"],["lm","Landmarks"],["help","Help & services"],["mh","Mental health & support"],["faith","Faith"]]; PGROUPS.splice(PGROUPS.length-1,0,["ala","Across the water (Alameda)"]); PGROUPS.splice(PGROUPS.length-1,0,["pc","Other Peralta campuses"]); PGROUPS.splice(PGROUPS.length-1,0,["pp","People who came before you"]);
 // Starting campus for walks, Places to see and Food: Laney, Alameda (CoA), Berkeley (BCC) or Merritt
-let fromC="laney"; try{ fromC=localStorage.getItem("laney_fromc")||"laney"; }catch(e){} if(!["laney","coa","bcc","mer"].includes(fromC)) fromC="laney";
+let fromC="laney"; try{ fromC=localStorage.getItem("laney_fromc")||"laney"; }catch(e){} if(!["laney","coa","bcc","mer"].includes(fromC)) fromC="laney"; try{ const m=decodeURIComponent(location.hash||"").match(/campus-(laney|coa|bcc|mer)/); if(m){ fromC=m[1]; localStorage.setItem("laney_fromc",fromC); } }catch(e){}
 const FROMC=[["laney","Laney"],["coa","Alameda (CoA)"],["bcc","Berkeley (BCC)"],["mer","Merritt"]];
 const fromName=()=>fromC==="laney"?"Laney":CAMPUS[fromC].full;
 const aMin=n=>(/^(8|11|18|8\d)$/.test(String(n))?"an ":"a ")+n;
@@ -3012,14 +3012,24 @@ function winfoHtml(c){ const w=WINFO[c]; if(!w) return ""; const nm=c==="laney"?
   const page=c==="laney"?"https://laney.edu/welcome_center":TILE_W[c].learn;
   return `<div class="tile welcome winfo" hidden><span class="tt">${nm} Welcome Center</span><span class="ts"><b>Helps with:</b> ${w.h}<span class="wl"><b>Hours:</b> ${w.hr}</span>${w.ph?`<span class="wl"><b>Phone:</b> ${w.ph}</span>`:""}${w.em?`<span class="wl"><b>Email:</b> ${w.em}</span>`:""}${w.to?`<span class="wl"><b>Campus tours:</b> ${w.to}</span>`:""}${w.id?`<span class="wl"><b>Student ID card:</b> ${w.id}</span>`:""}<span class="wl">Check before you go.${/disagree|not confirmed|Not confirmed/.test(w.hr+w.ph+w.em+w.id)?" If you find out what's right, please let Joyce know.":""}</span>${(w.lk||[]).map(([l,u])=>`<span class="wl"><a href="${u}" target="_blank" rel="noopener">${l}</a></span>`).join("")}<span class="wl"><a href="${page}" target="_blank" rel="noopener">${c==="bcc"?"Enrollment Support and the Welcome Center (Berkeley City College)":"The "+nm+" Welcome Center's page"}</a></span><span class="wl"><a href="#" data-winfo="1">Close</a></span></span></div>`; }
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-winfo]"); if(!a) return; e.preventDefault(); const t=a.closest(".tiles"), w=t&&t.querySelector(".winfo"); if(!w) return; w.hidden=!w.hidden; t.querySelectorAll(".tlink[data-winfo]").forEach(x=>x.setAttribute("aria-expanded",String(!w.hidden))); });
-document.addEventListener("click",e=>{ const a2=e.target.closest&&e.target.closest("[data-wcardk]"); if(!a2) return; e.preventDefault(); ofShow("Students from other Peralta colleges",a2.dataset.wcardk); });
-document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; ofShow(c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center", c==="laney"?"":c); });
-function renderTiles(){ const top=document.getElementById("campTop"), L=document.getElementById("tilesL"), C=document.getElementById("tilesC"), fp=document.getElementById("fromPer"); if(!top||!L||!C) return;
+function wcInline(a,k,c){ const host=a.closest(".wcinline"); if(host&&host.dataset.k===k+"|"+c) return; const t=host?host.previousElementSibling:(a.closest(".tiles")||a.closest("#fromPer")||a.parentElement); let box=t.nextElementSibling;
+  if(box&&box.classList.contains("wcinline")){ const same=box.dataset.k===k+"|"+c; box.remove(); if(same){ a.setAttribute("aria-expanded","false"); return; } }
+  const A=c==="laney"?ofCards():(OFFICES_C[c]||[]), x=A.find(y=>y.k===k); if(!x){ ofShow(k,c==="laney"?"":c); return; }
+  const sp=ofPfx, sc=ofCampC; ofPfx=CAMPUS[c].sh; ofCampC=c;
+  const html=ofCardHtml(x,c==="laney"?A.indexOf(x):9000+Object.keys(CAMPUS).indexOf(c)*500+A.indexOf(x)).replace(/ id="ofc\d+"/,"");
+  ofPfx=sp; ofCampC=sc;
+  box=document.createElement("div"); box.className="wcinline"; box.dataset.k=k+"|"+c;
+  box.innerHTML=html+`<p class="qhint" style="margin:4px 0 10px"><a href="#" data-wcclose="1">▲ Close</a></p>`;
+  t.after(box); a.setAttribute("aria-expanded","true"); }
+document.addEventListener("click",e=>{ const x=e.target.closest&&e.target.closest("[data-wcclose]"); if(!x) return; e.preventDefault(); const b=x.closest(".wcinline"); if(b){ const t=b.previousElementSibling; b.remove(); if(t) t.querySelectorAll("[aria-expanded]").forEach(y=>y.setAttribute("aria-expanded","false")); } });
+document.addEventListener("click",e=>{ const a2=e.target.closest&&e.target.closest("[data-wcardk]"); if(!a2) return; e.preventDefault(); wcInline(a2,"Students from other Peralta colleges",a2.dataset.wcardk); });
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; wcInline(a,c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center",c); });
+function renderTiles(){ document.querySelectorAll(".wcinline").forEach(b=>b.remove()); const top=document.getElementById("campTop"), L=document.getElementById("tilesL"), C=document.getElementById("tilesC"), fp=document.getElementById("fromPer"); if(!top||!L||!C) return;
   footSec(); campView(); top.innerHTML=fromChips("Your campus:")+'<div style="height:10px"></div>';
   const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp){ fp.style.display=""; fp.innerHTML=c==="laney"?`<a href="#" data-go2="oc:Students from other Peralta colleges">From another Peralta college?<br>See what you can use at Laney</a>`:`<a href="#" data-wcardk="${c}">From another Peralta college?<br>See what you can use at ${CAMPUS[c].full}</a>`; }
   if(c==="laney") return;
   const nm=CAMPUS[c].full, a=CAMP_ADDR[c], w=(OFFICES_C[c]||[]).find(x=>x.k==="Welcome Center");
-  C.innerHTML=`<div class="tile offc"><span class="tt">Coming from off campus?</span><span class="ts"><span class="nw">${nm}</span><br><span class="nw">${a[0]}</span><br><span class="nw">${a[1]}</span></span><button type="button" class="btn" data-maps="${nm}, ${a[2]}" data-label="${nm}">Open in Maps</button></div>`
+  C.innerHTML=`<div class="tile offc"><span class="tt">Coming from off campus?</span><span class="ts"><span class="nw">${nm}</span><br>${a[0]}<br><span class="nw">${a[1]}</span></span><button type="button" class="btn" data-maps="${nm}, ${a[2]}" data-label="${nm}">Open in Maps</button></div>`
    +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${TILE_W[c].room}<br>${TILE_W[c].mark}</span><a class="tlink" href="#" data-wcard="${c}">📇 Learn more</a><a class="tlink" href="${TILE_W[c].learn}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(TILE_W[c].learn)}</span> ${TILE_W[c].lab}</a><button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
 }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-campwel]"); if(!b) return; const c=b.dataset.campwel;
@@ -4671,12 +4681,14 @@ const APP_URL=location.origin+location.pathname;
 function curKey(which){ const r=room[which]; if(r) return r.label.replace("-",""); return ((which==="from"?fromSel:toSel).value||"").split("~")[0]; }
 let shareKind="app";
 function shareUrl(){
+  if(fromC!=="laney") return APP_URL+"#campus-"+fromC;
   const f=curKey("from"), t=curKey("to");
   if(shareKind==="route" && f && t) return APP_URL+"#from-"+f+"-to-"+t;
   if(shareKind==="start" && f) return APP_URL+"#from-"+f;
   return APP_URL;
 }
 function shareLabel(){
+  if(fromC!=="laney"){ const nm=CAMPUS[fromC].full; return shareKind==="app"?nm+" Walking Directions":"Sharing a route or a start spot works for Laney only for now. This link opens "+nm+" Walking Directions."; }
   const f=curKey("from"), t=curKey("to");
   const nm=(w,k)=>room[w]?"Room "+room[w].label:(PL[k]?PL[k].n:k);
   if(shareKind==="route") return (f&&t)?`Route: ${nm("from",f)} → ${nm("to",t)}`:"Pick a start and destination first. Showing the app link for now.";
