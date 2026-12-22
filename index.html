@@ -3046,9 +3046,17 @@ const BCC_FL={M:{0:{vb:[0,0,1040,700],src:"Berkeley City College's ground floor 
     ["516",22,220,103,280,"s","Student Lounge"],["",126,220,96,68,"s"],["",126,447,96,53,"s"],["517",128,290,95,155,"s","Bookstore"],
     ["518",258,220,128,215,"c"],["515",258,440,128,58,"c"],["523",390,220,80,140,"f"],["512",390,365,80,132,"cl"],
     ["514B",18,512,90,30,"cl"],["514A",110,512,70,45,"cl"],["514",18,545,215,112,"c","Organic Chemistry lab"],["513",240,560,185,97,"c","Biology lab"],["511",435,545,110,120,"f"],["543",738,620,170,48,"f","MESA Center"]],
-  stairs:[[82,42],[608,88],[717,88],[805,585]],elev:[[490,425]],exits:[]}}};
+  stairs:[[82,42],[608,88],[717,88],[805,585]],elev:[[490,425]],exits:[]}},
+ W:{1:{vb:[0,0,720,900],src:"Berkeley City College's BCC West floor 1 map",
+  outline:[[20,50],[255,50],[255,25],[375,25],[375,12],[640,12],[585,825],[20,825]],
+  rooms:[["104",22,52,235,212,"wc","Classroom"],["Stairs",270,30,105,170,"wd","North"],["",380,15,255,205,"g"],["",455,222,165,113,"g"],["",465,340,140,55,"g"],
+    ["105",350,255,112,125,"wo","Conference room"],["103A",350,383,98,58,"wo"],["",452,383,36,58,"wo"],["103",350,447,138,110,"wo","Student Life Activity Center"],["103B",492,398,115,160,"wo"],
+    ["",22,272,95,72,"g"],["",22,348,95,140,"g"],["",22,492,95,125,"g"],["",120,272,165,110,"g"],["Restrooms",112,520,163,90,"wd"],
+    ["102",22,630,262,195,"wa","Student Lounge"],["",228,580,56,52,"wa"],["Stairs",380,570,165,55,"wd"],["",268,718,62,107,"g","Security"],["",528,712,55,45,"o"]],
+  stairs:[[295,55],[400,597]],elev:[[158,415],[235,415]],exits:[],
+  labels:[[360,875,"Center Street",0],[665,640,"Milvia Street",-87],[470,740,"Main entrance",0]],icons:[[573,592,"🚲"],[405,770,"ℹ️"]]}}};
 function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return ""; const [vx,vy,vw,vh]=F.vb, H=vh+40;
-  const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea",f:"#7b5ba6",cl:"#bcd3a3"}, ink={s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b",f:"#fff",cl:"#2b2b2b"};
+  const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea",f:"#7b5ba6",cl:"#bcd3a3",wc:"#1f6a86",wa:"#d8a92e",wo:"#ef5b3f",g:"#8f969c",wd:"#4a4f55"}, ink={s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b",f:"#fff",cl:"#2b2b2b",wc:"#fff",wa:"#2b2b2b",wo:"#fff",g:"#fff",wd:"#fff"};
   let g=`<polygon points="${F.outline.map(p=>p.join(",")).join(" ")}" fill="#f7f5f0" stroke="#2b2b2b" stroke-width="3"/>`;
   F.rooms.forEach(([l,x,y,w,h,k,sub])=>{ const on=hi&&hi(l,sub);
     if(k==="open"){ g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fff" stroke="#2b2b2b" stroke-width="3"/>`; }
@@ -3058,6 +3066,8 @@ function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return "";
     else g+=`<text x="${x+w/2}" y="${y+h/2}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text>`; });
   F.stairs.forEach(([x,y])=>{ g+=`<rect x="${x-14}" y="${y-14}" width="28" height="28" rx="6" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><path d="M${x-10} ${y+9} H${x-3} V${y+2} H${x+4} V${y-5} H${x+10} V${y+9} Z" fill="#2b2b2b"/>`; });
   F.elev.forEach(([x,y])=>{ g+=`<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="6" fill="#1e88e5"/><path d="M${x} ${y-9} L${x+6} ${y-2} H${x-6} Z M${x} ${y+9} L${x-6} ${y+2} H${x+6} Z" fill="#fff"/>`; });
+  (F.labels||[]).forEach(([x,y,t,r])=>{ g+=`<text x="${x}" y="${y}" font-size="22" font-weight="800" fill="#7a8088" text-anchor="middle" dominant-baseline="middle"${r?` transform="rotate(${r} ${x} ${y})"`:""}>${t}</text>`; });
+  (F.icons||[]).forEach(([x,y,t])=>{ g+=`<text x="${x}" y="${y}" font-size="24" text-anchor="middle" dominant-baseline="middle">${t}</text>`; });
   F.exits.forEach(([x,y])=>{ g+=`<text x="${x}" y="${y}" font-size="22" text-anchor="middle" dominant-baseline="middle">🚪</text>`; });
   if(F.entrance){ const [ex,ey,et]=F.entrance; g+=`<path d="M${ex} ${ey+30} V${ey+4} M${ex-8} ${ey+14} L${ex} ${ey+4} L${ex+8} ${ey+14}" stroke="#1f9d55" stroke-width="4" fill="none"/><text x="${ex}" y="${ey+34}" font-size="16" font-weight="700" fill="#2b2b2b" text-anchor="middle" dominant-baseline="hanging">${et}</text>`; }
   return `<svg role="img" aria-label="Map of the ${BCC_IN.bld[b].n}, ${flName(f)}" viewBox="${vx} ${vy} ${vw} ${H}" style="width:100%;height:auto;display:block;background:#fff;border-radius:12px">${g}</svg>`; }
