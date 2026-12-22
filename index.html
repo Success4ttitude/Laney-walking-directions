@@ -3036,13 +3036,23 @@ const BCC_FL={M:{0:{vb:[0,0,1040,700],src:"Berkeley City College's ground floor 
     ["451B",745,228,85,135,"a","Meeting room"],["451A",745,368,85,130,"a","Meeting room"],["450",845,228,82,270,"a","Open office"],["Atrium (open to downstairs)",598,228,140,270,"open"],
     ["426",45,215,50,142,"cl"],["425",45,362,50,135,"cl"],["424",100,215,165,142,"c","Classroom"],["422",270,215,165,142,"c","Classroom"],["423",100,362,165,135,"c","Classroom"],["421",270,362,165,135,"c","Classroom"],["422A",440,215,38,142,"cl"],["421A",440,362,38,135,"cl"],
     ["413",10,545,200,128,"c","Painting Studio"],["412",215,570,55,30,"c"],["411",275,545,272,128,"c","Art Studio"],["443",738,620,195,50,"a"],["Restroom",868,555,45,60,"m","Staff only"]],
-  stairs:[[82,42],[608,88],[717,88],[805,585]],elev:[[498,425]],exits:[]}}};
+  stairs:[[82,42],[608,88],[717,88],[805,585]],elev:[[498,425]],exits:[]},
+ 5:{vb:[0,0,1040,710],src:"Berkeley City College's 5th floor map (2025)",
+  outline:[[8,12],[472,12],[472,66],[1022,66],[1022,698],[735,698],[735,555],[595,555],[595,698],[8,698]],
+  rooms:[["521A",135,15,95,45,"cl"],["521B",235,15,125,45,"cl"],["522A",365,15,98,45,"cl"],["521",38,65,205,118,"c","Chemistry lab"],["522",250,65,212,118,"c","Biology / Biotech lab"],
+    ["507",466,72,115,55,"m","Women's restrooms"],["506",466,132,42,52,"o"],["505",512,132,45,52,"o"],["509",745,72,115,55,"m","Men's restrooms"],["508",770,132,22,48,"o"],["562",800,132,82,48,"f"],["561",865,72,42,52,"f"],["560A",912,72,106,52,"f"],
+    ["560",912,128,106,62,"f"],["559",912,195,106,65,"f"],["557",912,265,106,65,"f"],["555",912,335,106,65,"f"],["553",912,405,106,65,"f"],["551",912,475,106,65,"f"],["541",912,550,106,62,"f"],["542",912,615,106,52,"f"],
+    ["568",785,225,95,70,"f"],["556",785,298,95,62,"f"],["554",785,364,95,62,"f"],["552",785,430,95,65,"f"],["503",740,228,42,265,"x"],["Atrium (open to downstairs)",598,228,138,265,"open"],
+    ["516",22,220,103,280,"s","Student Lounge"],["",126,220,96,68,"s"],["",126,447,96,53,"s"],["517",128,290,95,155,"s","Bookstore"],
+    ["518",258,220,128,215,"c"],["515",258,440,128,58,"c"],["523",390,220,80,140,"f"],["512",390,365,80,132,"cl"],
+    ["514B",18,512,90,30,"cl"],["514A",110,512,70,45,"cl"],["514",18,545,215,112,"c","Organic Chemistry lab"],["513",240,560,185,97,"c","Biology lab"],["511",435,545,110,120,"f"],["543",738,620,170,48,"f","MESA Center"]],
+  stairs:[[82,42],[608,88],[717,88],[805,585]],elev:[[490,425]],exits:[]}}};
 function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return ""; const [vx,vy,vw,vh]=F.vb, H=vh+40;
   const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea",f:"#7b5ba6",cl:"#bcd3a3"}, ink={s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b",f:"#fff",cl:"#2b2b2b"};
   let g=`<polygon points="${F.outline.map(p=>p.join(",")).join(" ")}" fill="#f7f5f0" stroke="#2b2b2b" stroke-width="3"/>`;
   F.rooms.forEach(([l,x,y,w,h,k,sub])=>{ const on=hi&&hi(l,sub);
     if(k==="open"){ g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fff" stroke="#2b2b2b" stroke-width="3"/>`; }
-    else g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${col[k]}" stroke="${on?"#ff2bd6":"#fff"}" stroke-width="${on?7:2}"/>`;
+    else g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${col[k]}" stroke="${on?"#ff2bd6":(l?"#fff":col[k])}" stroke-width="${on?7:2}"/>`;
     const fs=Math.max(10,Math.min(20,w/((l.length||1)*0.62),h*0.42)), c=k==="open"?"#3a3320":ink[k];
     if(sub&&h>=45&&w>=60) g+=`<text x="${x+w/2}" y="${y+h/2-fs*0.55}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text><text x="${x+w/2}" y="${y+h/2+fs*0.7}" font-size="${Math.min(fs*0.8,w/(sub.length*0.55))}" fill="${c}" text-anchor="middle" dominant-baseline="middle">${sub}</text>`;
     else g+=`<text x="${x+w/2}" y="${y+h/2}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text>`; });
