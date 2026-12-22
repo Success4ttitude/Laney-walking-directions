@@ -3061,9 +3061,17 @@ const BCC_FL={M:{0:{vb:[0,0,1040,700],src:"Berkeley City College's ground floor 
     ["",15,265,240,70,"g"],["",15,340,240,25,"g"],["",15,370,90,85,"g"],["",15,458,90,122,"g"],["Restrooms",100,490,145,80,"wd"],
     ["202",12,600,220,195,"wc","Classroom"],["Stairs",345,532,222,88,"wd","South"],["201",340,625,226,185,"wc","Classroom"],["Open study",235,665,100,90,"wa"],["",235,758,100,52,"g","Staff only"]],
   stairs:[[262,52],[540,576]],elev:[[128,400],[200,400]],exits:[],
+  labels:[[470,845,"Center Street",0],[600,690,"Milvia Street",-87]]},
+ 3:{vb:[0,0,640,870],src:"Berkeley City College's BCC West floor 3 map",
+  outline:[[10,60],[232,60],[232,18],[345,18],[345,25],[615,25],[565,812],[10,812]],
+  rooms:[["304",12,68,220,190,"wc","Classroom"],["Stairs",238,25,95,130,"wd","North"],["305",345,32,262,170,"wc","Classroom"],
+    ["303F",397,207,65,58,"wf"],["303E",465,207,62,58,"wf"],["303D",530,207,62,110,"wf"],["303G",327,248,67,78,"wf"],["303",396,322,192,128,"wf","Faculty offices"],["103A",327,372,67,78,"wf"],["303B",327,455,122,72,"wf","Mail room"],["303C",452,455,133,72,"wf","Conference room"],
+    ["",15,265,240,70,"g"],["",15,340,240,25,"g"],["",15,370,55,128,"g"],["",15,512,85,85,"g"],["",70,437,45,70,"wd"],["Restrooms",100,490,145,80,"wd"],
+    ["302",12,600,222,195,"wc","Anthropology Classroom"],["Stairs",390,540,180,80,"wd","South"],["301",340,625,226,185,"wc","Classroom"],["Open study",235,660,100,92,"wa"],["",235,758,100,52,"g","Staff only"]],
+  stairs:[[262,52],[545,578]],elev:[[128,400],[200,400]],exits:[],
   labels:[[470,845,"Center Street",0],[600,690,"Milvia Street",-87]]}}};
 function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return ""; const [vx,vy,vw,vh]=F.vb, H=vh+40;
-  const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea",f:"#7b5ba6",cl:"#bcd3a3",wc:"#1f6a86",wa:"#d8a92e",wo:"#ef5b3f",g:"#8f969c",wd:"#4a4f55"}, ink={s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b",f:"#fff",cl:"#2b2b2b",wc:"#fff",wa:"#2b2b2b",wo:"#fff",g:"#fff",wd:"#fff"};
+  const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea",f:"#7b5ba6",cl:"#bcd3a3",wc:"#1f6a86",wa:"#d8a92e",wo:"#ef5b3f",g:"#8f969c",wd:"#4a4f55",wf:"#ef7d22"}, ink={wf:"#fff",s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b",f:"#fff",cl:"#2b2b2b",wc:"#fff",wa:"#2b2b2b",wo:"#fff",g:"#fff",wd:"#fff"};
   let g=`<polygon points="${F.outline.map(p=>p.join(",")).join(" ")}" fill="#f7f5f0" stroke="#2b2b2b" stroke-width="3"/>`;
   F.rooms.forEach(([l,x,y,w,h,k,sub])=>{ const on=hi&&hi(l,sub);
     if(k==="open"){ g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fff" stroke="#2b2b2b" stroke-width="3"/>`; }
