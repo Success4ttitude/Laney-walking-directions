@@ -168,6 +168,7 @@
   .offc{background:#fff;border:1px solid var(--line);color:var(--ink)}
   .offc .ts{color:var(--muted)}
   .tile .nw{white-space:nowrap}
+  .tile .tlink+.tlink{margin-top:6px}
   .tile.winfo{grid-column:1/-1;display:block}
   .tile.winfo[hidden]{display:none}
   .tile.winfo summary{font-size:15px;font-weight:800;cursor:pointer;list-style:none;display:flex;gap:6px;align-items:baseline}
@@ -445,7 +446,7 @@
     <div class="tile welcome">
       <span class="tt">New to Laney?</span>
       <span class="ts">Start at the<br>Laney Welcome Center<br>Room A-101<br>By the flagpole</span>
-      <a class="tlink" href="#" data-winfo="1" data-ic="1" aria-expanded="false"><span aria-hidden="true">🦅</span> Learn more</a>
+      <a class="tlink" href="https://laney.edu/welcome_center" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">🦅</span> Laney's Welcome Center page</a><a class="tlink" href="#" data-wcard="laney">📇 Welcome Center card</a>
       <button type="button" class="tgo" id="welcomeBtn">Get directions</button>
     </div>
   </div>
@@ -2975,9 +2976,9 @@ function renderCampDir(){ const el=document.getElementById("campDir"); if(!el) r
   el.querySelector("#cmTo").addEventListener("change",e=>{ cmSel.to=e.target.value; renderCampDir(); }); }
 function campView(){ const lan=fromC==="laney"; ["modeCard","pickCard","result","mapCard"].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display=lan?"":"none"; }); if(!lan){ cmSel.from=""; cmSel.to=""; } renderCampDir(); }
 // The "New to …" tile: same pieces as Laney's (room, how to spot it, Learn more, Get directions). Fixed here so it doesn't change when card links change.
-const TILE_W={coa:{room:"Building A",mark:"By the information booth",learn:"https://alameda.edu/welcome-center"},
- mer:{room:"Building R, Room R-101",mark:"By the C Parking Lot",learn:"https://merritt.edu/welcome-center"},
- bcc:{room:"Main Building",mark:"1st floor lobby",learn:"https://www.berkeleycitycollege.edu/get-started/enrollment-support"}};
+const TILE_W={coa:{room:"Building A",mark:"By the information booth",learn:"https://alameda.edu/welcome-center",lab:"College of Alameda's Welcome Center page"},
+ mer:{room:"Building R, Room R-101",mark:"By the C Parking Lot",learn:"https://merritt.edu/welcome-center",lab:"Merritt's Welcome Center page"},
+ bcc:{room:"Main Building",mark:"1st floor lobby",learn:"https://www.berkeleycitycollege.edu/get-started/enrollment-support",lab:"Berkeley City College's Welcome Center page (Enrollment Support)"}};
 // What each Welcome Center does, its hours and how to reach it: shown under the top tiles for every campus
 const WINFO={laney:{h:"Enrolling, accounts, financial aid, classes, scholarships, your Laney student ID card, and campus tours.",hr:"Sources disagree: Monday – Thursday, 8 AM – 5 PM (Laney's contact page) or 8 AM – 4:30 PM (another Laney listing). Friday, 8 AM – 3 PM.",ph:"",em:"laneywelcomecenter@peralta.edu",to:"In Fall 2026: general tours Tuesdays and Thursdays, 10 AM – 1 PM; Career Education tours (groups of 8 or more) Mondays and Wednesdays, 10 AM – 2 PM. Book at least two weeks ahead.",id:"Get your Laney student ID card here.",lk:[["Start Here: steps to enroll","https://laney.edu/get-started"],["Book a campus tour","https://laney.edu/outreach/campus-tour"]]},
  coa:{h:"Applying, enrolling in classes, financial aid, admissions and records, counseling, transfer, EOPS/CARE/NextUp and CalWORKs. Computers to apply and register, with Student Ambassadors to help.",hr:"Monday – Friday, 8 AM – 4:30 PM",ph:"Sources disagree: (510) 439-1134 (call or text), from the 2026–27 Resource Guide, or (510) 748-5207, from the New & Returning Students page",em:"",to:"The tours page lists general campus tours and tours of some career programs, with no days or times. Email coaoutreach@peralta.edu to set one up.",id:"A 2023 College of Alameda sheet says to bring a photo ID and your class schedule here for your student ID card and semester sticker (not confirmed for now).",lk:[["Get started: steps to enroll","https://alameda.edu/get-started"],["Campus tours","https://alameda.edu/campus-tours"]]},
@@ -2987,13 +2988,14 @@ function winfoHtml(c){ const w=WINFO[c]; if(!w) return ""; const nm=c==="laney"?
   const page=c==="laney"?"https://laney.edu/welcome_center":TILE_W[c].learn;
   return `<div class="tile welcome winfo" hidden><span class="tt">${nm} Welcome Center</span><span class="ts"><b>Helps with:</b> ${w.h}<span class="wl"><b>Hours:</b> ${w.hr}</span>${w.ph?`<span class="wl"><b>Phone:</b> ${w.ph}</span>`:""}${w.em?`<span class="wl"><b>Email:</b> ${w.em}</span>`:""}${w.to?`<span class="wl"><b>Campus tours:</b> ${w.to}</span>`:""}${w.id?`<span class="wl"><b>Student ID card:</b> ${w.id}</span>`:""}<span class="wl">Check before you go.${/disagree|not confirmed|Not confirmed/.test(w.hr+w.ph+w.em+w.id)?" If you find out what's right, please let Joyce know.":""}</span>${(w.lk||[]).map(([l,u])=>`<span class="wl"><a href="${u}" target="_blank" rel="noopener">${l}</a></span>`).join("")}<span class="wl"><a href="${page}" target="_blank" rel="noopener">${c==="bcc"?"Enrollment Support and the Welcome Center (Berkeley City College)":"The "+nm+" Welcome Center's page"}</a></span><span class="wl"><a href="#" data-winfo="1">Close</a></span></span></div>`; }
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-winfo]"); if(!a) return; e.preventDefault(); const t=a.closest(".tiles"), w=t&&t.querySelector(".winfo"); if(!w) return; w.hidden=!w.hidden; t.querySelectorAll(".tlink[data-winfo]").forEach(x=>x.setAttribute("aria-expanded",String(!w.hidden))); });
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; ofShow(c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center", c==="laney"?"":c); });
 function renderTiles(){ const top=document.getElementById("campTop"), L=document.getElementById("tilesL"), C=document.getElementById("tilesC"), fp=document.getElementById("fromPer"); if(!top||!L||!C) return;
   footSec(); campView(); top.innerHTML=fromChips("Your campus:")+'<div style="height:10px"></div>';
   const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp) fp.style.display=c!=="laney"?"none":"";
-  if(!L.querySelector(".winfo")) L.insertAdjacentHTML("beforeend",winfoHtml("laney")); if(c==="laney") return;
+  if(c==="laney") return;
   const nm=CAMPUS[c].full, a=CAMP_ADDR[c], w=(OFFICES_C[c]||[]).find(x=>x.k==="Welcome Center");
   C.innerHTML=`<div class="tile offc"><span class="tt">Coming from off campus?</span><span class="ts"><span class="nw">${nm}</span><br><span class="nw">${a[0]}</span><br><span class="nw">${a[1]}</span></span><button type="button" class="btn" data-maps="${nm}, ${a[2]}" data-label="${nm}">Open in Maps</button></div>`
-   +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${TILE_W[c].room}<br>${TILE_W[c].mark}</span><a class="tlink" href="#" data-winfo="1" data-ic="1" aria-expanded="false"><span aria-hidden="true">${linkIcon(TILE_W[c].learn)}</span> Learn more</a><button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"")+winfoHtml(c);
+   +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${TILE_W[c].room}<br>${TILE_W[c].mark}</span><a class="tlink" href="${TILE_W[c].learn}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(TILE_W[c].learn)}</span> ${TILE_W[c].lab}</a><a class="tlink" href="#" data-wcard="${c}">📇 Welcome Center card</a><button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
 }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-campwel]"); if(!b) return; const c=b.dataset.campwel;
   const L=c==="bcc"?bccPlaces():cmPlaces(c), i=L.findIndex(x=>x.o&&x.o.k==="Welcome Center"); cmSel.from=""; cmSel.to=i<0?"":String(i); renderCampDir();
