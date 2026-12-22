@@ -636,11 +636,11 @@
   </div>
 
   <div class="foot">
-    <p class="credit thanks">This is a collaborative effort by the students, staff, and faculty of Laney College made for the students, staff, and faculty of Laney College. This truly is a special place. Because we work together, we make it better for us all. As a wise man said, diversity is our strength, unity is our goal.</p>
-    <p class="credit"><b>Made by Joyce Sherman.</b> Not an official Laney College website. Based on Laney's public campus map, directory, and website, Peralta's website, campus signs, and Joyce's own walks (Dec 2026). Locations can change, so follow posted signs. Quote sources verified via Wikiquote (CC BY-SA 4.0).</p>
+    <p class="credit thanks" id="footThanks">This is a collaborative effort by the students, staff, and faculty of Laney College made for the students, staff, and faculty of Laney College. This truly is a special place. Because we work together, we make it better for us all. As a wise man said, diversity is our strength, unity is our goal.</p>
+    <p class="credit" id="footMade"><b>Made by Joyce Sherman.</b> Not an official Laney College website. Based on Laney's public campus map, directory, and website, Peralta's website, campus signs, and Joyce's own walks (Dec 2026). Locations can change, so follow posted signs. Quote sources verified via Wikiquote (CC BY-SA 4.0).</p>
     <span id="footSec"><b><a href="#" data-ofcard="Campus Security">Campus Security</a>:</b> (510) 466-7236, or ext. 7236 from any campus phone. For emergencies, call 911.</span><br>The free PeraltaSafety app, from the Peralta district, has safety alerts, safety escorts and a chat with dispatch:<br><a href="https://apps.apple.com/us/app/id6742034476" target="_blank" rel="noopener">PeraltaSafety for iPhone (App Store)</a><br><a href="https://peralta.apparmor.com/clients/peralta.edu/" target="_blank" rel="noopener">PeraltaSafety for Android</a><br><br>
-    Outdoor routes follow the walkways shown on Laney's official campus map (updated Aug 2026). Inside buildings, directions say which floor and whether to take the stairs or the elevator. Construction zones can close paths, so always follow posted detour signs. Distances and times are estimates.
-    Official map: <a href="https://laney.edu/maps-and-parking" target="_blank" rel="noopener">laney.edu/maps-and-parking</a>
+    <span id="footMap">Outdoor routes follow the walkways shown on Laney's official campus map (updated Aug 2026). Inside buildings, directions say which floor and whether to take the stairs or the elevator. Construction zones can close paths, so always follow posted detour signs. Distances and times are estimates.
+    Official map: <a href="https://laney.edu/maps-and-parking" target="_blank" rel="noopener">laney.edu/maps-and-parking</a></span>
   </div>
 </main>
 
@@ -1612,7 +1612,15 @@ const CQ={
   bus:{src:["AC Transit line 54","https://www.actransit.org/bus-lines-schedules/54"],it:[["AC Transit line 54","AC Transit calls it 35th Ave. – Merritt College: it runs from Fruitvale BART up 35th Ave. and Redwood Rd. to Merritt. The stop is Campus Dr &amp; Merritt College (stop 51777).<br><a href='https://www.actransit.org/bus-lines-schedules/54' target='_blank' rel='noopener'>Line 54 schedules (AC Transit)</a><br><a href='https://www.actransit.org/stop/51777' target='_blank' rel='noopener'>Next buses at the Merritt stop (AC Transit)</a>"],
   ["BART","Take BART to Fruitvale station, then line 54 to Merritt."]],
   more:"Merritt College's own pages don't list bus lines. If you know of other buses to Merritt, please let Joyce know."}}};
-function setH1(){ const h=document.getElementById("appH1"); if(h&&typeof fromC!=="undefined") h.textContent=(fromC==="laney"?"Laney College":CAMPUS[fromC].full)+" Walking Directions"; }
+const FOOT_L={}; const FOOT_MAP={coa:[" (updated Sep 2026)","https://alameda.edu/hubfs/Campus%20Map%20sep%202026.pdf","alameda.edu campus map (PDF)"],bcc:[" (2025)","https://www.berkeleycitycollege.edu/campus-life","berkeleycitycollege.edu/campus-life"],mer:["","https://merritt.edu/campus-map-and-directions","merritt.edu/campus-map-and-directions"]};
+function setFoot(){ const ids=["footThanks","footMade","footMap"]; ids.forEach(id=>{ const e=document.getElementById(id); if(e&&FOOT_L[id]==null) FOOT_L[id]=e.innerHTML; });
+  const c=typeof fromC==="undefined"?"laney":fromC;
+  ids.forEach(id=>{ const e=document.getElementById(id); if(!e) return; let h=FOOT_L[id];
+    if(c!=="laney"){ const nm=CAMPUS[c].full, M=FOOT_MAP[c];
+      h=h.replace(/Laney College/g,nm).replace(/Laney's/g,nm+"'s");
+      if(id==="footMap") h=h.replace(" (updated Aug 2026)",M[0]).replace(/<a href="https:\/\/laney\.edu\/maps-and-parking"[^>]*>[^<]*<\/a>/,`<a href="${M[1]}" target="_blank" rel="noopener">${M[2]}</a>`); }
+    e.innerHTML=h; }); }
+function setH1(){ setFoot(); const h=document.getElementById("appH1"); if(h&&typeof fromC!=="undefined") h.textContent=(fromC==="laney"?"Laney College":CAMPUS[fromC].full)+" Walking Directions"; }
 function renderQuick(){ setH1(); renderQuick0(); if(typeof fromC==="undefined"||fromC==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
   const lab={restroom:"Restrooms",water:"Water fountains and bottle fillers",study:"Places to study",tables:"Tables and places to sit",bus:"Bus, BART and shuttle"}[quick]; if(!lab) return;
   const nm=CAMPUS[fromC].full, d=(CQ[fromC]||{})[quick]||{}, it=d.it||[], L=OFFICES_C[fromC]||[];
