@@ -3077,14 +3077,23 @@ const BCC_FL={M:{0:{vb:[0,0,1040,700],src:"Berkeley City College's ground floor 
     ["402",12,600,220,195,"wc","Communications Classroom"],["402A",235,635,100,115,"wc","Communications Lab"],["",235,752,100,58,"g","Staff only"],["Stairs",385,540,185,85,"wd","South"],
     ["401E",375,628,62,70,"wf"],["401D",440,628,62,70,"wf"],["401C",503,628,65,118,"wf"],["401",338,700,162,46,"wf","Faculty offices"],["",338,748,62,62,"wf"],["401A",403,750,63,60,"wf"],["401B",469,748,95,62,"wf"]],
   stairs:[[262,52],[545,582]],elev:[[128,400],[200,400]],exits:[],
+  labels:[[470,845,"Center Street",0],[600,690,"Milvia Street",-87]]},
+ 5:{vb:[0,0,640,870],src:"Berkeley City College's BCC West floor 5 map",
+  outline:[[10,60],[232,60],[232,18],[345,18],[345,25],[615,25],[565,812],[10,812]],
+  rooms:[["504C",52,70,72,62,"ww"],["504B",128,70,50,62,"ww"],["504A",182,70,50,62,"ww"],["504E",15,140,70,55,"ww"],["504F",15,198,70,58,"ww"],["504",90,140,142,118,"ww","Wellness Center"],["Stairs",238,25,95,130,"wd","North"],
+    ["",327,192,180,258,"wo"],["503",327,450,268,78,"wo","Society of Scholars Suite"],["503K",345,32,95,155,"wo","UCRC"],["503H",443,40,60,60,"wo"],["503J",443,105,60,82,"wo","UCRC"],["503G",505,32,108,52,"wo"],["503F",540,90,72,60,"wo"],["503E",540,153,72,55,"wo"],["503D",540,212,72,66,"wo"],
+    ["503C",510,285,85,52,"wo"],["503B",510,340,85,55,"wo"],["503A",510,398,85,50,"wo"],["503M",327,355,85,85,"wo","Faculty lounge"],
+    ["",15,265,240,70,"g"],["",15,340,240,25,"g"],["",15,370,55,215,"g"],["",70,437,50,70,"wd"],["Restrooms",100,490,95,80,"wd"],["Lactation",198,545,57,45,"wd"],
+    ["502",12,600,222,195,"wc","Society of Scholars Classroom"],["501",340,625,226,185,"wc","Umoja Village"],["Open study",235,660,100,92,"wa"],["",235,758,100,52,"g","Staff only"],["Stairs",385,540,185,85,"wd","South"]],
+  stairs:[[262,52],[545,582]],elev:[[128,400],[200,400]],exits:[],
   labels:[[470,845,"Center Street",0],[600,690,"Milvia Street",-87]]}}};
 function bccFloorSvg(b,f,hi){ const F=BCC_FL[b]&&BCC_FL[b][f]; if(!F) return ""; const [vx,vy,vw,vh]=F.vb, H=vh+40;
-  const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea",f:"#7b5ba6",cl:"#bcd3a3",wc:"#1f6a86",wa:"#d8a92e",wo:"#ef5b3f",g:"#8f969c",wd:"#4a4f55",wf:"#ef7d22",wr:"#857550"}, ink={wf:"#fff",wr:"#fff",s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b",f:"#fff",cl:"#2b2b2b",wc:"#fff",wa:"#2b2b2b",wo:"#fff",g:"#fff",wd:"#fff"};
+  const col={s:"#2f6f7e",a:"#ead9a2",o:"#e4ddd0",c:"#6f9a4b",m:"#bba88f",x:"#dbe6ea",f:"#7b5ba6",cl:"#bcd3a3",wc:"#1f6a86",wa:"#d8a92e",wo:"#ef5b3f",g:"#8f969c",wd:"#4a4f55",wf:"#ef7d22",wr:"#857550",ww:"#5f8f35"}, ink={wf:"#fff",wr:"#fff",ww:"#fff",s:"#fff",a:"#3a3320",o:"#3a3320",c:"#fff",m:"#2b2b2b",x:"#2b2b2b",f:"#fff",cl:"#2b2b2b",wc:"#fff",wa:"#2b2b2b",wo:"#fff",g:"#fff",wd:"#fff"};
   let g=`<polygon points="${F.outline.map(p=>p.join(",")).join(" ")}" fill="#f7f5f0" stroke="#2b2b2b" stroke-width="3"/>`;
   F.rooms.forEach(([l,x,y,w,h,k,sub])=>{ const on=hi&&hi(l,sub);
     if(k==="open"){ g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fff" stroke="#2b2b2b" stroke-width="3"/>`; }
     else g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${col[k]}" stroke="${on?"#ff2bd6":(l?"#fff":col[k])}" stroke-width="${on?7:2}"/>`;
-    const fs=Math.max(10,Math.min(20,w/((l.length||1)*0.62),h*0.42)), c=k==="open"?"#3a3320":ink[k];
+    const fs=Math.max(10,Math.min(20,w/((l.length||1)*0.74),h*0.42)), c=k==="open"?"#3a3320":ink[k];
     if(sub&&h>=45&&w>=60) g+=`<text x="${x+w/2}" y="${y+h/2-fs*0.55}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text><text x="${x+w/2}" y="${y+h/2+fs*0.7}" font-size="${Math.min(fs*0.8,w/(sub.length*0.55))}" fill="${c}" text-anchor="middle" dominant-baseline="middle">${sub}</text>`;
     else g+=`<text x="${x+w/2}" y="${y+h/2}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text>`; });
   F.stairs.forEach(([x,y])=>{ g+=`<rect x="${x-14}" y="${y-14}" width="28" height="28" rx="6" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><path d="M${x-10} ${y+9} H${x-3} V${y+2} H${x+4} V${y-5} H${x+10} V${y+9} Z" fill="#2b2b2b"/>`; });
