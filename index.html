@@ -3088,7 +3088,12 @@ function wcFold(T,c){ T.querySelectorAll(".wcfold").forEach(x=>x.remove()); cons
   const d=document.createElement("details"); d.className="tile welcome winfo wcfold";
   d.innerHTML=`<summary class="tt"><span class="wtri" aria-hidden="true">▶</span> ${nm} Welcome Center: what it helps with, hours, phone, tours and student ID</summary><div class="wcbody">${html}</div>`;
   T.appendChild(d); }
-document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const t=a.closest(".tiles"), d=t&&t.querySelector(".wcfold"); if(!d) return; d.open=!d.open; if(d.open) d.querySelector("summary").scrollIntoView({behavior:"smooth",block:"nearest"}); });
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; cardSheet(c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center",c); });
+/* Inside the card screen: Welcome Center Directions show the walking steps right there, without leaving the card. */
+window.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#cardSheet [data-cmgo]"); if(!b) return; const [c,k]=b.dataset.cmgo.split("|"); if(k!=="Welcome Center"||c==="laney") return;
+  e.preventDefault(); e.stopImmediatePropagation(); const body=document.querySelector("#cardSheet .cs-body"); if(!body) return; let d=body.querySelector(".weldir"); if(d){ d.remove(); return; }
+  d=document.createElement("div"); d.className="weldir"; d.style.marginTop="12px"; d.innerHTML=welDirHtml(c); body.appendChild(d); d.scrollIntoView({behavior:"smooth",block:"start"}); },true);
+document.addEventListener("change",e=>{ if(e.target&&e.target.id==="welFrom"&&e.target.closest("#cardSheet")){ const d=e.target.closest(".weldir"); if(d) d.innerHTML=welDirHtml(e.target.dataset.welc,+e.target.value); e.stopImmediatePropagation(); } },true);
 function renderTiles(){ document.querySelectorAll(".wcinline").forEach(b=>b.remove()); const top=document.getElementById("campTop"), L=document.getElementById("tilesL"), C=document.getElementById("tilesC"), fp=document.getElementById("fromPer"); if(!top||!L||!C) return;
   footSec(); campView(); top.innerHTML=fromChips("Your campus:")+'<div style="height:10px"></div>';
   const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp){ fp.style.display=""; fp.innerHTML=c==="laney"?`<a href="#" data-go2="oc:Students from other Peralta colleges">From another Peralta college?<br>See what you can use at Laney</a>`:`<a href="#" data-wcardk="${c}">From another Peralta college?<br>See what you can use at ${CAMPUS[c].full}</a>`; }
