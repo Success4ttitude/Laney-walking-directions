@@ -2989,6 +2989,7 @@ function cmFind(c,L,q){ q=(q||"").trim(); if(!q) return []; const out=[];
   return out.slice(0,8); }
 function cmSearchHtml(id,ph){ return `<div class="search"><input id="${id}Q" class="q" type="search" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false"><div class="sbox" id="${id}Box" hidden></div></div><div class="or">or choose from the list</div>`; }
 function cmWire(el,c,L){ [["cmFrom","from"],["cmTo","to"]].forEach(([id,key])=>{ const q=el.querySelector("#"+id+"Q"), box=el.querySelector("#"+id+"Box"); if(!q||!box) return; let res=[];
+    if(cmSel[key]!==""&&L[+cmSel[key]]){ const rm=cmSel[key+"Room"]; q.value=(rm?"Room "+rm+", ":"")+L[+cmSel[key]].n; }
     q.addEventListener("input",()=>{ res=cmFind(c,L,q.value); if(!q.value.trim()){ box.hidden=true; return; } box.innerHTML=res.length?res.map((r,j)=>`<button type="button" class="sopt" data-j="${j}"><b>${r.label}</b>${r.sub?`<span>${r.sub}</span>`:""}</button>`).join(""):`<div class="snone">No match. Try a building letter, an office or a room number.</div>`; box.hidden=false; });
     const pick=r=>{ if(!r) return; cmSel[key]=String(r.i); cmSel[key+"Room"]=r.room||""; renderCampDir(); };
     box.addEventListener("mousedown",ev=>{ const b=ev.target.closest(".sopt"); if(!b) return; ev.preventDefault(); pick(res[+b.dataset.j]); });
