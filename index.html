@@ -2872,7 +2872,7 @@ const CAMPUS_MAPS={laney:[["Laney maps & parking","https://laney.edu/maps-and-pa
 const NEW_TOP=["Welcome Center","Admissions & Records","Financial Aid","Counseling","Library","Basic Needs Center","Basic Needs","Cafeteria","Campus Security","Public Safety (information booth)"];
 const campusNewRow=(c,A)=>{ const L=NEW_TOP.map(k=>A.find(x=>x.k===k)).filter(Boolean); return L.length&&!ofQ?`<div class="qitem ofmap"><div class="qi"><b>👋 New to ${CAMPUS[c].full}? Start with these</b>${L.map(x=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${x.ic||"🏫"}</span><a href="#ofc${9000+Object.keys(CAMPUS).indexOf(c)*500+A.indexOf(x)}">${x.k}</a></span>`).join("")}</div></div>`:""; };
 // Top of the app: "Coming from off campus?" and "New to …?" follow the campus choice
-const CAMP_ADDR={coa:["555 Ralph Appezzato Memorial Pkwy","Alameda 94501","555 Ralph Appezzato Memorial Pkwy, Alameda, CA 94501"],bcc:["2050 Center St","Berkeley 94704","2050 Center St, Berkeley, CA 94704"],mer:["12500 Campus Dr","Oakland 94619","12500 Campus Dr, Oakland, CA 94619"]};
+const CAMP_ADDR={coa:["555 Ralph Appezzato Memorial Parkway","Alameda 94501","555 Ralph Appezzato Memorial Pkwy, Alameda, CA 94501"],bcc:["2050 Center Street","Berkeley 94704","2050 Center St, Berkeley, CA 94704"],mer:["12500 Campus Drive","Oakland 94619","12500 Campus Dr, Oakland, CA 94619"]};
 function openCampusCard(c,k){ ofShow(k,c); }
 function footSec(){ const el=document.getElementById("footSec"); if(!el) return; const c=fromC;
   if(c==="laney"){ el.innerHTML='<b><a href="#" data-ofcard="Campus Security">Laney Campus Security</a>:</b> (510) 466-7236, or ext. 7236 from any campus phone. For emergencies, call 911.'; return; }
@@ -2967,12 +2967,16 @@ function renderCampDir(){ const el=document.getElementById("campDir"); if(!el) r
   el.querySelector("#cmFrom").addEventListener("change",e=>{ cmSel.from=e.target.value; renderCampDir(); });
   el.querySelector("#cmTo").addEventListener("change",e=>{ cmSel.to=e.target.value; renderCampDir(); }); }
 function campView(){ const lan=fromC==="laney"; ["modeCard","pickCard","result","mapCard"].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display=lan?"":"none"; }); if(!lan){ cmSel.from=""; cmSel.to=""; } renderCampDir(); }
+// The "New to …" tile: same pieces as Laney's (room, how to spot it, Learn more, Get directions). Fixed here so it doesn't change when card links change.
+const TILE_W={coa:{room:"Building A",mark:"By the information booth",learn:"https://alameda.edu/welcome-center"},
+ mer:{room:"Building R, Room R-101",mark:"By the C Parking Lot",learn:"https://merritt.edu/welcome-center"},
+ bcc:{room:"Main Building",mark:"1st floor lobby",learn:"https://www.berkeleycitycollege.edu/get-started/enrollment-support"}};
 function renderTiles(){ const top=document.getElementById("campTop"), L=document.getElementById("tilesL"), C=document.getElementById("tilesC"), fp=document.getElementById("fromPer"); if(!top||!L||!C) return;
   footSec(); campView(); top.innerHTML=fromChips("Your campus:")+'<div style="height:10px"></div>';
   const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp) fp.style.display=c!=="laney"?"none":""; if(c==="laney") return;
   const nm=CAMPUS[c].full, a=CAMP_ADDR[c], w=(OFFICES_C[c]||[]).find(x=>x.k==="Welcome Center");
   C.innerHTML=`<div class="tile offc"><span class="tt">Coming from off campus?</span><span class="ts"><span class="nw">${nm}</span><br><span class="nw">${a[0]}</span><br><span class="nw">${a[1]}</span></span><button type="button" class="btn" data-maps="${nm}, ${a[2]}" data-label="${nm}">Open in Maps</button></div>`
-   +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${w.where.split("<br>")[0]}</span>${w.links&&w.links[0]?`<a class="tlink" href="${w.links[0][1]}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(w.links[0][1])}</span> Learn more</a>`:""}<button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
+   +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${TILE_W[c].room}<br>${TILE_W[c].mark}</span><a class="tlink" href="${TILE_W[c].learn}" target="_blank" rel="noopener" data-ic="1" aria-label="Learn more about the ${CAMPUS[c].sh} Welcome Center"><span aria-hidden="true">${linkIcon(TILE_W[c].learn)}</span> Learn more</a><button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
 }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-campwel]"); if(!b) return; const c=b.dataset.campwel;
   const L=c==="bcc"?bccPlaces():cmPlaces(c), i=L.findIndex(x=>x.o&&x.o.k==="Welcome Center"); cmSel.from=""; cmSel.to=i<0?"":String(i); renderCampDir();
