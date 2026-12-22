@@ -1956,9 +1956,12 @@ function pickLong(){
       return {n,w,look,a,pl,total:2*w+look+meal,key:"off:"+n}; }).filter(Boolean);
   if(!pool.length) return null;
   const lo=T===999?150:T*0.7;
-  let fit=pool.filter(c=>c.total>=lo&&!recent.includes(c.key)); if(!fit.length) fit=pool.filter(c=>c.total>=lo); if(!fit.length) fit=pool.filter(c=>!recent.includes(c.key)); if(!fit.length) fit=pool;
+  /* Prefer walks that use most of the time, but always offer at least 12 different spots (the ones that use the most time), and never the same spot twice in a row. */
+  let wide=pool.filter(c=>c.total>=lo); if(wide.length<12) wide=pool.slice().sort((a,b)=>b.total-a.total).slice(0,12);
+  let fit=wide.filter(c=>!recent.includes(c.key)); if(!fit.length) fit=wide.filter(c=>c.key!==recent[0]); if(!fit.length) fit=wide;
   const c=fit[Math.floor(Math.random()*fit.length)];
   recent=[c.key,...recent.filter(k=>k!==c.key)].slice(0,8); try{ localStorage.setItem("laney_walk_recent",JSON.stringify(recent)); }catch(e){}
+  c.nfit=wide.length;
   if(T===999&&fromC==="laney"){ const more=OFF_WALK.filter(x=>x[3]===c.a&&x[0]!==c.n); c.more=more.length?more[Math.floor(Math.random()*more.length)][0]:null; }
   return {...c,long:true};
 }
@@ -1983,6 +1986,7 @@ function longCard(c){
   lines.push(`about ${c.w} min ${viaAla(c.pl)?(alaBest(c.pl).way==="tube"?"walk back, through the Posey Tube":"to get back, with the shuttle ride"):"walk back"}${plMi(c.pl)!=null?` (${miTxt(plMi(c.pl))}${viaAla(c.pl)?" of walking":""})`:""}`);
   return `<div class="walkcard"><div class="wk1">Your spot: <b>${c.pl.ic} ${c.n}</b> (off campus)</div>
     <div class="qd">About ${hm2(c.total)} in all:<br>• ${lines.join("<br>• ")}</div>
+    ${c.nfit&&c.nfit<6?`<p class="wk2"><b>${c.nfit===1?"This is the only spot":"Only "+c.nfit+" spots"} near ${fromName()} ${c.nfit===1?"that fits":"fit"} this much time.</b> For more choices, pick more time.</p>`:""}
     ${viaAla(c.pl)&&alaBest(c.pl).way==="tube"?`<p class="wk2">🚶 This walk goes through the Posey Tube to Alameda. ${WS_OUT?"The free water shuttle is suspended right now (see Bus, BART, shuttle, water).":`Or take the free water shuttle from Jack London Square: about ${alaShuttle(c.pl)?alaShuttle(c.pl).min:"?"} minutes each way with the ride.`} <a href="#" data-showpl="Posey Tube (Alameda portal)">About the Posey Tube</a>.</p>`:""}${viaAla(c.pl)&&alaBest(c.pl).way!=="tube"?`${WS_OUT?`<div class="app wsout">${WS_TXT}</div>`:""}<p class="wk2">🛥️ This trip uses the free water shuttle: walk to Jack London Square, ride about ${SH_RIDE} minutes, then walk from the Alameda dock. The times don\'t count the wait for the boat. <a href="#" data-showpl="Free water shuttle to Alameda">See the shuttle\'s days and hours</a>.</p>`:""}${c.pl.d?`<p class="wk2"><b>What it is:</b> ${c.pl.d}</p>`:""}<p class="wk2"><b>Where:</b> ${wOf(c.pl)}</p>${c.pl.h?`<p class="wk2"><b>Days and hours:</b><br>${c.pl.h.join("<br>")}</p>`:""}
     ${bgHtml(c.pl)}
     ${c.more?`<p class="wk2">Still have time? <a href="#" data-showpl="${c.more}"><b>${c.more}</b></a> is close by.</p>`:""}
