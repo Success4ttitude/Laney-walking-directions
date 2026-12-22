@@ -418,7 +418,7 @@
   <h1>Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 21, 2026, 6:48 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 21, 2026, 6:53 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2644,7 +2644,8 @@ function placeGroup(x){ const n=x.n; if(x.person) return "pp"; if(x.lm) return "
   if(/shuttle/i.test(n)) return "go";
   if(/VA |Benefit/.test(n)) return "help";
   return "lake"; }
-let placeGrp="all", plForce="", plFree=false, plOnly="";
+let placeGrp="all", plForce="", plFree=false, plOnly=""; let plMode="read", plMax=0;
+const rndCanGo=x=>!x.person&&!/\(removed\)/i.test(x.n)&&!/^(Online|Mobile|No longer exists|At partner)/i.test((x.w||"").replace(/<[^>]*>/g," ").trim());
 const tagHtml=x=>x.tg?`<div style="margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:6px">${x.tg.map(([k,t])=>`<span style="display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;${k==="age"?"background:#e6ecf7;color:#26457a":"background:#e3efe6;color:#1d5a3a"}">${t}</span>`).join("")}</div>`:"";
 const plMapHtml=x=>{ const q=x.off?encodeURIComponent(x.off):(x.ll?x.ll.join(","):""); return `<iframe title="Map of ${x.n.replace(/"/g,"&quot;")}" src="https://maps.google.com/maps?q=${q}&z=16&output=embed" style="width:100%;height:230px;border:1px solid #d6ddd5;border-radius:10px;margin-top:8px" loading="lazy"></iframe>`; };
 const lmNo=x=>x.lno||x.lmAlso||0; const lmSortNo=x=>lmNo(x)||(x.alm?1000+x.alm:9999);
@@ -2901,7 +2902,9 @@ function bindChecks(pn,rer0){
 }
 function renderNearby(){
   const pgL=Object.fromEntries(PGROUPS), pgB=k=>(k==="faith"&&US.hideFaithBtn)||!pgL[k]?"":`<button type="button" class="chip${placeGrp===k?" on":""}" data-pg="${k}" aria-pressed="${placeGrp===k}">${pgL[k]}</button>`, pgRow=(lab,ks)=>{ const h=ks.map(pgB).join(""); return h?`<p class="qhint" style="color:var(--ink);margin:10px 0 4px"><b>${lab}</b></p><div class="chips" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${h}</div>`:""; };
-  const chips=`<div role="group" aria-label="Kinds of places">${pgRow("Places to go",["all","mus","lake","show","mkt","comm","lm","ala"])}${pgRow("People",["pp"])}${pgRow("Help",["help","mh","pc","faith"])}</div>`;
+  const STEPS=[0,5,10,15,20,25,30,40,50,60,75,90,120];
+  const modeRow=`<div class="chips" role="group" aria-label="Read or visit" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">${[["read","📖 Read about"],["visit","🚶 Visit"]].map(([k,l])=>`<button type="button" class="chip${plMode===k?" on":""}" data-plmode="${k}" aria-pressed="${plMode===k}">${l}</button>`).join("")}</div>${plMode==="visit"?`<p class="qhint" style="color:var(--ink);margin:10px 0 4px"><b>Walk there in up to:</b> <span style="font-weight:400">(one way, from Laney)</span></p><div class="chips" role="group" aria-label="Walk time" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${STEPS.map(m=>`<button type="button" class="chip${plMax===m?" on":""}" data-plmax="${m}" aria-pressed="${plMax===m}">${m?(m<60?m+" min":Math.floor(m/60)+" hr"+(m%60?" "+(m%60)+" min":"")):"Any"}</button>`).join("")}</div>${plMax?`<p class="qhint" style="margin-top:6px">This uses the walk time on each card. Places whose card gives no walk time, and places across the water in Alameda, are left out.</p>`:""}`:""}`;
+  const chips=modeRow+`<div role="group" aria-label="Kinds of places">${pgRow("Places to go",["all","ala","comm","mkt","lm","mus","lake","show"])}${plMode==="visit"?"":pgRow("People",["pp"])}${pgRow("Help",["faith","help","mh","pc"])}</div>`;
   if(placeGrp==="help"&&plOnly){ const o=NEARBY.find(x=>x.n===plOnly); if(o) return chips+`<div class="btns"><button type="button" class="btn ghost" id="plShowAll">← Show all places</button></div>`+nearCard(o,true); }
   if(placeGrp==="help") return chips+siteChips()+(siteSel!=="off"?`<p class="qhint" style="color:var(--ink)"><b>At Laney</b></p>`+helpLaneyHtml():"")+(siteSel!=="laney"?`<p class="qhint" style="color:var(--ink)"><b>Off campus</b> (hours can change, so check before you go)</p>`+NEARBY.filter(x=>placeGroup(x)==="help").map(x=>nearCard(x)).join(""):"");
   const freeChip=`<hr style="border:0;border-top:2px solid #d6ddd5;margin:12px 0 10px"><div class="chips" role="group" aria-label="Cost and random">${placeGrp==="faith"||placeGrp==="pp"?"":usChip(plFree,'data-plfree="1"',"Free only")}<button type="button" class="chip" id="plRandom">🎲 Pick one for me</button></div>`;
@@ -2920,7 +2923,8 @@ const PPSCH=[["linc","Lincoln Elementary"],["west","Westlake"],["tech","Oakland 
 const ARCH_STYLES=[["Art Deco",/Art Deco/],["Queen Anne",/Queen Anne/],["Second Empire",/Second Empire/],["Italianate",/Italianate/],["Colonial Revival",/Colonial Revival/],["Classical",/Classical|Beaux-Arts|neoclassical|Neoclassical/],["Spanish and Mission",/Spanish|Mission Revival|Mission-style|Mission style/],["Craftsman and Arts & Crafts",/Craftsman|Arts and Crafts|Arts &amp; Crafts|shingled/],["Gothic",/Gothic/],["Moderne",/Moderne/],["Victorian",/Victorian/]];
 const archOf=x=>{ if(!(x.lm||x.lmAlso||x.alaLm)) return ""; const d=String(x.d||""); for(const [k,r] of ARCH_STYLES) if(r.test(d)) return k; return /designed by|architect/i.test(d)?"Other styles":""; };
 const lmKindOk=x=>(lmKind==="arch"&&archOf(x)&&(archSel==="all"||archOf(x)===archSel))||lmKind==="all"||(lmKind==="oak"&&lmNo(x)>0)||(lmKind==="ala"&&x.alm)||(lmKind==="ca"&&x.chl)||(lmKind==="nat"&&x.nhl)||(lmKind==="nr"&&x.nr)||(lmKind==="sign"&&x.sign)||(lmKind==="hp"&&x.hp)||(lmKind==="pd"&&x.pd);
-function placeMatches(){ if(plOnly){ const o=NEARBY.find(x=>x.n===plOnly); if(o) return [o]; } const q=placeQ.trim().toLowerCase(); let L=NEARBY.filter(x=>(placeGrp==="lm"&&(x.lm||x.lmAlso||x.alaLm))||(!(x.faith&&x.n!==plForce&&(!US.fPlaces||!usFaithOk(x.faith)))&&!(x.lmFaith&&!US.fPlaces)))
+function placeMatches(){ const L0=placeMatches0(); return plOnly||plMode!=="visit"?L0:L0.filter(x=>rndCanGo(x)&&(!plMax||(!x.ala&&plWalk(x)<=plMax))); }
+function placeMatches0(){ if(plOnly){ const o=NEARBY.find(x=>x.n===plOnly); if(o) return [o]; } const q=placeQ.trim().toLowerCase(); let L=NEARBY.filter(x=>(placeGrp==="lm"&&(x.lm||x.lmAlso||x.alaLm))||(!(x.faith&&x.n!==plForce&&(!US.fPlaces||!usFaithOk(x.faith)))&&!(x.lmFaith&&!US.fPlaces)))
     .filter(x=>placeGroup(x)!=="go"&&(placeGrp==="all"?placeGroup(x)!=="mh"&&placeGroup(x)!=="lm":placeGrp==="lm"?(placeGroup(x)==="lm"||x.lmAlso||x.alaLm):placeGrp==="faith"?(placeGroup(x)==="faith"||(x.lm&&x.faith)):placeGrp==="pc"?!!x.pc:placeGroup(x)===placeGrp));
   if(placeGrp==="lm"&&lmKind!=="all") L=L.filter(lmKindOk);
   if(placeGrp==="pp"&&ppKind!=="all") L=L.filter(x=>ppHas(x,ppKind));
@@ -3690,7 +3694,10 @@ ${walkTime>20?"":liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+wal
   pn.querySelectorAll("[data-goplace]").forEach(b=>b.addEventListener("click",ev=>{ ev.preventDefault(); const k=NEARBY.findIndex(p=>p.n===b.dataset.goplace); const y=window.scrollY, gi=[...pn.querySelectorAll("[data-goplace]")].indexOf(b), from=breakKind; plForce=b.dataset.goplace; breakKind="places"; { const x=NEARBY[k], g=x?placeGroup(x):""; placeGrp=(g==="lm"||(x&&(x.lm||x.alaLm)))?"lm":(g||"all"); if(g==="faith"){ faithDen="all"; faithDen2="all"; } if(g==="pp") ppKind="all"; lmKind="all"; archSel="all"; plFree=false; plOnly=x?x.n:""; } placeQ=""; renderBreak(pn); const c=pn.querySelector("#pl"+k); if(c){ c.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>{ const c2=pn.querySelector("#pl"+k); if(c2) c2.scrollIntoView({block:"start"}); },600); } showBackBtn(pn,y,gi,from); }));
   { const pk=pn.querySelector("#plPick"); if(pk) pk.addEventListener("change",()=>{ plOnly=pk.value; placeQ=""; renderBreak(pn); setTimeout(()=>{ const c=pn.querySelector(".plcard"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },200); }); }
   { const sa=pn.querySelector("#plShowAll"); if(sa) sa.addEventListener("click",()=>{ plOnly=""; renderBreak(pn); }); }
-  { const rb=pn.querySelector("#plRandom"); if(rb) rb.addEventListener("click",()=>{ const keep=plOnly; plOnly=""; let L=placeMatches(); L=L.filter(x=>x.n!==keep); if(!L.length){ plOnly=keep; return; } plOnly=L[Math.floor(Math.random()*L.length)].n; placeQ=""; renderBreak(pn); setTimeout(()=>{ const c=pn.querySelector(".plcard")||pn.querySelector("#plRandom"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },200); }); }
+  const plKeep=()=>{ const y=window.scrollY; renderBreak(pn); window.scrollTo(0,y); };
+  pn.querySelectorAll("[data-plmode]").forEach(b=>b.addEventListener("click",()=>{ plMode=b.dataset.plmode; plOnly=""; if(plMode==="visit"&&placeGrp==="pp") placeGrp="all"; plKeep(); }));
+  pn.querySelectorAll("[data-plmax]").forEach(b=>b.addEventListener("click",()=>{ plMax=+b.dataset.plmax; plOnly=""; plKeep(); }));
+  pn.querySelectorAll("#plRandom").forEach(rb=>{ rb.addEventListener("click",()=>{ const keep=plOnly; plOnly=""; let L=placeMatches(); L=L.filter(x=>x.n!==keep); if(!L.length){ plOnly=keep; return; } plOnly=L[Math.floor(Math.random()*L.length)].n; placeQ=""; renderBreak(pn); setTimeout(()=>{ const c=pn.querySelector(".plcard")||pn.querySelector("#plRandom"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },200); }); });
   pn.querySelectorAll("[data-plfree]").forEach(b=>b.addEventListener("click",()=>{ plFree=!plFree; renderBreak(pn); }));
   pn.querySelectorAll("[data-pg]").forEach(b=>b.addEventListener("click",()=>{ placeGrp=b.dataset.pg; plForce=""; plOnly=""; if(placeGrp==="faith"&&placeSort!=="me") placeSort="den"; else if(placeGrp!=="faith"&&placeSort==="den") placeSort="az"; faithDen="all"; faithDen2="all"; lmKind="all"; renderBreak(pn); }));
   if(breakKind==="checks") bindChecks(pn,()=>renderBreak(pn));
@@ -3966,7 +3973,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-21T18:48:23";
+const PAGE_VERSION="2026-12-21T18:53:19";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
