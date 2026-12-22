@@ -3077,7 +3077,7 @@ function cardSheet(k,c){ const A=c==="laney"?ofCards():(OFFICES_C[c]||[]), x=A.f
   d.hidden=false; d.scrollTop=0; document.body.style.overflow="hidden"; const f=d.querySelector(".cs-x"); if(f) f.focus({preventScroll:true}); }
 function cardSheetClose(){ const d=document.getElementById("cardSheet"); if(d){ d.hidden=true; d.innerHTML=""; } document.body.style.overflow=""; }
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-csclose]")){ e.preventDefault(); cardSheetClose(); return; }
-  const d=document.getElementById("cardSheet"); if(d&&!d.hidden&&e.target.closest&&e.target.closest("#cardSheet [data-cmgo],#cardSheet [data-ofgo],#cardSheet [data-maps],#cardSheet [data-go2],#cardSheet .gobus,#cardSheet [data-ofcardc],#cardSheet [data-q]")) cardSheetClose(); },true);
+  const d=document.getElementById("cardSheet"); if(d&&!d.hidden&&e.target.closest&&e.target.closest("#cardSheet [data-welmap],#cardSheet [data-cmgo],#cardSheet [data-ofgo],#cardSheet [data-maps],#cardSheet [data-go2],#cardSheet .gobus,#cardSheet [data-ofcardc],#cardSheet [data-q]")) cardSheetClose(); },true);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") cardSheetClose(); });
 document.addEventListener("click",e=>{ const a2=e.target.closest&&e.target.closest("[data-wcardk]"); if(!a2) return; e.preventDefault(); cardSheet("Students from other Peralta colleges",a2.dataset.wcardk); });
 function wcFold(T,c){ T.querySelectorAll(".wcfold").forEach(x=>x.remove()); const k=c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center";
@@ -3113,13 +3113,13 @@ function welDirHtml(c,fi){ const L=c==="bcc"?bccPlaces():cmPlaces(c), ti=L.findI
   const opts=L.map((x,i)=>`<option value="${i}"${i===fi?" selected":""}>${x.n.replace(sh+" ","")}</option>`).join("");
   return `<div class="walkcard"><div class="wk1">🚶 To the <b>${sh} Welcome Center</b>${t.where?` (${t.where.replace(/<[^>]+>/g," ")})`:""}</div><div class="qd">From <b>${f?f.n.replace(sh+" ",""):""}</b>${dflt?", where most new students arrive":""}.</div>${body}
   <label class="evdlab" for="welFrom" style="margin-top:8px;display:block">Starting somewhere else?</label><select id="welFrom" class="sin" data-welc="${c}">${opts}</select>
-  <div class="btns" style="margin-top:8px"><button type="button" class="btn ghost" data-welmap="${c}|${fi}">See it on the map</button><button type="button" class="btn ghost" data-welclose="1">Close</button></div></div>`; }
+  <div class="btns" style="margin-top:8px">${c==="bcc"?`<a class="btn ghost" href="https://www.berkeleycitycollege.edu/campus-life" target="_blank" rel="noopener">See Berkeley City College's floor maps</a>`:`<button type="button" class="btn ghost" data-welmap="${c}|${fi}">See it on the map</button>`}<button type="button" class="btn ghost" data-welclose="1">Close</button></div></div>`; }
 function welDirShow(c,fi){ const C=document.getElementById("tilesC"); if(!C) return; let d=C.querySelector(".weldir"); if(!d){ d=document.createElement("div"); d.className="tile weldir"; d.style.gridColumn="1/-1"; d.style.display="block"; const fold=C.querySelector(".wcfold"); if(fold) C.insertBefore(d,fold); else C.appendChild(d); }
   d.innerHTML=welDirHtml(c,fi); return d; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-campwel]"); if(!b) return; e.preventDefault(); const C=document.getElementById("tilesC"), ex=C&&C.querySelector(".weldir"); if(ex){ ex.remove(); return; } const d=welDirShow(b.dataset.campwel); if(d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); });
 document.addEventListener("change",e=>{ if(e.target&&e.target.id==="welFrom") welDirShow(e.target.dataset.welc,+e.target.value); });
 document.addEventListener("click",e=>{ const x=e.target.closest&&e.target.closest("[data-welclose]"); if(x){ e.preventDefault(); const d=x.closest(".weldir"); if(d) d.remove(); return; }
-  const m=e.target.closest&&e.target.closest("[data-welmap]"); if(!m) return; e.preventDefault(); const [c,fi]=m.dataset.welmap.split("|"); const L=c==="bcc"?bccPlaces():cmPlaces(c); cmSel.from=String(fi); cmSel.to=String(L.findIndex(x=>x.o&&x.o.k==="Welcome Center")); renderCampDir(); const el=document.getElementById("campDir"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); });
+  const m=e.target.closest&&e.target.closest("[data-welmap]"); if(!m) return; e.preventDefault(); const [c,fi]=m.dataset.welmap.split("|"); const L=c==="bcc"?bccPlaces():cmPlaces(c); cmSel.from=String(fi); cmSel.to=String(L.findIndex(x=>x.o&&x.o.k==="Welcome Center")); renderCampDir(); setTimeout(()=>{ const cd=document.getElementById("campDir"), el=cd&&(cd.querySelector("svg")||cd); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },50); });
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-fromc]")) setTimeout(renderTiles,0); });
 setTimeout(setH1,0);
 setTimeout(renderTiles,0);
