@@ -418,7 +418,7 @@
 </head>
 <body>
 <header>
-  <h1>Laney College Walking Directions</h1>
+  <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
   <div class="upd">Last updated: Dec 22, 2026, 9:25 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
@@ -1610,7 +1610,8 @@ const CQ={
   more:"A 2019 Peralta Citizen story said Merritt College had eight all-gender restrooms that can be hard to find, and didn't say where. If you know where Merritt's restrooms are, please let Joyce know."},
   bus:{src:["Merritt College campus map and directions","https://merritt.edu/campus-map-and-directions"],it:[["AC Transit bus stop (line 54)","On Campus Dr. It's marked on the college's campus map."]],
   more:"Bus times for Merritt College aren't in this app yet. If you know them, please let Joyce know."}}};
-function renderQuick(){ renderQuick0(); if(typeof fromC==="undefined"||fromC==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
+function setH1(){ const h=document.getElementById("appH1"); if(h&&typeof fromC!=="undefined") h.textContent=(fromC==="laney"?"Laney College":CAMPUS[fromC].full)+" Walking Directions"; }
+function renderQuick(){ setH1(); renderQuick0(); if(typeof fromC==="undefined"||fromC==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
   const lab={restroom:"Restrooms",water:"Water fountains and bottle fillers",study:"Places to study",tables:"Tables and places to sit",bus:"Bus, BART and shuttle"}[quick]; if(!lab) return;
   const nm=CAMPUS[fromC].full, d=(CQ[fromC]||{})[quick]||{}, it=d.it||[], L=OFFICES_C[fromC]||[];
   const offs=(d.off||[]).map(k=>L.find(x=>x.k===k)).filter(Boolean);
@@ -2955,6 +2956,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const L=c==="bcc"?bccPlaces():cmPlaces(c), i=L.findIndex(x=>x.o&&x.o.k==="Welcome Center"); cmSel.from=""; cmSel.to=i<0?"":String(i); renderCampDir();
   const el=document.getElementById("campDir"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>{ const f=document.getElementById("cmFrom"); if(f) f.focus({preventScroll:true}); },400); });
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-fromc]")) setTimeout(renderTiles,0); });
+setTimeout(setH1,0);
 setTimeout(renderTiles,0);
 const campusMapRow=c=>`<div class="qitem ofmap"><div class="qi"><b>🗺️ ${CAMPUS[c].full} maps</b>${CAMPUS_MAPS[c].map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">🗺️</span><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}</div></div>`;
 const OF_GRP=[["all","All"],["off","Offices & services"],["bld","Buildings"],["out","Outdoor, parking & transit"]];
