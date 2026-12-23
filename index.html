@@ -3654,7 +3654,7 @@ function xcHtml(){ const A=XC.a||fromC, cs=Object.keys(CAMPUS), B=XC.b&&XC.b!==A
   const okA=(ra&&!ra.bad)||pa, okB=(rb&&!rb.bad)||pb; if(!okA||!okB) return h+`<p class="qhint" style="margin-top:8px">${!okA?"Choose where you are":"Choose where you're going"}, or type a room number.</p>`;
   const nmA=ra&&!ra.bad?`Room ${ra.label}`:pa.n, nmB=rb&&!rb.bad?`Room ${rb.label}`:pb.n;
   const l1=xcLeg(A,pa||{},ra&&!ra.bad?ra:null,"out"), l3=xcLeg(B,pb||{},rb&&!rb.bad?rb:null,"in"), ol=s=>s?`<ol class="secl" style="margin:6px 0 0 18px;padding:0">${s.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ol>`:`<p class="qhint">This app can't draw this part yet. Use ${xcCampName(A)}'s own directions above.</p>`;
-  const lc=s=>s.charAt(0).toLowerCase()+s.slice(1), stopA=A==="laney"?"the Peralta Shuttle stop on Fallon St, by the flagpole":lc(SHUTTLE[A].stop), stopB=B==="laney"?"the Peralta Shuttle stop on Fallon St, by the flagpole":lc(SHUTTLE[B].stop);
+  const lc=s=>s.charAt(0).toLowerCase()+s.slice(1), stopA=A==="laney"?"the Peralta Shuttle stop by the flagpole, near Fallon St and 9th St":lc(SHUTTLE[A].stop), stopB=B==="laney"?"the Peralta Shuttle stop by the flagpole, near Fallon St and 9th St":lc(SHUTTLE[B].stop);
   const rows=xcRides(A,B), R=xcRunning(), two=A!=="laney"&&B!=="laney";
   const nxt=R.now!=null?rows.find(r=>xcT(r[0])>=R.now):null;
   const head=two?`<tr><th>Leave ${CAMPUS[A].sh}</th><th>At Laney</th><th>Leave Laney</th><th>Get to ${CAMPUS[B].sh}</th></tr>`:`<tr><th>Leave ${CAMPUS[A].sh}</th><th>Get to ${CAMPUS[B].sh}</th></tr>`;
