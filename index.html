@@ -6122,6 +6122,7 @@ function tideHtml(st,res,opt){
     h+=res.p.map(p=>{ const vh=p.type==="H"&&thr!=null&&+p.v>=thr; if(vh&&p.t>=nowS){ anyVH=true; if(nextVH===null) nextVH=p.t; } return `<span class="ln${p.t<nowS?" tpast":""}">${p.type==="H"?(vh?`🔴 <span class="tcol-vh">Very high tide</span>`:`🟡 <span class="tcol-hi">High tide</span>`):`🟢 <span class="tcol-lo">Low tide</span>`} ${tideFmt(p.t)} (${(+p.v).toFixed(1)} ft)</span>`; }).join("");
     res.anyVH=anyVH;
     h+=`<span class="ln">Times are predictions. Wind and storms can change the real water level.</span>`;
+    h+=`<span class="ln tnote"><b>What do the numbers mean?</b><br>Tide heights are measured from 0 ft, which is the average height of the lowest tide of each day (NOAA calls it "mean lower low water"). So a low tide of −1.7 ft is 1.7 feet lower than a usual low tide. These are called minus tides. They often come in the same weeks as King tides, so the water rises extra high and also drops extra low, and more shore and mudflat show than usual.</span>`;
     const pl0=NEARBY[+opt];
     if(pl0&&pl0.tideNote){
       h+=`<span class="ln tnote"><b>What is a King tide?</b><br>King tides are the highest tides of the year. They come a few times each winter, when the sun and moon line up with the earth.</span>`;
