@@ -461,6 +461,7 @@
   </div>
   <p class="fromper" id="fromPer"><a href="#" data-go2="oc:Students from other Peralta colleges">From another Peralta college?<br>See what you can use at Laney</a></p>
 
+  <div class="card" id="xcPick"></div>
   <div class="card" id="modeCard" hidden>
     <div class="modeq">How do you want to choose where you are and where you're going?</div>
     <div class="modes" role="radiogroup" aria-label="How to choose">
@@ -3645,9 +3646,9 @@ function xcHtml(){ const A=XC.a||fromC, cs=Object.keys(CAMPUS), B=XC.b&&XC.b!==A
   const chips=(key,sel,skip)=>`<div class="chips" role="group">${cs.filter(c=>c!==skip).map(c=>`<button type="button" class="chip${sel===c?" on":""}" data-xc${key}="${c}" aria-pressed="${sel===c}">${CAMPUS[c].sh}</button>`).join("")}</div>`;
   const sel=(id,c,v)=>{ const L=xcPlaces(c), gs=[...new Set(L.map(x=>x.g))]; return `<select id="${id}" class="sin"><option value="">Choose a place…</option>${gs.map(g=>`<optgroup label="${g}">${L.filter(x=>x.g===g).map(x=>`<option value="${x.v}"${x.v===v?" selected":""}>${x.n}</option>`).join("")}</optgroup>`).join("")}</select>`; };
   const ex={laney:"G209",coa:"A-222",bcc:"313 or W405",mer:"P103"};
-  let h=`<h2 style="margin:0 0 6px">Going to another Peralta college?</h2><p class="qhint" style="margin:0 0 8px">Directions from a place or room at one college to a place or room at another, with the Peralta shuttle. The shuttle goes through Laney, so between College of Alameda, Berkeley City College and Merritt you change shuttles at Laney.</p>
-  <label class="evdlab">I'm at</label>${chips("a",A,"")}${sel("xcFrom",A,XC.af)}<input id="xcFromR" class="sin" placeholder="Or a room number, like ${ex[A]}" value="${XC.ar.replace(/"/g,"")}" autocomplete="off" style="margin-top:4px">
-  <label class="evdlab" style="margin-top:10px;display:block">I'm going to</label>${chips("b",B,A)}${B?sel("xcTo",B,XC.bt)+`<input id="xcToR" class="sin" placeholder="Or a room number, like ${ex[B]}" value="${XC.br.replace(/"/g,"")}" autocomplete="off" style="margin-top:4px">`:`<p class="qhint">Choose a college.</p>`}`;
+  let h=`<h2 style="margin:0 0 6px">From ${xcCampName(A)} to ${B?xcCampName(B):"another college"}</h2><p class="qhint" style="margin:0 0 8px">Walk to the Peralta shuttle stop, ride the shuttle, then walk to where you're going. The shuttle goes through Laney, so between College of Alameda, Berkeley City College and Merritt you change shuttles at Laney.</p>
+  <label class="evdlab">I'm at (${CAMPUS[A].sh})</label>${sel("xcFrom",A,XC.af)}<input id="xcFromR" class="sin" placeholder="Or a room number, like ${ex[A]}" value="${XC.ar.replace(/"/g,"")}" autocomplete="off" style="margin-top:4px">
+  <label class="evdlab" style="margin-top:10px;display:block">Where do you want to go? (${B?CAMPUS[B].sh:""})</label>${B?sel("xcTo",B,XC.bt)+`<input id="xcToR" class="sin" placeholder="Or a room number, like ${ex[B]}" value="${XC.br.replace(/"/g,"")}" autocomplete="off" style="margin-top:4px">`:`<p class="qhint">Choose a college.</p>`}`;
   if(!B) return h; const LA=xcPlaces(A), LB=xcPlaces(B), ra=xcRoom(A,XC.ar), rb=xcRoom(B,XC.br), pa=LA.find(x=>x.v===XC.af), pb=LB.find(x=>x.v===XC.bt);
   if(ra&&ra.bad) h+=`<p class="roomnote bad">Room not recognized at ${CAMPUS[A].sh}. Try a building letter and number, like ${ex[A]}.</p>`;
   if(rb&&rb.bad) h+=`<p class="roomnote bad">Room not recognized at ${CAMPUS[B].sh}. Try a building letter and number, like ${ex[B]}.</p>`;
@@ -3665,12 +3666,12 @@ function xcHtml(){ const A=XC.a||fromC, cs=Object.keys(CAMPUS), B=XC.b&&XC.b!==A
   const dA=A==="laney"?"Laney College, 900 Fallon St, Oakland, CA 94607":CAMP_ADDR[A][2], dB=B==="laney"?"Laney College, 900 Fallon St, Oakland, CA 94607":CAMP_ADDR[B][2];
   const alt=`<p class="wk2" style="margin-top:8px"><b>Not taking the shuttle?</b> AC Transit buses and BART go between the colleges too, any day. <a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(dA)}&destination=${encodeURIComponent(dB)}&travelmode=transit" target="_blank" rel="noopener">Bus and BART directions from ${CAMPUS[A].sh} to ${CAMPUS[B].sh} (Google Maps)</a></p>`;
   h+=`<div class="walkcard" style="margin-top:10px"><div class="wk1">From <b>${nmA}</b> at ${xcCampName(A)} to <b>${nmB}</b> at ${xcCampName(B)}</div>
-   <h3 style="margin:10px 0 0;font-size:1.05em">1. At ${CAMPUS[A].sh}: walk to the shuttle stop</h3>${ol(l1)}
-   <h3 style="margin:12px 0 0;font-size:1.05em">2. Ride the Peralta shuttle${two?" (change shuttles at Laney)":""}</h3>${ride}${alt}
-   <h3 style="margin:12px 0 0;font-size:1.05em">3. At ${CAMPUS[B].sh}: walk from the shuttle stop</h3>${ol(l3)}
-   <p class="wk2" style="margin-top:8px">The walking steps may use stairs. For a step-free route, use each college's own directions. The maps for College of Alameda, Berkeley City College and Merritt are still being checked, so the walking steps there are estimates.</p></div>`;
+   <h3 style="margin:10px 0 0;font-size:1.05em">1. At ${CAMPUS[A].sh}: walk to the shuttle stop</h3>${ol(l1)}${xcLegMap(A,pa||{},ra&&!ra.bad?ra:null,"out")}
+   <h3 style="margin:12px 0 0;font-size:1.05em">2. Ride the Peralta shuttle${two?" (change shuttles at Laney)":""}</h3><div id="xcRideMap" class="xcmapbox" style="height:260px;border-radius:10px;margin:8px 0 4px;background:#e8eee9"></div><p class="wk2" id="xcRideNote" style="font-size:13px;color:var(--muted)">Loading the street map…</p>${ride}${alt}
+   <h3 style="margin:12px 0 0;font-size:1.05em">3. At ${CAMPUS[B].sh}: walk from the shuttle stop</h3>${ol(l3)}${xcLegMap(B,pb||{},rb&&!rb.bad?rb:null,"in")}
+   <p class="wk2" style="margin-top:8px">The walking steps may use stairs. For a step-free route, choose that college under "Which campus are you going to?" and use its own directions. The maps for College of Alameda, Berkeley City College and Merritt are still being checked, so the walking steps there are estimates.</p></div>`;
   return h; }
-function renderXcamp(){ const el=document.getElementById("xcamp"); if(!el) return;  if(!XC.a) XC.a=fromC; el.innerHTML=xcHtml(); try{ linkTextIn&&0; }catch(e){}
+function renderXcamp(){ const el=document.getElementById("xcamp"); if(!el) return;  if(!XC.a) XC.a=fromC; el.innerHTML=xcHtml(); try{ xcRideInit(el); }catch(e){} try{ linkTextIn&&0; }catch(e){}
   el.querySelectorAll("[data-xca]").forEach(b=>b.addEventListener("click",()=>{ XC.a=b.dataset.xca; XC.af=""; XC.ar=""; if(XC.b===XC.a){ XC.b=""; XC.bt=""; XC.br=""; } renderXcamp(); }));
   el.querySelectorAll("[data-xcb]").forEach(b=>b.addEventListener("click",()=>{ XC.b=b.dataset.xcb; XC.bt=""; XC.br=""; renderXcamp(); }));
   const f=el.querySelector("#xcFrom"), t=el.querySelector("#xcTo"), fr=el.querySelector("#xcFromR"), tr=el.querySelector("#xcToR");
@@ -3678,7 +3679,38 @@ function renderXcamp(){ const el=document.getElementById("xcamp"); if(!el) retur
   if(t) t.addEventListener("change",()=>{ XC.bt=t.value; XC.br=""; renderXcamp(); });
   const rk=(inp,key)=>{ if(!inp) return; inp.addEventListener("change",()=>{ XC[key]=inp.value; if(inp.value.trim()) XC[key==="ar"?"af":"bt"]=""; renderXcamp(); const n=document.getElementById(inp.id); if(n){ n.focus(); } }); };
   rk(fr,"ar"); rk(tr,"br"); }
-function campView(){ const lan=fromC==="laney"; ["modeCard","pickCard","result","mapCard"].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display=lan?"":"none"; }); if(!lan){ cmSel.from=""; cmSel.to=""; } renderCampDir(); XC.a=fromC; XC.af=""; XC.ar=""; if(XC.b===fromC){ XC.b=""; XC.bt=""; XC.br=""; } try{ renderXcamp(); }catch(e){} }
+/* Which campus are you going to? Starts on your campus. Another campus shows the whole trip, with the Peralta shuttle. */
+let XCT=""; const XC_ICON={laney:"🦅",coa:"🐆",bcc:"🦉",mer:"🐈‍⬛"};
+function renderXcPick(){ const el=document.getElementById("xcPick"); if(!el) return; const cur=XCT||fromC;
+  el.innerHTML=`<div class="modeq" style="margin:0 0 8px">Which campus are you going to?</div><div class="chips" role="group" aria-label="Which campus are you going to?">${Object.keys(CAMPUS).map(c=>`<button type="button" class="chip${cur===c?" on":""}" data-xct="${c}" aria-pressed="${cur===c}">${XC_ICON[c]} ${CAMPUS[c].sh}</button>`).join("")}</div><p class="qhint" style="margin:6px 0 0">${cur===fromC?`Directions at ${CAMPUS[fromC].full}. To go to another college, tap it.`:`From ${CAMPUS[fromC].full} to ${CAMPUS[cur].full}, with the Peralta shuttle. To go back to directions at ${CAMPUS[fromC].sh}, tap ${CAMPUS[fromC].sh}.`}</p>`;
+  el.querySelectorAll("[data-xct]").forEach(b=>b.addEventListener("click",()=>{ XCT=b.dataset.xct===fromC?"":b.dataset.xct; xcApply(); })); }
+function xcApply(){ renderXcPick(); const away=!!XCT&&XCT!==fromC, lan=fromC==="laney";
+  ["modeCard","pickCard","result","mapCard"].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display=(!away&&lan)?"":"none"; });
+  const cd=document.getElementById("campDir"); if(cd) cd.style.display=(!away&&!lan)?"":"none";
+  const xe=document.getElementById("xcamp"), xp=document.getElementById("xcPick"); if(away&&xe&&xp&&xp.nextElementSibling!==xe) xp.after(xe); if(xe){ xe.style.display=away?"":"none"; if(away){ XC.a=fromC; if(XC.b!==XCT){ XC.b=XCT; XC.bt=""; XC.br=""; } renderXcamp(); } } }
+/* A picture map for one walking part of the trip, drawn the same way as that college's own directions. */
+function xcLegMap(c,p,rm,dir){ try{
+  if(c==="laney"){ const node=rm?rm.b:p.b; if(!node) return ""; const s=dir==="out"?node:"SHP", t=dir==="out"?"SHP":node; if(s===t) return ""; const r=shortest(s,t); if(!r) return "";
+    const m=document.getElementById("map"); if(!m) return ""; const keep=m.innerHTML, ld=lastDraw.slice(); drawMap(r.path,s,t); const svg=m.innerHTML; m.innerHTML=keep; lastDraw=ld;
+    return `<div class="xcmap" style="margin:8px 0 4px">${svg.replace(/ id="[^"]*"/g,"")}</div><p class="wk2" style="font-size:13px;color:var(--muted)">The line on the Laney map shows the way${dir==="out"?" to the Peralta Shuttle stop":" from the Peralta Shuttle stop"}.</p>`; }
+  if(c==="bcc"){ const x=rm?{b:rm.b,f:rm.f}:(p.x||{}); if(x.f==null||x.f===1) return ""; const u=bccMap(x.b,x.f); return u?`<p class="wk2"><span aria-hidden="true">🦉</span> <a href="${u}" target="_blank" rel="noopener">See the ${flName(x.f)} map of the ${BCC_IN.bld[x.b].n}</a> (Berkeley City College's own floor map)</p>`:""; }
+  const m=CMAP[c]; if(!m) return ""; const L=cmPlaces(c), stop=L.find(y=>y.k===XC_STOP[c]); let x=p.x; if(rm) x=rm.x; if(!x||!stop||x.k===stop.k) return "";
+  const f=dir==="out"?x:stop, t=dir==="out"?stop:x, r=cmPath(m,f.k,t.k); if(!r) return "";
+  return `<div class="xcmap" style="margin:8px 0 4px">${cmSvg(c,r,f.k,t.k).replace(/ data-cmk="[^"]*"/g,"")}</div><p class="wk2" style="font-size:13px;color:var(--muted)">The pink line shows the way${dir==="out"?" to the shuttle stop":" from the shuttle stop"}.</p>`; }catch(e){ return ""; } }
+/* Street map of the shuttle ride: the roads a car would take between the colleges, from OpenStreetMap. Peralta doesn't publish the shuttle's exact streets. */
+const XC_LL=c=>c==="laney"?LANEY_LL:CAMP_LL[c];
+function xcRideInit(el,tries){ tries=tries||0; const box=el.querySelector("#xcRideMap"), note=el.querySelector("#xcRideNote"); if(!box) return; const A=XC.a, B=XC.b, two=A!=="laney"&&B!=="laney";
+  const pts=[A].concat(two?["laney"]:[]).concat([B]), want=pts.join(">");
+  const fail=()=>{ if(tries<1&&box.isConnected){ setTimeout(()=>xcRideInit(el,tries+1),1500); return; } if(box.isConnected) box.remove(); if(note) note.textContent="The street map couldn't load just now. The written steps below still work."; };
+  fetch(`https://routing.openstreetmap.de/routed-car/route/v1/driving/${pts.map(c=>XC_LL(c)[1]+","+XC_LL(c)[0]).join(";")}?overview=full&geometries=geojson`).then(r=>r.json()).then(d=>{
+    if(!box.isConnected||[XC.a].concat(two?["laney"]:[]).concat([XC.b]).join(">")!==want) return; const rt=d&&d.routes&&d.routes[0]; if(!rt) return fail();
+    return ucLeafLoad().then(()=>{ if(!box.isConnected) return; const L=window.L, line=rt.geometry.coordinates.map(c=>[c[1],c[0]]);
+      const m=L.map(box,{scrollWheelZoom:false,tap:true}); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(m);
+      L.polyline(line,{color:"#2a6f97",weight:6,opacity:.9}).addTo(m);
+      pts.forEach((c,i)=>L.circleMarker(XC_LL(c),{radius:9,color:i===0?"#1d5a3a":"#fff",weight:i===0?4:3,fillColor:i===0?"#fff":"#1d5a3a",fillOpacity:1}).bindTooltip(`${XC_ICON[c]} ${CAMPUS[c].sh}${i===0?" (start)":i===pts.length-1?"":" (change shuttles)"}`,{permanent:true,direction:i===pts.length-1?"bottom":"top",offset:[0,i===pts.length-1?10:-10],className:"uctip uctipb"}).addTo(m));
+      m.fitBounds(L.latLngBounds(line),{padding:[40,40]});
+      if(note) note.textContent=`Blue line: about ${Math.round(rt.distance/1609.34)} miles of streets between the colleges${two?", through Laney":""}. It's the way a car would go. Peralta doesn't publish the shuttle's exact streets, so the shuttle may go a different way (not confirmed). Pinch to zoom. Map © OpenStreetMap contributors.`; }); }).catch(fail); }
+function campView(){ const lan=fromC==="laney"; ["modeCard","pickCard","result","mapCard"].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display=lan?"":"none"; }); if(!lan){ cmSel.from=""; cmSel.to=""; } renderCampDir(); XC.a=fromC; XC.af=""; XC.ar=""; if(XC.b===fromC){ XC.b=""; XC.bt=""; XC.br=""; } try{ renderXcamp(); }catch(e){} XCT=""; try{ xcApply(); }catch(e){} }
 // The "New to …" tile: same pieces as Laney's (room, how to spot it, Learn more, Get directions). Fixed here so it doesn't change when card links change.
 const TILE_W={coa:{room:"Building A",mark:"By the information booth",learn:"https://alameda.edu/welcome-center",lab:"College of Alameda's Welcome Center page"},
  mer:{room:"Building R, Room R-101",mark:"By the C Parking Lot",learn:"https://merritt.edu/welcome-center",lab:"Merritt's Welcome Center page"},
