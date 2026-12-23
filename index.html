@@ -436,7 +436,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 22, 2026, 5:39 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 22, 2026, 5:45 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -4239,6 +4239,27 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
 // ---- What's in this room? Type a room number to see the offices, groups and people there ----
 // PEOPLE_ROOMS: add people's office rooms and hours here once they're known, e.g. "Camp, Tracy":{room:"G205",hours:"In Spring 2027, …",src:"https://…"}
 const PEOPLE_ROOMS={};
+// Laney faculty and staff offices by department, from Laney's Tower move plan (April 16, 2026). The plan lists offices by department, not by person.
+(function(){ const PLAN="https://laney.edu/hubfs/April%2016%20LC_Administration%20Tower_Relocation%20Plan.pdf", FROM="Laney's Tower move plan, April 2026. The plan lists offices by department, not by person";
+const LA=["English","Language Art","Humanities","Philosophy","Spanish","French","Japanese","Chinese","Communications","Journalism","English and Spanish","Business","Economics","CIS"];
+const SS=["Psychology","Sociology","Political Science","History","Geography","Anthropology","Ethnic Studies","African American Studies","Asian & Asian American Studies","Mexican & Latin American Studies","Native American Studies","Social Sciences","Labor Studies"];
+const fac=t=>/Instructor|Chair/i.test(t), pt=t=>/Temporary|Part-Time|Part Time/i.test(t);
+const LA_NC=["English","Language Art","Humanities","Philosophy","Spanish","French","Japanese","Chinese","Communications","Journalism","English and Spanish"];
+STAFF.forEach(x=>{ const n=x[0]; if(PEOPLE_ROOMS[n]) return; for(const [t,d] of x[1]){ let room="";
+ if(fac(t)&&pt(t)&&(LA.includes(d)||SS.includes(d)||d==="Mathematics"||d==="Engineering"||d==="Graphic Arts")) room="Eagle Village, building 8: the part-time faculty offices";
+ else if(fac(t)&&d==="Mathematics") room="G Building, the math faculty offices: Room 202A, 208 or 212";
+ else if(fac(t)&&d==="Engineering") room="B Building, Room 258: the engineering faculty offices";
+ else if(fac(t)&&d==="Graphic Arts") room="A Building, Room 153: the graphic arts faculty offices";
+ else if(fac(t)&&LA.includes(d)) room="G Building, Room 271 or 272: the faculty offices for "+(LA_NC.includes(d)?"language arts and humanities (not confirmed for this department)":"business, economics and CIS");
+ else if(fac(t)&&SS.includes(d)) room="Eagle Village, building 4: the social sciences faculty offices (not confirmed for this department)";
+ else if(d==="Counseling") room=/Athletics/i.test(t)?"the Fieldhouse (the athletics counselor)":"Library, 3rd floor (Counseling)";
+ else if(d==="President's Office") room="Eagle Village, building 5 (the President's Office)";
+ else if(d==="Office of Instruction"&&/Dean of Humanities, Social Sciences/i.test(t)) room="Eagle Village, building 5 (shared with the President's Office)"; else if(d==="Office of Instruction"&&!/MESA|Instructor|Executive Vice|Dean of Liberal/i.test(t)) room="Eagle Village, building 3 (the Office of Instruction)";
+ else if(d==="Information Technology") room="Library, Room 111 or 102 (the IT offices)";
+ else if(d==="BAS"&&/Custodian/i.test(t)) room="Student Center, 1st floor, Rooms 110A – 110D (Custodial), once the Student Center work is done"; else if(d==="BAS"&&/Fiscal/i.test(t)) room="A Building, inside Suite 201A (Fiscal Services)"; else if(d==="BAS"&&/Staff Ass/i.test(t)) room="A Building, Room 109 or 109A (Business & Administrative Services)";
+ if(room){ PEOPLE_ROOMS[n]={room,from:FROM,src:PLAN}; return; } } });
+})();
+
 let rlQ="";
 const ordF=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
 function roomLookupHtml(q){ const r=parseRoom(q); if(!q.trim()) return "";
@@ -5479,7 +5500,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-22T17:39:00";
+const PAGE_VERSION="2026-12-22T17:45:01";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
