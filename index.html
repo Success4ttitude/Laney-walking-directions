@@ -430,7 +430,7 @@
   details.degkey summary{cursor:pointer;margin-top:6px}
   .tile.winfo.wcfold .wcbody .qitem{background:transparent;border:0;padding:6px 0 0;margin:0;box-shadow:none}
 .leaflet-container svg{width:auto!important;height:auto!important;max-width:none!important;background:none!important;border-radius:0!important;display:inline!important}.leaflet-container img{max-width:none!important}
-.uctip{background:#fff;border:1px solid #cfd8d0;border-radius:6px;padding:1px 5px;font-size:12px;color:#333;box-shadow:none}.uctip:before{display:none}.uctipb{font-weight:700;color:#1d1d1d}
+.uctip{background:rgba(255,255,255,.92);border:1px solid #cfd8d0;border-radius:6px;padding:0 4px;font-size:11px;color:#333;box-shadow:none}.uctip:before{display:none}.uctipb{font-weight:700;color:#1d1d1d}
 </style>
 </head>
 <body>
@@ -3488,10 +3488,11 @@ function ucMapInit(el){ const box=el.querySelector("#ucMapBox"); if(!box||!windo
     L.polyline(pts,{color:"#d6336c",weight:6,opacity:.9}).addTo(m);
     const dash=(a,b)=>{ if(ucDist(a,b)>8) L.polyline([a,b],{color:"#d6336c",weight:4,dashArray:"4 6"}).addTo(m); }; dash(f.ll,pts[0]); dash(pts[pts.length-1],t.ll);
     const nm=p=>p.n.replace(/ \(.*\)$/,"").replace(/^Berkeley City College, /,"BCC ");
-    UC_ALL().filter(p=>p.n!==f.n&&p.n!==t.n&&Math.min(...pts.map(q=>ucDist(p.ll,q)))<80).slice(0,8).forEach(p=>L.circleMarker(p.ll,{radius:5,color:"#fff",weight:2,fillColor:"#6b746d",fillOpacity:1}).bindTooltip(nm(p),{permanent:true,direction:"right",className:"uctip"}).addTo(m));
-    L.circleMarker(f.ll,{radius:9,color:"#1d5a3a",weight:4,fillColor:"#fff",fillOpacity:1}).bindTooltip("Start: "+nm(f),{permanent:true,direction:"right",className:"uctip uctipb"}).addTo(m);
-    L.circleMarker(t.ll,{radius:9,color:"#fff",weight:3,fillColor:"#1d5a3a",fillOpacity:1}).bindTooltip(nm(t),{permanent:true,direction:"right",className:"uctip uctipb"}).addTo(m);
-    m.fitBounds(L.latLngBounds(pts.concat([f.ll,t.ll])),{padding:[30,30]});
+    const side=(ll)=>{ let b=pts[0],bd=1e9; pts.forEach(q=>{ const d=ucDist(ll,q); if(d<bd){bd=d;b=q;} }); return ll[1]>=b[1]?"right":"left"; };
+    UC_ALL().filter(p=>p.n!==f.n&&p.n!==t.n&&Math.min(...pts.map(q=>ucDist(p.ll,q)))<80).slice(0,8).forEach(p=>L.circleMarker(p.ll,{radius:5,color:"#fff",weight:2,fillColor:"#6b746d",fillOpacity:1}).bindTooltip(nm(p),{permanent:true,direction:side(p.ll),offset:[side(p.ll)==="right"?6:-6,0],className:"uctip"}).addTo(m));
+    L.circleMarker(f.ll,{radius:9,color:"#1d5a3a",weight:4,fillColor:"#fff",fillOpacity:1}).bindTooltip("Start: "+nm(f),{permanent:true,direction:(pts[Math.min(5,pts.length-1)][1]>=f.ll[1]?"left":"right"),offset:[pts[Math.min(5,pts.length-1)][1]>=f.ll[1]?-10:10,0],className:"uctip uctipb"}).addTo(m);
+    L.circleMarker(t.ll,{radius:9,color:"#fff",weight:3,fillColor:"#1d5a3a",fillOpacity:1}).bindTooltip(nm(t),{permanent:true,direction:(pts[Math.max(0,pts.length-6)][1]<=t.ll[1]?"right":"left"),offset:[pts[Math.max(0,pts.length-6)][1]<=t.ll[1]?10:-10,0],className:"uctip uctipb"}).addTo(m);
+    m.fitBounds(L.latLngBounds(pts.concat([f.ll,t.ll])),{padding:[24,24],maxZoom:18});
     const n=el.querySelector("#ucMapNote"); if(n) n.textContent="Pink line: the way to walk. Dotted pink line: where the map's paths end. Open circle: start. Solid circle: where you're going. Gray dots: other UC Berkeley places you pass. Pinch to zoom. Map © OpenStreetMap contributors.";
   }).catch(fall); }
 function ucWire(el){ const fd=el.querySelector("#ucFold"); if(fd) fd.addEventListener("toggle",()=>{ ucOpen=fd.open; }); const a=el.querySelector("#ucFrom"), b=el.querySelector("#ucTo"); if(a) a.addEventListener("change",e=>{ ucSel.from=e.target.value; if(ucSel.to===ucSel.from) ucSel.to=""; ucFetch(el); }); if(b) b.addEventListener("change",e=>{ ucSel.to=e.target.value; ucPicked=false; ucNone=""; ucFetch(el); });
