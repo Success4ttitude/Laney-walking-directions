@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 23, 2026, 10:32 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 23, 2026, 10:36 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -5776,7 +5776,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-23T10:32:30";
+const PAGE_VERSION="2026-12-23T10:36:11";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
