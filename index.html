@@ -3593,7 +3593,7 @@ function renderCampDir(){ const el=document.getElementById("campDir"); if(!el) r
   el.querySelector("#cmTo").addEventListener("change",e=>{ cmSel.to=e.target.value; cmSel.toRoom=""; renderCampDir(); }); cmWire(el,c,L); cmRoomWire(el,c,L) }
 /* Going to another Peralta college: from a place or room on one campus to a place or room on another, by the Peralta shuttle (Laney is the hub). */
 const XC={a:"",b:"",af:"",bt:"",ar:"",br:""}, XC_RIDE={coa:10,bcc:20,mer:20}, XC_STOP={laney:"SHP",coa:"SHU",mer:"BUS"};
-function xcPlaces(c){ if(c==="laney"){ const L=[]; OFFICES.slice().sort((a,b)=>a[0].localeCompare(b[0])).forEach(([o,b,f,r])=>{ if(PL[b]) L.push({v:"o:"+o,n:o,g:"Offices, services & places",b,f,r}); });
+function xcPlaces(c){ if(c==="laney"){ const L=[]; const seen=new Set(); OFFICES.slice().sort((a,b)=>a[0].localeCompare(b[0])).forEach(([o,b,f,r])=>{ if(PL[b]&&!seen.has(o)){ seen.add(o); L.push({v:"o:"+o,n:o,g:"Offices, services & places",b,f,r}); } });
     groupsDef.forEach(([g,lab])=>Object.keys(PL).filter(k=>PL[k].g===g).sort((x,y)=>PL[x].n.localeCompare(PL[y].n)).forEach(k=>L.push({v:"p:"+k,n:PL[k].n,g:lab,b:k}))); return L; }
   if(c==="bcc") return bccPlaces().map((x,i)=>({...x,v:"b:"+i,n:x.n.replace(/^Berkeley \(BCC\) /,""),g:x.g,x}));
   return cmPlaces(c).map((x,i)=>({...x,v:"c:"+i,n:x.n.replace(/^(Alameda \(CoA\)|Merritt) /,""),g:x.g,x})); }
@@ -3616,7 +3616,7 @@ function xcLeg(c,p,rm,dir){ try{
   const m=CMAP[c], L=cmPlaces(c), stop=L.find(y=>y.k===XC_STOP[c]); let x=p.x; if(rm) x={...rm.x,n:`${CAMPUS[c].sh} Room ${rm.label}`,rm:rm.label};
   if(x.k===stop.k) return [dir==="out"?"You're at the shuttle stop.":"You're there."]; const f=dir==="out"?x:stop, t=dir==="out"?stop:x, r=cmPath(m,f.k,t.k); if(!r) return null;
   return cmSteps(c,m,r,f,t).st; }catch(e){ return null; } }
-const xcT=s=>{ const m=/(\d+):(\d+) (AM|PM)/.exec(s); let h=+m[1]%12+(m[3]==="PM"?12:0); return h*60+ +m[2]; }, xcF=n=>{ let h=Math.floor(n/60), mm=n%60, ap=h>=12?"PM":"AM"; h=h%12||12; return `${h}:${String(mm).padStart(2,"0")} ${ap}`; };
+const xcT=s=>{ const m=/(\d+):(\d+)\s*(AM|PM)/.exec(s); let h=+m[1]%12+(m[3]==="PM"?12:0); return h*60+ +m[2]; }, xcF=n=>{ let h=Math.floor(n/60), mm=n%60, ap=h>=12?"PM":"AM"; h=h%12||12; return `${h}:${String(mm).padStart(2,"0")} ${ap}`; };
 function xcRides(a,b){ /* rows of [leave a, arrive b] (one bus), or [leave a, at Laney, leave Laney, arrive b] (change at Laney) */
   if(a==="laney") return SHUTTLE[b].t.map(([l])=>[l,xcF(xcT(l)+XC_RIDE[b])]);
   if(b==="laney") return SHUTTLE[a].t.map(([,l])=>[l,xcF(xcT(l)+XC_RIDE[a])]);
@@ -3635,11 +3635,11 @@ function xcHtml(){ const A=XC.a||fromC, cs=Object.keys(CAMPUS), B=XC.b&&XC.b!==A
   const okA=(ra&&!ra.bad)||pa, okB=(rb&&!rb.bad)||pb; if(!okA||!okB) return h+`<p class="qhint" style="margin-top:8px">${!okA?"Choose where you are":"Choose where you're going"}, or type a room number.</p>`;
   const nmA=ra&&!ra.bad?`Room ${ra.label}`:pa.n, nmB=rb&&!rb.bad?`Room ${rb.label}`:pb.n;
   const l1=xcLeg(A,pa||{},ra&&!ra.bad?ra:null,"out"), l3=xcLeg(B,pb||{},rb&&!rb.bad?rb:null,"in"), ol=s=>s?`<ol class="secl" style="margin:6px 0 0 18px;padding:0">${s.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ol>`:`<p class="qhint">This app can't draw this part yet. Use ${xcCampName(A)}'s own directions above.</p>`;
-  const stopA=A==="laney"?"Peralta Shuttle stop on Fallon St, by the flagpole":SHUTTLE[A].stop, stopB=B==="laney"?"Peralta Shuttle stop on Fallon St, by the flagpole":SHUTTLE[B].stop;
+  const lc=s=>s.charAt(0).toLowerCase()+s.slice(1), stopA=A==="laney"?"the Peralta Shuttle stop on Fallon St, by the flagpole":lc(SHUTTLE[A].stop), stopB=B==="laney"?"the Peralta Shuttle stop on Fallon St, by the flagpole":lc(SHUTTLE[B].stop);
   const rows=xcRides(A,B), R=xcRunning(), two=A!=="laney"&&B!=="laney";
   const nxt=R.now!=null?rows.find(r=>xcT(r[0])>=R.now):null;
   const head=two?`<tr><th>Leave ${CAMPUS[A].sh}</th><th>At Laney</th><th>Leave Laney</th><th>Get to ${CAMPUS[B].sh}</th></tr>`:`<tr><th>Leave ${CAMPUS[A].sh}</th><th>Get to ${CAMPUS[B].sh}</th></tr>`;
-  const tbl=`<div class="sched"><table>${head}${rows.map(r=>`<tr${nxt===r?' style="font-weight:700"':""}>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  const tbl=`<details class="xctimes"><summary style="cursor:pointer;color:var(--accent,#1f5c3a);font-weight:600;margin:6px 0">All shuttle times</summary><div class="sched"><table>${head}${rows.map(r=>`<tr${nxt===r?' style="font-weight:700"':""}>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table></div></details>`;
   const ride=`<p class="wk2" style="margin:6px 0 0"><b>Get on at:</b> ${stopA}.</p>${two?`<p class="wk2"><b>At Laney:</b> get off at the Peralta Shuttle stop on Fallon St and wait there for the shuttle to ${xcCampName(B)}. This app shows one Peralta Shuttle stop at Laney, so it's probably the same stop (not confirmed; ask the driver).</p>`:""}<p class="wk2"><b>Get off at:</b> ${stopB}.</p><p class="wk2"><b>Who can ride:</b> current Peralta students. Show your Peralta student ID to the driver.</p>
     <p class="wk2">${R.no?`<b>${R.no}</b>`:nxt?`<b>Next shuttle:</b> ${nxt[0]} from ${CAMPUS[A].sh}${two?`, then ${nxt[2]} from Laney`:""}. You'd get to ${CAMPUS[B].sh} about ${nxt[nxt.length-1]}.`:`<b>No more shuttles today.</b> The last one has left.`}</p>
     <p class="wk2">Fall 2026 times from peralta.edu/shuttle. Spring 2027 times aren't posted yet (checked Dec 23, 2026). Arrival times are estimates from the ride times Peralta lists. Monday – Thursday, while classes are in session.</p>${tbl}`;
@@ -3651,7 +3651,7 @@ function xcHtml(){ const A=XC.a||fromC, cs=Object.keys(CAMPUS), B=XC.b&&XC.b!==A
    <h3 style="margin:12px 0 0;font-size:1.05em">3. At ${CAMPUS[B].sh}: walk from the shuttle stop</h3>${ol(l3)}
    <p class="wk2" style="margin-top:8px">The walking steps may use stairs. For a step-free route, use each college's own directions. The maps for College of Alameda, Berkeley City College and Merritt are still being checked, so the walking steps there are estimates.</p></div>`;
   return h; }
-function renderXcamp(){ const el=document.getElementById("xcamp"); if(!el) return; if(!XC.a) XC.a=fromC; el.innerHTML=xcHtml(); try{ linkTextIn&&0; }catch(e){}
+function renderXcamp(){ const el=document.getElementById("xcamp"); if(!el) return; if(/github\.io$/.test(location.hostname)&&!/xc=1/.test(location.search)){ el.style.display="none"; return; } if(!XC.a) XC.a=fromC; el.innerHTML=xcHtml(); try{ linkTextIn&&0; }catch(e){}
   el.querySelectorAll("[data-xca]").forEach(b=>b.addEventListener("click",()=>{ XC.a=b.dataset.xca; XC.af=""; XC.ar=""; if(XC.b===XC.a){ XC.b=""; XC.bt=""; XC.br=""; } renderXcamp(); }));
   el.querySelectorAll("[data-xcb]").forEach(b=>b.addEventListener("click",()=>{ XC.b=b.dataset.xcb; XC.bt=""; XC.br=""; renderXcamp(); }));
   const f=el.querySelector("#xcFrom"), t=el.querySelector("#xcTo"), fr=el.querySelector("#xcFromR"), tr=el.querySelector("#xcToR");
