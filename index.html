@@ -563,6 +563,12 @@
     <div id="mpBody"></div>
   </div>
 
+  <div class="card" id="myNotes" hidden>
+    <h2 id="mnTitle">📜 My notes</h2>
+    <p class="qhint" style="margin:0 0 8px">Only on this phone. This section shows up only where you've added your own notes. It isn't part of the app other people get.</p>
+    <div id="mnBody"></div>
+  </div>
+
   <div class="card" id="share">
     <h2>Share these walking directions</h2>
     <p>Show this QR code to someone. They scan it with their phone camera and this directions page opens on their phone.</p>
@@ -6297,7 +6303,7 @@ function render(){ const el=document.getElementById("mpBody"); if(!el) return; i
   ${list.map(([p,i])=>rowHtml(p,i)).join("")}${q&&!list.length?`<p class="qhint">None of your places match “${esc(mpQ)}”.</p>`:""}
   ${mpEdit===-2?formHtml(null,-1):`<div class="btns"><button type="button" class="btn" id="mpAdd">+ Add a place</button></div>`}
   <details class="sdet" style="margin-top:10px"><summary>Keep a backup of my list</summary>
-   <p class="qhint" style="margin:6px 0">Clearing Safari's history or website data erases this list. To keep a copy, tap “Copy my list” and paste it into Notes. To bring it back, paste it in the box and tap “Bring back my list”.</p>
+   <p class="qhint" style="margin:6px 0">Clearing Safari's history or website data erases this list and any private notes. To keep a copy, tap “Copy my list” and paste it into Notes. To bring it back, paste it in the box and tap “Bring back my list”. A private notes copy goes in the same box.</p>
    <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost" id="mpCopy">Copy my list</button></div>
    <textarea class="sin" id="mpPaste" rows="3" placeholder="Paste a copied list here" style="width:100%;box-sizing:border-box;margin:8px 0"></textarea>
    <div class="btns"><button type="button" class="btn ghost" id="mpRestore">Bring back my list</button></div></details>`;
@@ -6329,9 +6335,12 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
       ()=>{ mpMsg="Your location isn't available. Check that Location Services is on for Safari."; render(); },{enableHighAccuracy:true,timeout:15000,maximumAge:60000}); return; }
   if(t.id==="mpCopy"){ const txt=JSON.stringify(MP); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{ mpMsg="Copied. Paste it into Notes to keep it safe."; render(); },()=>{ const a=document.getElementById("mpPaste"); if(a){ a.value=txt; a.select(); } mpMsg="Couldn't copy by itself. Your list is in the box below: select it and copy."; }); return; }
   if(t.id==="mpRestore"){ const a=document.getElementById("mpPaste"); let v; try{ v=JSON.parse(a.value); }catch(e){ v=null; }
-    if(!Array.isArray(v)||!v.every(x=>x&&typeof x.a==="string")){ mpMsg="That doesn't look like a copied list from My places."; render(); return; }
+    let noteMsg="";
+    if(v&&!Array.isArray(v)&&typeof v==="object"){ if(v.notes&&window.mnImport) noteMsg=window.mnImport(v.notes); v=Array.isArray(v.places)?v.places:(noteMsg?[]:null); }
+    if(Array.isArray(v)&&!v.length&&noteMsg){ mpMsg=noteMsg; render(); return; }
+    if(!Array.isArray(v)||!v.every(x=>x&&typeof x.a==="string")){ mpMsg="That doesn't look like a copied list from My places or My notes."; render(); return; }
     const add=v.filter(x=>!MP.some(y=>y.a===x.a&&y.n===x.n)).map(x=>({n:String(x.n||""),a:x.a,t:String(x.t||""),ll:Array.isArray(x.ll)&&x.ll.length===2?x.ll.map(Number):undefined,f:x.f}));
-    MP=MP.concat(add); save(); mpMsg=add.length?"Brought back "+add.length+(add.length===1?" place.":" places."):"Those places are already in your list."; render(); return; }
+    MP=MP.concat(add); save(); mpMsg=(add.length?"Brought back "+add.length+(add.length===1?" place.":" places."):"Those places are already in your list.")+(noteMsg?" "+noteMsg:""); render(); return; }
 });
 document.addEventListener("submit",e=>{ const f=e.target.closest&&e.target.closest("#myPlaces form.mpform"); if(!f) return; e.preventDefault();
   const i=+f.dataset.mpi, n=f.n.value.trim(), a=f.a.value.trim(), t=f.t.value.trim(); if(!a) return;
@@ -6341,5 +6350,33 @@ load(); if(document.readyState==="loading") document.addEventListener("DOMConten
 })();
 </script>
 
+<script>
+/* My notes: private notes saved only in this phone's browser storage (localStorage "laney_mynotes"). The section stays hidden unless notes were added here. Nothing about the notes is in the app's code. */
+(function(){
+const KEY="laney_mynotes";
+let MN=null, mnMsg="";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||"null"); MN=v&&Array.isArray(v.sections)?v:null; }catch(e){ MN=null; } }
+function save(){ try{ if(MN) localStorage.setItem(KEY,JSON.stringify(MN)); else localStorage.removeItem(KEY); return true; }catch(e){ mnMsg="This phone wouldn't save the notes (private browsing can block saving)."; return false; } }
+function para(t){ return String(t||"").split(/\n{2,}/).map(p=>`<p style="margin:0 0 8px">${esc(p).replace(/\n/g,"<br>")}</p>`).join(""); }
+function placeBtn(p){ const d=p.ll?p.ll.join(","):p.a; return `<div style="margin:0 0 8px;padding:8px 10px;border:1px solid #cfe0d4;border-radius:10px;background:#fff"><div style="font-weight:700">${esc(p.n||p.a)}</div><div class="qhint" style="margin:2px 0 6px">${esc(p.a)}</div><a class="btn" href="${gmapsHref(d)}" target="_blank" rel="noopener">Walk here</a></div>`; }
+function render(){ const card=document.getElementById("myNotes"), el=document.getElementById("mnBody"); if(!card||!el) return;
+  if(!MN){ card.hidden=true; el.innerHTML=""; return; }
+  card.hidden=false; const tt=document.getElementById("mnTitle"); if(tt) tt.textContent="📜 "+(MN.title||"My notes");
+  el.innerHTML=`${MN.intro?para(MN.intro):""}${mnMsg?`<p class="qhint" role="status" style="color:var(--ink)">${esc(mnMsg)}</p>`:""}
+  ${MN.sections.map((s,i)=>`<details class="sdet" style="margin:0 0 8px;padding:8px 10px;border:1px solid #cfe0d4;border-radius:12px;background:#fff"><summary>${esc(s.h)}</summary><div style="margin-top:8px">${para(s.t)}${Array.isArray(s.places)&&s.places.length?`<div class="qhint" style="margin:6px 0 4px"><b>Places</b></div>`+s.places.map(placeBtn).join(""):""}${s.src?`<p class="qhint" style="margin:6px 0 0"><b>Sources:</b> ${esc(s.src)}</p>`:""}</div></details>`).join("")}
+  ${MN.updated?`<p class="qhint">Last updated ${esc(MN.updated)}.</p>`:""}
+  <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost" id="mnCopy">Copy my notes</button><button type="button" class="btn ghost" id="mnRemove">Remove from this phone</button></div>
+  <p class="qhint" style="margin:6px 0 0">To keep a copy, tap “Copy my notes” and paste it into Notes. To bring them back, paste the copy into “Keep a backup of my list” under My places.</p>`; }
+window.mnImport=function(n){ if(!n||!Array.isArray(n.sections)||!n.sections.every(s=>s&&typeof s.h==="string")) return "";
+  MN={title:String(n.title||"My notes"),intro:String(n.intro||""),updated:String(n.updated||""),sections:n.sections.map(s=>({h:String(s.h),t:String(s.t||""),src:String(s.src||""),places:Array.isArray(s.places)?s.places.filter(p=>p&&typeof p.a==="string").map(p=>({n:String(p.n||""),a:p.a,ll:Array.isArray(p.ll)&&p.ll.length===2?p.ll.map(Number):undefined})):[]}))};
+  mnMsg=""; save(); render(); return "Added your notes (“"+MN.title+"”, "+MN.sections.length+" sections) below My places."; };
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#myNotes button"); if(!t) return;
+  if(t.id==="mnCopy"){ const txt=JSON.stringify({notes:MN}); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{ mnMsg="Copied. Paste it into Notes to keep it safe."; render(); },()=>{ mnMsg="Couldn't copy by itself on this phone."; render(); }); return; }
+  if(t.id==="mnRemove"){ if(confirm("Remove “"+(MN&&MN.title||"My notes")+"” from this phone? This can't be undone unless you kept a copy.")){ MN=null; save(); render(); } return; }
+});
+load(); if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",render); else render();
+})();
+</script>
 </body>
 </html>
