@@ -1989,7 +1989,7 @@ function longCard(c){
     ${viaAla(c.pl)&&alaBest(c.pl).way==="tube"?`<p class="wk2">🚶 This walk goes through the Posey Tube to Alameda. ${WS_OUT?"The free water shuttle is suspended right now (see Bus, BART, shuttle, water).":`Or take the free water shuttle from Jack London Square: about ${alaShuttle(c.pl)?alaShuttle(c.pl).min:"?"} minutes each way with the ride.`} <a href="#" data-showpl="Posey Tube (Alameda portal)">About the Posey Tube</a>.</p>`:""}${viaAla(c.pl)&&alaBest(c.pl).way!=="tube"?`${WS_OUT?`<div class="app wsout">${WS_TXT}</div>`:""}<p class="wk2">🛥️ This trip uses the free water shuttle: walk to Jack London Square, ride about ${SH_RIDE} minutes, then walk from the Alameda dock. The times don\'t count the wait for the boat. <a href="#" data-showpl="Free water shuttle to Alameda">See the shuttle\'s days and hours</a>.</p>`:""}${c.pl.d?`<p class="wk2"><b>What it is:</b> ${c.pl.d}</p>`:""}<p class="wk2"><b>Where:</b> ${wOf(c.pl)}</p>${c.pl.h?`<p class="wk2"><b>Days and hours:</b><br>${c.pl.h.join("<br>")}</p>`:""}
     ${bgHtml(c.pl)}
     <p class="wk2">The times are just a guide, and hours can change, so check before you go.</p>
-    <div class="btns"><button type="button" class="btn" data-maps="${c.pl.off}" data-label="${c.n}">Open in Maps</button></div></div>`;
+    ${rtMapFor(c.pl)}<div class="btns"><button type="button" class="btn" data-maps="${c.pl.off}" data-label="${c.n}">📍 Walk it with GPS</button></div><p class="qhint" style="margin:4px 0 0">Opens Google Maps or Apple Maps. Your phone shows a blue dot that moves as you walk.</p></div>`;
   const lines=[`about ${c.w} min ${viaAla(c.pl)?(alaBest(c.pl).way==="tube"?"walk there, through the Posey Tube":"to get there, with the shuttle ride"):"walk there"}${plMi(c.pl)!=null?` (${miTxt(plMi(c.pl))}${viaAla(c.pl)?" of walking":""})`:""}`,`allow about ${hm2(c.look)} to look around`];
   const MEALAT={near:"Town Fare Cafe",lake:"Lake Chalet"};
   if(walkMeal){ const f=fromC==="laney"&&MEALAT[c.a]&&FOOD.find(x=>x.n.startsWith(MEALAT[c.a])), m=mealNear(c.pl);
@@ -2002,7 +2002,7 @@ function longCard(c){
     ${bgHtml(c.pl)}
     ${c.more?`<p class="wk2">Still have time? <a href="#" data-showpl="${c.more}"><b>${c.more}</b></a> is close by.</p>`:""}
     <p class="wk2">Stay longer or move faster, it's up to you. The times are just a guide, and hours can change, so check before you go.</p>
-    <div class="btns"><button type="button" class="btn" data-maps="${c.pl.off}" data-label="${c.n}">Open in Maps</button></div></div>`;
+    ${rtMapFor(c.pl)}<div class="btns"><button type="button" class="btn" data-maps="${c.pl.off}" data-label="${c.n}">📍 Walk it with GPS</button></div><p class="qhint" style="margin:4px 0 0">Opens Google Maps or Apple Maps. Your phone shows a blue dot that moves as you walk.</p></div>`;
 }
 /* Other campuses: short walks on campus, timed with this app's campus map (round trip from the shuttle stop, or from where you picked in the walking directions). */
 function pickCampusWalk(){ const c=fromC; if(c==="laney") return null; const T=walkTime, W=WALK_TIMES.find(x=>x[0]===T); if(!W) return null; const [,lo,hi]=W; let cands=[], startName="";
@@ -3481,6 +3481,25 @@ function ucLeafLoad(){ if(window.L&&window.L.map) return Promise.resolve(); if(u
   ucLeaf=new Promise((ok,no)=>{ const c=document.createElement("link"); c.rel="stylesheet"; c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(c);
     const j=document.createElement("script"); j.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; j.onload=()=>ok(); j.onerror=()=>{ ucLeaf=null; no(); }; document.head.appendChild(j); setTimeout(()=>{ if(!(window.L&&window.L.map)){ ucLeaf=null; no(); } },12000); });
   return ucLeaf; }
+// Street map for off-campus walks: the walking route from the campus to the place, on OpenStreetMap. Fetched only when the card shows.
+const LANEY_LL=[37.79425,-122.26079];
+function rtStart(){ return fromC==="laney"?LANEY_LL:(CAMP_LL[fromC]||LANEY_LL); }
+function rtMapFor(pl){ if(!pl||!pl.ll) return ""; if(viaAla(pl)&&alaBest(pl).way!=="tube") return ""; const st=rtStart(), esc=t=>String(t).replace(/"/g,"&quot;");
+  return `<div class="rtmap" data-rt="${st.join(",")}|${pl.ll.join(",")}|${esc(fromName())}|${esc(pl.n.replace(/\s*\(.*\)$/,"").split(", ")[0])}" style="height:300px;max-height:55vh;margin-top:8px;border:1px solid #d6ddd5;border-radius:10px;overflow:hidden;background:#eef3ec"></div><p class="qhint rtnote" style="margin:4px 0 0">Loading the street map…</p>`; }
+const rtCache={};
+function rtMapScan(){ document.querySelectorAll(".rtmap:not([data-done])").forEach(box=>{ box.dataset.done="1"; const [a,b,fn,tn]=box.dataset.rt.split("|"), f=a.split(",").map(Number), t=b.split(",").map(Number), note=box.nextElementSibling;
+  const fail=()=>{ box.remove(); if(note&&note.classList.contains("rtnote")) note.textContent="The street map couldn't load here. Tap “Walk it with GPS” to see the walk on a map."; };
+  const key=a+"|"+b; const got=rtCache[key]?Promise.resolve(rtCache[key]):fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${f[1]},${f[0]};${t[1]},${t[0]}?overview=full&geometries=geojson`).then(r=>r.json()).then(d=>{ if(!d||!d.routes||!d.routes[0]) throw 0; rtCache[key]=d.routes[0]; return d.routes[0]; });
+  Promise.all([got,ucLeafLoad()]).then(([r])=>{ if(!box.isConnected) return; const L=window.L, pts=r.geometry.coordinates.map(c=>[c[1],c[0]]);
+    const m=L.map(box,{scrollWheelZoom:false}); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(m);
+    L.polyline(pts,{color:"#d6336c",weight:6,opacity:.9}).addTo(m);
+    const dash=(x,y)=>{ if(ucDist(x,y)>8) L.polyline([x,y],{color:"#d6336c",weight:4,dashArray:"4 6"}).addTo(m); }; dash(f,pts[0]); dash(pts[pts.length-1],t);
+    L.circleMarker(f,{radius:9,color:"#1d5a3a",weight:4,fillColor:"#fff",fillOpacity:1}).bindTooltip("Start: "+fn,{permanent:true,direction:"top",offset:[0,-10],className:"uctip uctipb"}).addTo(m);
+    L.circleMarker(t,{radius:9,color:"#fff",weight:3,fillColor:"#1d5a3a",fillOpacity:1}).bindTooltip(tn,{permanent:true,direction:"bottom",offset:[0,10],className:"uctip uctipb"}).addTo(m);
+    m.fitBounds(L.latLngBounds(pts.concat([f,t])),{paddingTopLeft:[40,40],paddingBottomRight:[40,40],maxZoom:18});
+    if(note) note.textContent="Pink line: the way to walk. Open circle: start. Solid circle: where you're going. Pinch to zoom. Route and map from OpenStreetMap (© OpenStreetMap contributors). The walk time above is this app's estimate, so the map's route may differ a little.";
+  }).catch(fail); }); }
+new MutationObserver(()=>{ if(document.querySelector(".rtmap:not([data-done])")) setTimeout(rtMapScan,50); }).observe(document.body||document.documentElement,{childList:true,subtree:true});
 function ucMapInit(el){ const box=el.querySelector("#ucMapBox"); if(!box||!window._ucLast) return; const {r,f,t}=window._ucLast;
   const fall=()=>{ const fb=el.querySelector("#ucSvgFallback"), n=el.querySelector("#ucMapNote"); box.remove(); if(n) n.remove(); if(fb) fb.hidden=false; };
   ucLeafLoad().then(()=>{ if(!box.isConnected) return; const L=window.L, pts=r.geometry.coordinates.map(c=>[c[1],c[0]]);
