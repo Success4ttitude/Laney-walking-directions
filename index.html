@@ -557,6 +557,12 @@
     <span><b>Add to Home Screen</b><small>Open these directions like an app, with one tap</small></span>
   </button>
 
+  <div class="card" id="myPlaces">
+    <h2>📍 My places</h2>
+    <p class="qhint" style="margin:0 0 8px">Your own list of addresses, with walking directions from wherever you are. <b>It's saved only on this phone.</b> Nobody else can see it, and it isn't part of the app that other people get.</p>
+    <div id="mpBody"></div>
+  </div>
+
   <div class="card" id="share">
     <h2>Share these walking directions</h2>
     <p>Show this QR code to someone. They scan it with their phone camera and this directions page opens on their phone.</p>
@@ -6245,5 +6251,95 @@ function linkIcons(root){
   b.addEventListener("click",()=>{ window.scrollTo({top:target(),behavior:"smooth"}); });
 })();
 </script>
+<script>
+/* My places: a private list kept only in this phone's browser storage (localStorage "laney_myplaces"). Nothing is sent anywhere unless the person taps "Find it on the map" (OpenStreetMap search) or "Walk here" (Google Maps). */
+(function(){
+const KEY="laney_myplaces";
+let MP=[], mpEdit=-1, mpQ="", mpMe=null, mpMsg="", mpMap=null;
+function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||"[]"); MP=Array.isArray(v)?v:[]; }catch(e){ MP=[]; } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(MP)); return true; }catch(e){ mpMsg="This phone wouldn't save the list (private browsing can block saving). Your change shows now but may be gone next time."; return false; } }
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function dist(a,b){ const R=6371000,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+function farTxt(m){ const mi=m/1609.34; return (mi<0.1?"less than 0.1 mile":mi.toFixed(1)+" miles")+" away in a straight line"; }
+function walkHref(p){ return gmapsHref(p.ll?p.ll.join(","):p.a); }
+function rowHtml(p,i){
+  if(mpEdit===i) return formHtml(p,i);
+  const far=mpMe&&p.ll?`<span class="wl">${farTxt(dist(mpMe,p.ll))}</span>`:"";
+  return `<div class="plcard mpc" data-mpi="${i}" style="padding:10px 12px;margin:0 0 8px;border:1px solid #cfe0d4;border-radius:12px;background:#fff">
+  <div style="font-weight:700">${esc(p.n||p.a)}</div>
+  <div class="qhint" style="margin:2px 0 4px">${esc(p.a)}${p.ll?"":" · not on the map yet"}</div>
+  ${p.t?`<div style="margin:0 0 6px;white-space:pre-wrap">${esc(p.t)}</div>`:""}${far?`<div class="qhint" style="margin:0 0 6px">${far}</div>`:""}
+  <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap">
+   <a class="btn" href="${walkHref(p)}" target="_blank" rel="noopener">Walk here</a>
+   ${p.ll?`<button type="button" class="btn ghost" data-mpmap="${i}">Show on map</button>`:`<button type="button" class="btn ghost" data-mpgeo="${i}">Find it on the map</button>`}
+   <button type="button" class="btn ghost" data-mped="${i}">Change</button>
+   <button type="button" class="btn ghost" data-mpdel="${i}">Remove</button>
+  </div></div>`; }
+function formHtml(p,i){ p=p||{}; const add=i<0;
+  return `<form class="mpform" data-mpi="${i}" style="padding:10px 12px;margin:0 0 8px;border:1px solid #cfe0d4;border-radius:12px;background:#fff">
+  <div style="font-weight:700;margin-bottom:6px">${add?"Add a place":"Change this place"}</div>
+  <label class="qhint" style="display:block;margin:0 0 2px">Name (anything you like)</label>
+  <input class="sin" name="n" value="${esc(p.n)}" placeholder="e.g. My favorite bakery" style="width:100%;box-sizing:border-box;margin-bottom:8px">
+  <label class="qhint" style="display:block;margin:0 0 2px">Address, with city and ZIP</label>
+  <input class="sin" name="a" value="${esc(p.a)}" placeholder="e.g. 1234 Main St, Oakland 94610" required style="width:100%;box-sizing:border-box;margin-bottom:8px">
+  <label class="qhint" style="display:block;margin:0 0 2px">Your note (optional)</label>
+  <textarea class="sin" name="t" rows="3" style="width:100%;box-sizing:border-box;margin-bottom:8px">${esc(p.t)}</textarea>
+  <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-mpcancel="1">Cancel</button></div>
+  <p class="qhint" style="margin:6px 0 0">Saving keeps it on this phone only. To put it on the map, tap “Find it on the map” afterward. That sends just the address to OpenStreetMap's search.</p></form>`; }
+function render(){ const el=document.getElementById("mpBody"); if(!el) return; if(mpMap){ try{ mpMap.remove(); }catch(e){} mpMap=null; }
+  const q=mpQ.trim().toLowerCase();
+  let list=MP.map((p,i)=>[p,i]).filter(([p])=>!q||[p.n,p.a,p.t].join(" ").toLowerCase().includes(q));
+  if(mpMe) list.sort((x,y)=>(x[0].ll?dist(mpMe,x[0].ll):1e12)-(y[0].ll?dist(mpMe,y[0].ll):1e12));
+  el.innerHTML=`${MP.length?`<div class="plsearch"><input class="sin" id="mpQ" type="search" placeholder="Search my places" value="${esc(mpQ)}" aria-label="Search my places"></div>
+   <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px"><button type="button" class="btn ghost" id="mpNear">${mpMe?"Update: closest to me first":"Closest to me first"}</button></div>`:`<p style="margin:0 0 8px">No places yet.</p>`}
+  ${mpMsg?`<p class="qhint" style="margin:0 0 8px;color:var(--ink)" role="status">${esc(mpMsg)}</p>`:""}
+  <div id="mpMapBox" hidden style="height:300px;max-height:55vh;margin:0 0 8px;border:1px solid #d6ddd5;border-radius:10px;overflow:hidden;background:#eef3ec"></div>
+  ${list.map(([p,i])=>rowHtml(p,i)).join("")}${q&&!list.length?`<p class="qhint">None of your places match “${esc(mpQ)}”.</p>`:""}
+  ${mpEdit===-2?formHtml(null,-1):`<div class="btns"><button type="button" class="btn" id="mpAdd">+ Add a place</button></div>`}
+  <details class="sdet" style="margin-top:10px"><summary>Keep a backup of my list</summary>
+   <p class="qhint" style="margin:6px 0">Clearing Safari's history or website data erases this list. To keep a copy, tap “Copy my list” and paste it into Notes. To bring it back, paste it in the box and tap “Bring back my list”.</p>
+   <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost" id="mpCopy">Copy my list</button></div>
+   <textarea class="sin" id="mpPaste" rows="3" placeholder="Paste a copied list here" style="width:100%;box-sizing:border-box;margin:8px 0"></textarea>
+   <div class="btns"><button type="button" class="btn ghost" id="mpRestore">Bring back my list</button></div></details>`;
+  const qi=document.getElementById("mpQ"); if(qi) qi.addEventListener("input",()=>{ mpQ=qi.value; const pos=qi.selectionStart; render(); const n=document.getElementById("mpQ"); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } });
+}
+function geocode(i){ const p=MP[i]; if(!p) return; mpMsg="Looking for “"+p.a+"” on the map…"; render();
+  fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q="+encodeURIComponent(p.a)).then(r=>r.json()).then(d=>{
+    if(!d||!d[0]){ mpMsg="OpenStreetMap couldn't find that address. Check the spelling, city and ZIP, then try again."; render(); return; }
+    p.ll=[+(+d[0].lat).toFixed(6),+(+d[0].lon).toFixed(6)]; p.f=String(d[0].display_name||"").split(", ").slice(0,4).join(", "); save();
+    mpMsg="Found it: "+p.f+". If that's the wrong spot, tap Change and add more of the address."; render(); showMap(i); })
+  .catch(()=>{ mpMsg="The map search didn't answer. Check your connection and try again."; render(); }); }
+function showMap(i){ const p=MP[i], box=document.getElementById("mpMapBox"); if(!p||!p.ll||!box) return; box.hidden=false; box.scrollIntoView({block:"nearest",behavior:"smooth"});
+  ucLeafLoad().then(()=>{ if(!box.isConnected) return; const L=window.L; if(mpMap){ try{ mpMap.remove(); }catch(e){} }
+    mpMap=L.map(box,{scrollWheelZoom:false,tap:true}); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(mpMap);
+    L.circleMarker(p.ll,{radius:10,color:"#fff",weight:3,fillColor:"#d6336c",fillOpacity:1}).bindTooltip(esc(p.n||p.a),{permanent:true,direction:"top",offset:[0,-10],className:"uctip uctipb"}).addTo(mpMap);
+    const pts=[p.ll]; if(mpMe){ L.circleMarker(mpMe,{radius:8,color:"#1d5a3a",weight:4,fillColor:"#fff",fillOpacity:1}).bindTooltip("You",{permanent:true,direction:"bottom",offset:[0,10],className:"uctip uctipb"}).addTo(mpMap); pts.push(mpMe); }
+    if(pts.length>1&&dist(pts[0],pts[1])<20000) mpMap.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:18}); else mpMap.setView(p.ll,17);
+  }).catch(()=>{ box.hidden=true; mpMsg="The map couldn't load here. “Walk here” still opens directions."; render(); }); }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#myPlaces button, #myPlaces [data-mpmap]"); if(!t) return;
+  if(t.id==="mpAdd"){ mpEdit=-2; mpMsg=""; render(); const f=document.querySelector("#myPlaces form input[name=n]"); if(f) f.focus(); return; }
+  if(t.dataset.mpcancel){ mpEdit=-1; render(); return; }
+  if(t.dataset.mped!=null){ mpEdit=+t.dataset.mped; mpMsg=""; render(); return; }
+  if(t.dataset.mpdel!=null){ const i=+t.dataset.mpdel, p=MP[i]; if(p&&confirm("Remove “"+(p.n||p.a)+"” from My places? This can't be undone unless you kept a backup.")){ MP.splice(i,1); save(); mpMsg="Removed."; render(); } return; }
+  if(t.dataset.mpgeo!=null){ geocode(+t.dataset.mpgeo); return; }
+  if(t.dataset.mpmap!=null){ showMap(+t.dataset.mpmap); return; }
+  if(t.id==="mpNear"){ if(!navigator.geolocation){ mpMsg="This phone isn't sharing where you are, so the list can't be sorted by distance."; render(); return; }
+    mpMsg="Finding where you are…"; render();
+    navigator.geolocation.getCurrentPosition(pos=>{ mpMe=[pos.coords.latitude,pos.coords.longitude]; mpMsg="Sorted with the closest first. Distances are straight-line, so the walk is longer."; render(); },
+      ()=>{ mpMsg="Your location isn't available. Check that Location Services is on for Safari."; render(); },{enableHighAccuracy:true,timeout:15000,maximumAge:60000}); return; }
+  if(t.id==="mpCopy"){ const txt=JSON.stringify(MP); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{ mpMsg="Copied. Paste it into Notes to keep it safe."; render(); },()=>{ const a=document.getElementById("mpPaste"); if(a){ a.value=txt; a.select(); } mpMsg="Couldn't copy by itself. Your list is in the box below: select it and copy."; }); return; }
+  if(t.id==="mpRestore"){ const a=document.getElementById("mpPaste"); let v; try{ v=JSON.parse(a.value); }catch(e){ v=null; }
+    if(!Array.isArray(v)||!v.every(x=>x&&typeof x.a==="string")){ mpMsg="That doesn't look like a copied list from My places."; render(); return; }
+    const add=v.filter(x=>!MP.some(y=>y.a===x.a&&y.n===x.n)).map(x=>({n:String(x.n||""),a:x.a,t:String(x.t||""),ll:Array.isArray(x.ll)&&x.ll.length===2?x.ll.map(Number):undefined,f:x.f}));
+    MP=MP.concat(add); save(); mpMsg=add.length?"Brought back "+add.length+(add.length===1?" place.":" places."):"Those places are already in your list."; render(); return; }
+});
+document.addEventListener("submit",e=>{ const f=e.target.closest&&e.target.closest("#myPlaces form.mpform"); if(!f) return; e.preventDefault();
+  const i=+f.dataset.mpi, n=f.n.value.trim(), a=f.a.value.trim(), t=f.t.value.trim(); if(!a) return;
+  if(i<0){ MP.push({n,a,t}); } else { const o=MP[i]; MP[i]={n,a,t,ll:o.a===a?o.ll:undefined,f:o.a===a?o.f:undefined}; }
+  mpEdit=-1; mpMsg=save()?"Saved on this phone.":mpMsg; render(); });
+load(); if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",render); else render();
+})();
+</script>
+
 </body>
 </html>
