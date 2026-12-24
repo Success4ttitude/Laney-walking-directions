@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="882" viewBox="0 0 760 882" font-family="Helvetica,Arial,sans-serif">
-<rect width="760" height="882" fill="#f7f5ef"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="908" viewBox="0 0 760 908" font-family="Helvetica,Arial,sans-serif">
+<rect width="760" height="908" fill="#f7f5ef"/>
 <text x="20" y="34" font-size="22" font-weight="700" fill="#1e3d2a">Streetcar lines near Laney, 1876–1896</text>
 <path d="M341.9,554.8 L336.8,496.2 L352.2,424.6 L374.9,389.4 L408.8,407.6 L429.4,433.7 L473.6,402.4 L511.7,389.4 L518.9,415.4 L488.0,454.5 L529.1,476.6 L514.7,511.8 L439.7,535.2 L374.9,563.9Z" fill="#cfe3ef" stroke="#9cc2d8"/>
 <text x="406" y="496" font-size="14" fill="#2c5d7a" text-anchor="middle">Lake</text><text x="406" y="512" font-size="14" fill="#2c5d7a" text-anchor="middle">Merritt</text>
@@ -12,6 +12,7 @@
 <path d="M429.4,200.6 L498.3,194.1 L572.3,199.3" fill="none" stroke="#6b4c9a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,5"/>
 <path d="M642.3,209.7 L572.3,199.3 L539.4,225.4 L514.7,246.2 L477.7,281.3 L400.6,326.9 L354.3,371.2 L321.4,411.5 L274.1,470.1 L256.6,483.1" fill="none" stroke="#111" stroke-width="3" stroke-dasharray="1,6" stroke-linecap="round" transform="translate(-7,-5)"/>
 <path d="M256.6,483.1 L290.5,385.5 L341.9,381.6 L354.3,371.2 L400.6,326.9 L477.7,281.3 L514.7,246.2 L539.4,225.4 L572.3,199.3 L626.9,194.1" fill="none" stroke="#e67e00" stroke-width="3" stroke-dasharray="8,5" stroke-linecap="round" transform="translate(7,6)"/>
+<path d="M256.6,483.1 L290.5,385.5 L341.9,381.6 L405.7,388.1 L488.0,386.8 L524.0,372.5 L560.0,339.9 L570.3,311.3 L539.4,274.8 L514.7,246.2 L467.4,222.7 L436.6,209.7 L429.4,200.6 L364.6,194.1" fill="none" stroke="#0a8f8f" stroke-width="3" stroke-dasharray="10,4,2,4" stroke-linecap="round" transform="translate(0,6)"/>
 <rect x="300.0" y="576.4" width="14" height="14" fill="#2e7d32"/><text x="318.0" y="588.4" font-size="13" font-weight="700" fill="#2e7d32">Laney College (today)</text>
 <circle cx="354.3" cy="371.2" r="7" fill="#c0392b" stroke="#c0392b" stroke-width="2"/>
 <text x="366.3" y="389.2" font-size="13" fill="#c0392b" text-anchor="start" font-weight="700">Powerhouse, 24th &amp; Harrison</text>
@@ -45,7 +46,7 @@
 <text x="426" y="314" font-size="12" fill="#c0392b" transform="rotate(-38 426 314)">Oakland Ave</text>
 <text x="295" y="314" font-size="12" fill="#1f5fa8" transform="rotate(-70 295 314)">Piedmont Ave</text>
 <text x="262" y="438" font-size="12" fill="#c0392b" transform="rotate(-60 262 438)">Broadway</text>
-<rect x="16" y="628" width="728" height="244" fill="#fff" stroke="#ccc" rx="8"/>
+<rect x="16" y="628" width="728" height="270" fill="#fff" stroke="#ccc" rx="8"/>
 <line x1="30" y1="650" x2="80" y2="650" stroke="#c0392b" stroke-width="6" stroke-linecap="round"/><text x="92" y="655" font-size="15" fill="#222">Piedmont cable line, opened Aug 1, 1890</text>
 <line x1="30" y1="676" x2="80" y2="676" stroke="#c0392b" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,5"/><text x="92" y="681" font-size="15" fill="#222">Sundays: cars coasted downhill to Blair's Park</text>
 <line x1="30" y1="702" x2="80" y2="702" stroke="#1f5fa8" stroke-width="6" stroke-linecap="round"/><text x="92" y="707" font-size="15" fill="#222">Cemetery cable line, opened Aug 3, 1892</text>
@@ -53,6 +54,7 @@
 <line x1="30" y1="754" x2="80" y2="754" stroke="#6b4c9a" stroke-width="3" stroke-linecap="round" stroke-dasharray="2,5"/><text x="92" y="759" font-size="15" fill="#222">Earlier horse car branch through Blair's ranch (to 1890)</text>
 <line x1="30" y1="780" x2="80" y2="780" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-dasharray="1,6"/><text x="92" y="785" font-size="15" fill="#222">Today: AC Transit 33 (Harrison St, Oakland Ave, Highland Ave)</text>
 <line x1="30" y1="806" x2="80" y2="806" stroke="#e67e00" stroke-width="3" stroke-linecap="round" stroke-dasharray="8,5"/><text x="92" y="811" font-size="15" fill="#222">Today: AC Transit 88 (Grand Ave, Harrison St, Oakland Ave)</text>
-<text x="30" y="836" font-size="13" fill="#555">Before 1890, horse cars ran up Broadway and Piedmont Ave to the cemetery.</text>
-<text x="30" y="856" font-size="13" fill="#555">Approximate, not to scale. Drawn by this app from Oakland LocalWiki, Wikipedia, History of Piedmont and AC Transit.</text>
+<line x1="30" y1="832" x2="80" y2="832" stroke="#0a8f8f" stroke-width="3" stroke-linecap="round" stroke-dasharray="10,4,2,4"/><text x="92" y="837" font-size="15" fill="#222">Today: AC Transit 12 (Grand Ave, Linda Ave, Piedmont Ave)</text>
+<text x="30" y="862" font-size="13" fill="#555">Before 1890, horse cars ran up Broadway and Piedmont Ave to the cemetery.</text>
+<text x="30" y="882" font-size="13" fill="#555">Approximate, not to scale. Drawn by this app from Oakland LocalWiki, Wikipedia, History of Piedmont and AC Transit.</text>
 </svg>
