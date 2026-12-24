@@ -557,7 +557,7 @@
     <span><b>Add to Home Screen</b><small>Open these directions like an app, with one tap</small></span>
   </button>
 
-  <div class="card" id="myPlaces">
+  <div class="card" id="myPlaces" hidden>
     <h2>📍 My places</h2>
     <p class="qhint" style="margin:0 0 8px">Your own list of addresses, with walking directions from wherever you are. <b>It's saved only on this phone.</b> Nobody else can see it, and it isn't part of the app that other people get.</p>
     <div id="mpBody"></div>
@@ -6293,7 +6293,7 @@ function formHtml(p,i){ p=p||{}; const add=i<0;
   <textarea class="sin" name="t" rows="3" style="width:100%;box-sizing:border-box;margin-bottom:8px">${esc(p.t)}</textarea>
   <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-mpcancel="1">Cancel</button></div>
   <p class="qhint" style="margin:6px 0 0">Saving keeps it on this phone only. To put it on the map, tap “Find it on the map” afterward. That sends just the address to OpenStreetMap's search.</p></form>`; }
-function render(){ const el=document.getElementById("mpBody"); if(!el) return; if(mpMap){ try{ mpMap.remove(); }catch(e){} mpMap=null; }
+function render(){ const el=document.getElementById("mpBody"); if(!el) return; const card=document.getElementById("myPlaces"); if(card) card.hidden=!(MP.length||hasNotes()); if(mpMap){ try{ mpMap.remove(); }catch(e){} mpMap=null; }
   const q=mpQ.trim().toLowerCase();
   let list=MP.map((p,i)=>[p,i]).filter(([p])=>!q||[p.n,p.a,p.t].join(" ").toLowerCase().includes(q));
   if(mpMe) list.sort((x,y)=>(x[0].ll?dist(mpMe,x[0].ll):1e12)-(y[0].ll?dist(mpMe,y[0].ll):1e12));
