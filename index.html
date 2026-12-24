@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 23, 2026, 10:46 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 23, 2026, 10:53 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2066,8 +2066,8 @@ function longCard(c){
 }
 /* Other campuses: short walks on campus, timed with this app's campus map (round trip from the shuttle stop, or from where you picked in the walking directions). */
 function pickCampusWalk(){ const c=fromC; if(c==="laney") return null; const T=walkTime, W=WALK_TIMES.find(x=>x[0]===T); if(!W) return null; const [,lo,hi]=W; let cands=[], startName="";
-  if(c==="bcc"){ const L=bccPlaces(); const st=L.findIndex(x=>/Main Building entrance/.test(x.n)); startName="the Main Building entrance (2050 Center St)";
-    L.forEach((x,i)=>{ if(i===st||x.b==null) return; const fl=x.f==null?1:x.f, one=(x.b==="W"?BCC_IN.walk.min+1:1)+Math.max(0,Math.abs(fl-1)); cands.push({i,from:st,n:x.n,one,b:x.b,f:fl,x}); }); }
+  if(c==="bcc"){ const L=bccPlaces(); let st=cmSel.from!==""&&L[+cmSel.from]&&L[+cmSel.from].b!=null?+cmSel.from:L.findIndex(x=>/Main Building entrance/.test(x.n)); const S=L[st], sb=S.b||"M", sf=S.f==null?1:S.f; startName=st===L.findIndex(x=>/Main Building entrance/.test(x.n))?"the Main Building entrance (2050 Center St)":S.n.replace(CAMPUS.bcc.sh+" ","");
+    L.forEach((x,i)=>{ if(i===st||x.b==null) return; const fl=x.f==null?1:x.f, one=(x.b!==sb?BCC_IN.walk.min+1:1)+(x.b!==sb?Math.abs(fl-1)+Math.abs(sf-1):Math.abs(fl-sf)); cands.push({i,from:st,n:x.n,one,b:x.b,f:fl,x}); }); }
   else { const m=CMAP[c]; if(!m) return null; const L=cmPlaces(c); let si=cmSel.from!==""?+cmSel.from:L.findIndex(x=>x.k==="SHU"||x.k==="BUS"); if(si<0) si=0; const sk=L[si].k; startName=L[si].n.replace(CAMPUS[c].sh+" ","").replace(/\p{Extended_Pictographic}\uFE0F?/gu,"").replace(/\s+/g," ").trim();
     L.forEach((x,i)=>{ if(i===si||x.k===sk) return; const r=cmPath(m,sk,x.k); if(!r) return; const one=walkMin(r.px*m.ftpx); cands.push({i,from:si,n:x.n,one,k:x.k,x}); }); }
   cands.forEach(o=>{ o.look=5; o.total=2*o.one+o.look; o.key="camp:"+c+":"+o.n; });
@@ -4340,7 +4340,7 @@ function degParse(){ if(degParse.d) return degParse.d; const S={}; let c="", cod
   return degParse.d=Object.values(S).filter(x=>Object.keys(x.by).length).sort((a,b)=>a.name.localeCompare(b.name)); }
 const DEG_ORDER=["laney","coa","bcc","mer"];
 const DEG_KEY=[["AA / AS","Associate in Arts / Associate in Science degree."],["AA-T / AS-T","Associate degree for transfer. It's made for students who plan to transfer to a Cal State (CSU) university in that major."],["CA","Certificate of Achievement."],["CP","Certificate of Proficiency."],["CCy, CP1","Noncredit Certificate of Competency. Noncredit classes are free."],["CP2","Noncredit Certificate of Completion."],["NC, CC, CCt, CCT, CAccom","Peralta's page doesn't explain these codes (not confirmed). Ask Counseling what they mean."]];
-let degQ="", degOpen=false;
+let degQ="", degOpen=false, degView="topic", degC="";
 function degNorm(n){ return n.toLowerCase().replace(/^(liberal arts|esol|digital imaging|video arts level ii|social justice( studies)?): ?/,"$1 ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(); }
 
 const DEG_GROUPS=[{id:"health",ic:"🩺",name:"Health care and helping people",items:[
@@ -4427,18 +4427,23 @@ const DEG_GROUPS=[{id:"health",ic:"🩺",name:"Health care and helping people",i
  {n:"Languages, interpreting and English for speakers of other languages",w:"Learning languages, interpreting between them, and English classes for people whose first language isn't English. Many ESOL certificates are noncredit, which means free.",at:[["laney","Spanish: AA-T<br>Chinese: AA, CA<br>Translation & Interpreting: Spanish: CA<br>Indigenous Languages & Cultures: Mam: CA<br>Spanish for Bilingual/Heritage Speakers: CA<br>Many ESOL levels: CP or CCy"],["coa","ESOL levels: CP, CCy"],["bcc","Spanish: AA-T<br>Spanish Language for Heritage Speakers: AA, CA<br>American Sign Language: AA, CA<br>ESOL levels: CP, NC"],["mer","Bridge to Credit ESOL: CP1"]],src:["Peralta Degrees and Certificates","https://www.peralta.edu/admissions/degrees-certificates"]}
 ]}];
 function degGroupHtml(g,q){ const it=g.items.filter(x=>!q||(x.n+" "+x.w).toLowerCase().includes(q)); if(!it.length) return "";
-  return `<p class="evsemhead">${g.ic} ${g.name}</p>`+it.map(x=>`<div class="qitem"><div class="qi"><b>${x.n}</b><span class="qm"><b class="flab">What it is:</b> ${x.w}</span><span class="qm" style="margin-top:4px"><b class="flab">Where you can get it:</b></span>${x.at.map(([c,a])=>`<span class="qm"><b>${CAMP_IC[c]||"🏫"} ${CAMPUS[c].full}:</b>${/<br>/.test(a)?"<br>":" "}${a}</span>`).join("")}${x.note?`<span class="qm"><i>${x.note}</i></span>`:""}<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(x.src[1])}</span><a href="${x.src[1]}" target="_blank" rel="noopener">${x.src[0]}</a></span></div></div>`).join(""); }
+  return `<p class="evsemhead" id="degg_${g.id}">${g.ic} ${g.name}</p>`+it.map(x=>`<div class="qitem"><div class="qi"><b>${x.n}</b><span class="qm"><b class="flab">What it is:</b> ${x.w}</span><span class="qm" style="margin-top:4px"><b class="flab">Where you can get it:</b></span>${x.at.map(([c,a])=>`<span class="qm"><b>${CAMP_IC[c]||"🏫"} ${CAMPUS[c].full}:</b>${/<br>/.test(a)?"<br>":" "}${a}</span>`).join("")}${x.note?`<span class="qm"><i>${x.note}</i></span>`:""}<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(x.src[1])}</span><a href="${x.src[1]}" target="_blank" rel="noopener">${x.src[0]}</a></span></div></div>`).join(""); }
 function degHtml(){ const D=degParse(), q=degQ.trim().toLowerCase();
   const ic=c=>CAMP_IC[c]||"🏫", nm=c=>c==="laney"?"Laney":CAMPUS[c].sh;
   let h=`<div class="qitem" id="degTop"><div class="qi"><b>🎓 Compare degrees and certificates at all four colleges</b>
   <span class="qm">You can take classes at any of the four Peralta colleges. This shows each subject, which colleges offer it, and what you can earn there.</span>
   <details class="degkey"><summary><b>What the letters mean</b></summary>${DEG_KEY.map(([a,b])=>`<span class="qm"><b>${a}:</b> ${b}</span>`).join("")}</details>
-  <span class="qm" style="margin-top:6px"><label for="degQ" class="evdlab">Search subjects and programs</label><input id="degQ" class="sin" type="search" autocomplete="off" placeholder="Try nursing, business or welding" value="${q.replace(/"/g,"&quot;")}"></span></div></div>`;
-  const gh=DEG_GROUPS.map(g=>degGroupHtml(g,q)).join("");
-  h+=gh+`<p class="evsemhead">🔤 Every subject, A to Z</p>`;
+  <span class="qm" style="margin-top:6px"><label for="degQ" class="evdlab">Search subjects and programs</label><input id="degQ" class="sin" type="search" autocomplete="off" placeholder="Try nursing, business or welding" value="${q.replace(/"/g,"&quot;")}"></span>
+  <span class="qm evdlab" style="margin-top:10px;display:block">Find it:</span><div class="qtabs" role="tablist" aria-label="Find it" style="margin-top:4px">${[["topic","By topic"],["subject","By subject"],["college","By college"]].map(([k,l])=>`<button type="button" role="tab" data-degv="${k}" aria-selected="${degView===k}">${l}</button>`).join("")}</div>
+  ${degView==="college"?`<div class="camp1" role="group" aria-label="College" style="margin-top:8px">${["coa","bcc","laney","mer"].map(c=>`<button type="button" class="chip${(degC||fromC)===c?" on":""}" data-degc="${c}" aria-pressed="${(degC||fromC)===c}">${ic(c)} ${({coa:"CoA",bcc:"BCC",laney:"Laney",mer:"Merritt"})[c]}</button>`).join("")}</div>`:""}
+  ${degView==="topic"?`<div class="chips" role="group" aria-label="Jump to a topic" style="margin-top:8px">${DEG_GROUPS.map(g=>`<button type="button" class="chip" data-degjump="${g.id}">${g.ic} ${g.name}</button>`).join("")}</div>`:""}</div></div>`;
+  const gh=degView==="topic"?DEG_GROUPS.map(g=>degGroupHtml(g,q)).join(""):""; h+=gh;
+  const only=degView==="college"?(degC||fromC):"";
+  if(degView!=="topic") h+=`<p class="evsemhead">${only?`${ic(only)} Every subject at ${CAMPUS[only].full}, A to Z`:"🔤 Every subject, A to Z"}</p>`;
   let n=gh?1:0;
-  D.forEach(x=>{ const cs=DEG_ORDER.filter(c=>x.by[c]); const hit=!q||x.name.toLowerCase().includes(q)||x.code.toLowerCase()===q||cs.some(c=>x.by[c].some(p=>p.n.toLowerCase().includes(q))); if(!hit) return; n++;
-    const where=cs.length===4?"At all four colleges":cs.length===1?`<b>Only at ${CAMPUS[cs[0]].full}</b>`:"At "+cs.map(nm).join(", ");
+  if(degView!=="topic") D.forEach(x=>{ const cs=DEG_ORDER.filter(c=>x.by[c]&&(!only||c===only)); const hit=!q||x.name.toLowerCase().includes(q)||x.code.toLowerCase()===q||cs.some(c=>x.by[c].some(p=>p.n.toLowerCase().includes(q))); if(!hit||!cs.length) return; n++;
+    const all=DEG_ORDER.filter(c=>x.by[c]);
+    const where=only?(all.length===1?`<b>Only at ${CAMPUS[only].full}</b>`:`Also at ${all.filter(c=>c!==only).map(nm).join(", ")}`):cs.length===4?"At all four colleges":cs.length===1?`<b>Only at ${CAMPUS[cs[0]].full}</b>`:"At "+cs.map(nm).join(", ");
     // programs at more than one college
     const m={}; cs.forEach(c=>x.by[c].forEach(p=>{ const k=degNorm(p.n); (m[k]=m[k]||{n:p.n,cs:[]}).cs.includes(c)||m[k].cs.push(c); }));
     const shared=Object.values(m).filter(v=>v.cs.length>1);
@@ -4447,6 +4452,10 @@ function degHtml(){ const D=degParse(), q=degQ.trim().toLowerCase();
   if(!n) h+=`<p class="qhint">Nothing matches “${q.replace(/</g,"&lt;")}”. Try another word.</p>`;
   h+=`<div class="qitem"><div class="qi"><span class="qm">From <a href="https://www.peralta.edu/admissions/degrees-certificates" target="_blank" rel="noopener">Peralta's Degrees and Certificates page</a> (Dec 2026). Programs can change, so check the college's catalog. Counseling at any college can help you choose.</span>${reportLink(campNm()+" directions: problem with degrees and certificates","What's wrong:\n\n")}</div></div>`;
   return h; }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-degv],[data-degc],[data-degjump]"); if(!t) return; e.preventDefault();
+  if(t.dataset.degjump){ const g=document.getElementById("degg_"+t.dataset.degjump); if(g) g.scrollIntoView({behavior:"auto",block:"start"}); return; }
+  if(t.dataset.degv) degView=t.dataset.degv; if(t.dataset.degc) degC=t.dataset.degc===fromC?"":t.dataset.degc;
+  const y=window.scrollY; renderQuick(); window.scrollTo(0,y); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-degopen]"); if(!b) return; e.preventDefault(); backHere(); breakKind="degrees"; renderQuick(); setTimeout(()=>{ const t=document.getElementById("degTop"); if(t) t.scrollIntoView({behavior:"auto",block:"start"}); },30); });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="degQ"){ degQ=e.target.value; const pos=e.target.selectionStart; renderQuick(); const i=document.getElementById("degQ"); if(i){ i.focus({preventScroll:true}); try{ i.setSelectionRange(pos,pos); }catch(er){} } } });
 function renderClasses(){ const cs=campusList(), lan=cs.includes("laney");
@@ -5548,10 +5557,11 @@ function renderBreak(pn){ { const ob=document.getElementById("backEv"); if(ob&&b
   if(breakKind==="people"){ h+=renderPeople(); setTimeout(psFilter,0); }
   if(breakKind==="game") h+=document.getElementById("appsTpl").innerHTML;
   if(breakKind==="walk"){ const wk0=h.length;
-    h+=fromChips("Which campus are you starting from?")+(fromC!=="laney"?`<p class="qhint">Walks start at ${fromName()} and go off campus. Short walks inside ${fromName()} aren't in this app yet.</p>`:"")+`<div${fromC!=="laney"?" hidden":""}><p class="qhint" style="color:var(--ink)"><b>Where are you now?</b></p>
+    h+=fromChips("Which campus are you starting from?")+(fromC!=="laney"?`<p class="qhint">Walks of 30 minutes or less stay on the ${fromName()} campus. Longer walks go off campus.</p>`:"")+`<div${fromC!=="laney"?" hidden":""}><p class="qhint" style="color:var(--ink)"><b>Where are you now?</b></p>
       <div class="search"><input id="walkQ" class="q" type="search" placeholder="Type a place, office or room" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="walkSugg" aria-label="Where are you now?" value="${currentLabel("from").replace(/"/g,"&quot;")}"><div class="sugg" id="walkSugg" role="listbox"></div></div>
       <div class="or">or choose from the list</div>
-      <select id="walkFrom" aria-label="Where are you now? Choose from the list">${fromSel.innerHTML}</select></div>`;
+      <select id="walkFrom" aria-label="Where are you now? Choose from the list">${fromSel.innerHTML}</select></div>`+(fromC!=="laney"?(()=>{ const L=fromC==="bcc"?bccPlaces():cmPlaces(fromC); if(!L.length) return ""; const nm=x=>x.n.replace(CAMPUS[fromC].sh+" ","").replace(/</g,"&lt;"); const G=[...new Set(L.map(x=>x.g||"Places"))];
+      return `<p class="qhint" style="color:var(--ink)"><b>Where are you now?</b></p><select id="walkFromC" class="sin" aria-label="Where are you now at ${CAMPUS[fromC].full}?"><option value="">Choose a place at ${CAMPUS[fromC].full}…</option>${G.map(g=>`<optgroup label="${g}">${L.map((x,i)=>[x,i]).filter(([x])=>(x.g||"Places")===g).map(([x,i])=>`<option value="${i}"${String(cmSel.from)===String(i)?" selected":""}>${nm(x)}</option>`).join("")}</optgroup>`).join("")}</select><p class="qhint" style="margin:4px 0 0">Short walks on campus start from here. If you don't pick, they start from ${fromC==="bcc"?"the Main Building entrance":"the shuttle stop"}.</p>`; })():"");
     h+=`<p class="qhint" style="color:var(--ink)"><b>Do you need to come back?</b></p><div class="chips" role="group" aria-label="Round trip or one way" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[["round","Round trip (I need to be back)"],["one","One way (I'm done for the day)"]].map(([k,l])=>`<button type="button" class="chip${walkWay===k?" on":""}" data-wway="${k}" aria-pressed="${walkWay===k}">${l}</button>`).join("")}</div>
     ${walkHere?"":`<p class="qhint" style="color:var(--ink)"><b>${walkWay==="one"?"I want to walk about this many minutes:":"I have this many minutes:"}</b></p><div class="chips" role="group" aria-label="Minutes">${WALK_TIMES.map(([m])=>`<button type="button" class="chip${walkTime===m&&!walkMi?" on":""}" data-wm="${m}" aria-pressed="${walkTime===m&&!walkMi}">${WALK_LABEL(m)}</button>`).join("")}</div><p class="qhint" style="color:var(--ink)"><b>${walkWay==="one"?"Or walk about this far:":"Or walk about this far, there and back:"}</b></p><div class="chips" role="group" aria-label="Miles" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${[.25,.5,.75,1,1.25,1.5,2,2.5,3,3.5,4].map(m=>`<button type="button" class="chip${walkMi===m?" on":""}" data-wmi="${m}" aria-pressed="${walkMi===m}">${({.25:"¼",.5:"½",.75:"¾",1.25:"1¼",1.5:"1½",2.5:"2½",3.5:"3½"}[m]||m)+(m<=1?" mile":" miles")}</button>`).join("")}</div>`}${walkTime>20||walkMi||walkWay==="one"||walkHere?`<p class="qhint" style="color:var(--ink)"><b>${walkWay==="one"?"Eat when you get there?":"Add a meal?"}</b></p><div class="chips" role="group" aria-label="Meal">${MEALS.map(([m,l])=>`<button type="button" class="chip${walkMeal===m?" on":""}" data-wmeal="${m}" aria-pressed="${walkMeal===m}">${m?"🍴 ":""}${l}</button>`).join("")}</div>`:""}
 ${walkTime>20||walkMi||walkWay==="one"||walkHere||fromC!=="laney"?"":liftChips("walklift",walkPick&&walkPick.fl?{stairs:"about "+walkPick.minsBy.stairs+" min",elevator:"about "+walkPick.minsBy.elevator+" min"}:null)}
@@ -5622,6 +5632,7 @@ ${walkTime>20||walkMi||walkWay==="one"||walkHere||fromC!=="laney"?"":liftChips("
       const when=new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
       const body=`Place: ${c.name}\nWhat the app says: ${c.know||"Nothing yet."}\nMy answer: ${dk||"(not picked)"}\nDate and time: ${when}\n\nNote: ${pn.querySelector("#dkNote").value.trim()}`;
       ds.href=`mailto:${EMAIL}?subject=${encodeURIComponent("Did you know: "+(dk||"note")+" - "+c.name)}&body=${encodeURIComponent(body)}`; }); }
+  { const wc=pn.querySelector("#walkFromC"); if(wc) wc.addEventListener("change",()=>{ cmSel.from=wc.value; const y=window.scrollY; renderQuick(); window.scrollTo(0,y); }); }
   { const wf=pn.querySelector("#walkFrom"); if(wf){ wf.value=fromSel.value;
       wf.addEventListener("change",()=>{ walkPick=null; fromSel.value=wf.value; fromSel.dispatchEvent(new Event("change")); }); }
     const q=pn.querySelector("#walkQ"), box=pn.querySelector("#walkSugg");
@@ -5880,7 +5891,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-23T22:46:53";
+const PAGE_VERSION="2026-12-23T22:53:31";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
