@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 23, 2026, 9:02 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 23, 2026, 9:06 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3811,7 +3811,7 @@ function wcFold(T,c){ T.querySelectorAll(".wcfold").forEach(x=>x.remove()); cons
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; cardSheet(c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center",c,"Students from other Peralta colleges"); });
 
 function renderTiles(){ document.querySelectorAll(".wcinline").forEach(b=>b.remove()); const top=document.getElementById("campTop"), L=document.getElementById("tilesL"), C=document.getElementById("tilesC"), fp=document.getElementById("fromPer"); if(!top||!L||!C) return;
-  footSec(); campView(); top.innerHTML=fromChips("Your campus:")+'<div style="height:10px"></div>';
+  footSec(); campView(); top.innerHTML=fromChips("Choose a college:")+'<div style="height:10px"></div>';
   const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp){ fp.style.display="none"; fp.innerHTML=""; } if(false){ fp.innerHTML=c==="laney"?`<a href="#" data-go2="oc:Students from other Peralta colleges">From another Peralta college?<br>See what you can use at Laney</a>`:`<a href="#" data-wcardk="${c}">From another Peralta college?<br>See what you can use at ${CAMPUS[c].full}</a>`; }
   if(c==="laney"){ L.querySelectorAll(".wcfold").forEach(x=>x.remove()); return; }
   const nm=CAMPUS[c].full, a=CAMP_ADDR[c], w=(OFFICES_C[c]||[]).find(x=>x.k==="Welcome Center");
@@ -3875,7 +3875,7 @@ function renderOffices(){ const cs=ofOnly?[ofOnlyC||"laney"]:campusList();
     else { const A=OFFICES_C[c]||[]; L=ofOnly?A.filter(x=>x.k===ofOnly):A.filter(x=>ofGrp==="all"||x.grp===ofGrp); if(!ofOnly){ h+=`<p class="evsemhead ofcampus">${CAMP_IC[c]||"🏫"} ${CAMPUS[c].full} (${L.length})</p>`; h+=campusMapRow(c); h+=campusNewRow(c,A); } h+=L.length?L.map(x=>ofCardHtml(x,9000+Object.keys(CAMPUS).indexOf(c)*500+A.indexOf(x))).join(""):`<p class="qhint">Nothing in this group for ${CAMPUS[c].full}.</p>`; }
     n+=L.length; });
   const others=cs.filter(c=>c!=="laney");
-  return head+`<p class="qhint">${lan?"Laney: every office, service and building on campus that's in this app.":""}${lan&&others.length?"<br>":""}${others.length?`${others.map(c=>CAMPUS[c].n).join(", ")}: from each college's own pages and campus maps. Walking directions for ${others.length>1?"these campuses are":"this campus are"} a work in progress: pick the campus under "Your campus" at the top of this app.`:""}<br>Things change, so check before you go.<br>If something here is wrong, please let Joyce know.</p>
+  return head+`<p class="qhint">${lan?"Laney: every office, service and building on campus that's in this app.":""}${lan&&others.length?"<br>":""}${others.length?`${others.map(c=>CAMPUS[c].n).join(", ")}: from each college's own pages and campus maps. Walking directions for ${others.length>1?"these campuses are":"this campus are"} a work in progress: pick the college under "Choose a college" at the top of this app.`:""}<br>Things change, so check before you go.<br>If something here is wrong, please let Joyce know.</p>
   <div class="plsearch"><label for="ofQ" class="evdlab">Search offices & buildings</label><input id="ofQ" class="sin" type="search" autocomplete="off" placeholder="Try a word, like counseling, food or G Building" value="${ofQ.replace(/"/g,"&quot;")}"></div>
   <div class="plsort"><span class="evdlab">Show:</span> ${OF_GRP.filter(([k])=>lan||k!=="out").map(([k,t])=>`<button type="button" class="chip${!ofOnly&&ofGrp===k?" on":""}" data-ofg="${k}" aria-pressed="${!ofOnly&&ofGrp===k}">${t}</button>`).join(" ")}</div>
   ${ofOnly?`<p class="qhint"><button type="button" class="linkbtn" data-ofg="all">Show all offices & buildings</button></p>`:`<p class="qhint" id="ofN">${n} listed, A to Z</p>`}
@@ -5467,7 +5467,7 @@ function backBtnShow(){ let b=document.getElementById("backAny"); if(b) b.remove
 // links inside cards that go somewhere else in this app
 // A link to a place, landmark or person opens its card in a pop-up you can close, so you stay where you were.
 function ucSheet(t){ let d=document.getElementById("cardSheet"); if(!d){ d=document.createElement("div"); d.id="cardSheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); document.body.appendChild(d); }
-  const html=`<div class="qitem plcard"><div class="qi"><b>🐻 ${t.n}</b><span class="qm"><b class="flab">Where:</b> On the UC Berkeley campus, about 3 blocks east of Berkeley City College.</span>${t.d?`<span class="qm"><b class="flab">What it is:</b> ${t.d}</span>`:""}${t.nm?`<span class="qm"><b class="flab">Named for:</b> ${t.nm}</span>`:""}${t.inn?`<span class="qm"><b class="flab">Can you go in?</b> ${t.inn}</span>`:""}<span class="qm">For walking directions, set your campus to Berkeley City College, then open <span class="flab">Walk to places at UC Berkeley</span> in Walking directions.</span>${t.src&&t.src.length?`<span class="qm qhint">Where this came from: ${t.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(", ")}</span>`:""}</div></div>`;
+  const html=`<div class="qitem plcard"><div class="qi"><b>🐻 ${t.n}</b><span class="qm"><b class="flab">Where:</b> On the UC Berkeley campus, about 3 blocks east of Berkeley City College.</span>${t.d?`<span class="qm"><b class="flab">What it is:</b> ${t.d}</span>`:""}${t.nm?`<span class="qm"><b class="flab">Named for:</b> ${t.nm}</span>`:""}${t.inn?`<span class="qm"><b class="flab">Can you go in?</b> ${t.inn}</span>`:""}<span class="qm">For walking directions, choose Berkeley City College at the top of this app, then open <span class="flab">Walk to places at UC Berkeley</span> in Walking directions.</span>${t.src&&t.src.length?`<span class="qm qhint">Where this came from: ${t.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(", ")}</span>`:""}</div></div>`;
   d.innerHTML=`<div class="cs-bar"><button type="button" class="btn ghost cs-x" data-csclose="1">✕ Close</button></div><div class="cs-body">${html}</div>`;
   d.hidden=false; d.scrollTop=0; document.body.style.overflow="hidden"; const f=d.querySelector(".cs-x"); if(f) f.focus({preventScroll:true}); try{ linkTextIn(d.querySelector(".qi")); }catch(e){} }
 function placeSheet(x){ const pg=placeGrp; placeGrp=x.person?"pp":x.lm?"lm":"all"; let html; try{ html=nearCard(x,true).replace(/ id="pl\d+"/,""); } finally { placeGrp=pg; }
@@ -5829,7 +5829,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-23T21:02:28";
+const PAGE_VERSION="2026-12-23T21:06:15";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
