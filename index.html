@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 23, 2026, 9:36 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 23, 2026, 9:48 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1568,7 +1568,7 @@ const tabSel=new Set();
 function tableChips(){ return `<div class="chips" role="group" aria-label="Inside or outside">${TTYPES.map(([k,l])=>`<button type="button" class="chip${tabSel.has(k)?" on":""}" data-tt="${k}" aria-pressed="${tabSel.has(k)}">${l}</button>`).join("")}</div>`; }
 const watSel=new Set();
 function waterChips(){
-  return `<div class="chips" role="group" aria-label="Water type">${WTYPES.map(([k,l])=>`<button type="button" class="chip${watSel.has(k)?" on":""}" data-wt="${k}" aria-pressed="${watSel.has(k)}">${waterSvg(k,22)} ${l}</button>`).join("")}</div>`;
+  return `<div class="chips wchips" role="group" aria-label="Water type" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${WTYPES.map(([k,l])=>`<button type="button" class="chip${watSel.has(k)?" on":""}" data-wt="${k}" aria-pressed="${watSel.has(k)}" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 6px;line-height:1.2;text-align:left;white-space:nowrap">${waterSvg(k,22)} <span style="white-space:nowrap;font-size:13.5px">${k==="filtered"?"Bottle filler":l}</span></button>`).join("")}</div>`;
 }
 function bindChips(){
   document.querySelectorAll("#qpanel .chip[data-wt]").forEach(c=>c.addEventListener("click",()=>{
@@ -1687,25 +1687,26 @@ function qJump(){ if(quick!=="bus") return; const pn=document.getElementById("qp
     bar.querySelectorAll("[data-qa]").forEach(b=>b.addEventListener("click",()=>{ QJ=new Set(b.dataset.qa==="all"?has.map(k=>k[0]):[]); draw(); }));
     bar.querySelectorAll("[data-qk2]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.qk2; if(QJ.has(k)) QJ.delete(k); else QJ.add(k); draw(); })); };
   pn.prepend(bar); draw(); }
-function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined"||fromC==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
+function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined") return; const xc=quick==="water"?(FOODC||fromC):fromC; if(xc==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
   const lab={restroom:"Restrooms",water:"Water fountains and bottle fillers",study:"Places to study",tables:"Tables and places to sit",bus:"Bus, BART and shuttle"}[quick]; if(!lab) return;
-  const nm=CAMPUS[fromC].full, d=(CQ[fromC]||{})[quick]||{}, it=d.it||[], L=OFFICES_C[fromC]||[];
+  const nm=CAMPUS[xc].full, d=(CQ[xc]||{})[quick]||{}, it=d.it||[], L=OFFICES_C[xc]||[];
   const offs=(d.off||[]).map(k=>L.find(x=>x.k===k)).filter(Boolean);
-  let h=`<div class="app"><b>${CAMP_IC[fromC]} ${lab} at ${nm}</b></div>`;
-  const P=fromC==="bcc"?bccPlaces():cmPlaces(fromC), pi=nm2=>P.findIndex(p=>(p.n||"").endsWith(" "+nm2));
-  const go=(i,lbl)=>i<0?"":`<div class="btns" style="margin-top:8px"><button type="button" class="btn" data-cmgi="${fromC}|${i}">${lbl||"Directions"}</button></div>`;
+  let h=`<div class="app"><b>${CAMP_IC[xc]} ${lab} at ${nm}</b></div>`;
+  const P=xc==="bcc"?bccPlaces():cmPlaces(xc), pi=nm2=>P.findIndex(p=>(p.n||"").endsWith(" "+nm2));
+  const go=(i,lbl)=>i<0?"":`<div class="btns" style="margin-top:8px"><button type="button" class="btn" data-cmgi="${xc}|${i}">${lbl||"Directions"}</button></div>`;
   const mp=(q,lbl)=>`<div class="btns" style="margin-top:8px"><button type="button" class="btn ghost" data-maps="${q}" data-label="${lbl}">Open in Maps</button></div>`;
-  const GO=CQ_GO[fromC]||{};
+  const GO=CQ_GO[xc]||{};
   h+=it.map(x=>{ const g=GO[x[0]]; return `<div class="app campq"><b>${x[0]}</b><br>${x[1]}${g?(g.p?go(pi(g.p),g.l):"")+(g.m?mp(g.m,g.ml):""):""}</div>`; }).join("");
   h+=offs.map(o=>`<div class="app campq"><b>${o.ic} ${o.k}</b><br>${o.where}<br><a href="#" data-cof="${o.k}">See the card</a>${go(P.findIndex(p=>p.o&&p.o.k===o.k))}</div>`).join("");
   if(d.src) h+=`<div class="app campq">From: <a href="${d.src[1]}" target="_blank" rel="noopener">${d.src[0]}</a></div>`;
   const miss=d.more||(it.length||offs.length?"":`${nm}'s ${lab.toLowerCase()} aren't in this app yet.`);
   if(miss) h+=`<div class="app campnote">${miss}${/Joyce/.test(miss)?"":" If you know where they are, please let Joyce know."}</div>`;
   if(quick==="bus") h+=`<div class="app campq"><b>🎫 AC Transit EasyPass for Peralta students</b><br>Peralta students taking 6 or more units get an AC Transit EasyPass: unlimited rides on all AC Transit buses, including Transbay.<br><a href="https://www.peralta.edu/easypass" target="_blank" rel="noopener">EasyPass (Peralta)</a></div>`;
-  if(quick==="bus"){ const S=SHUTTLE[fromC], si=fromC==="bcc"?pi("Main Building entrance (2050 Center St)"):pi(fromC==="mer"?"Bus stop and Peralta shuttle stop (line 54 and the shuttle use the same stop)":"Peralta shuttle stop");
-    h+=`<div class="app campq"><b>🚐 Peralta shuttle (between ${nm} and Laney)</b><br><b>Who can ride:</b> current Peralta students. Faculty and staff: check <a href="https://www.peralta.edu/shuttle" target="_blank" rel="noopener">peralta.edu/shuttle</a>.<br><b>When:</b> Monday – Thursday (Fall 2026 times below). Peralta's shuttle FAQ says it runs year-round, including summer, but not on holidays. It doesn't say whether it runs over winter break, so that isn't confirmed. Check peralta.edu/shuttle before you go. Spring 2027 times aren't posted yet (checked Dec 23, 2026). It's ${S.ride.replace("about","about a")} each way.<br><b>How to board:</b> show your Peralta student ID to the driver, and use your phone to create a “Smart-tag” QR code that logs you on the bus.<br><b>Stop at ${nm}:</b> ${S.stop}.${fromC==="coa"?" (Sources disagree: College of Alameda's campus map puts the shuttle stop by Lot C. If you know which is right, please let Joyce know.)":""}<div class="sched" style="margin-top:6px"><table><tr><th>Leaves Laney</th><th>Leaves ${nm}</th></tr>${S.t.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table></div>Check <a href="https://www.peralta.edu/shuttle" target="_blank" rel="noopener">Peralta's shuttle page</a> for any changes.${go(si,fromC==="bcc"?"Directions to the Main Building entrance":"Directions to the shuttle stop")}</div>`; }
+  if(quick==="bus"){ const S=SHUTTLE[xc], si=xc==="bcc"?pi("Main Building entrance (2050 Center St)"):pi(xc==="mer"?"Bus stop and Peralta shuttle stop (line 54 and the shuttle use the same stop)":"Peralta shuttle stop");
+    h+=`<div class="app campq"><b>🚐 Peralta shuttle (between ${nm} and Laney)</b><br><b>Who can ride:</b> current Peralta students. Faculty and staff: check <a href="https://www.peralta.edu/shuttle" target="_blank" rel="noopener">peralta.edu/shuttle</a>.<br><b>When:</b> Monday – Thursday (Fall 2026 times below). Peralta's shuttle FAQ says it runs year-round, including summer, but not on holidays. It doesn't say whether it runs over winter break, so that isn't confirmed. Check peralta.edu/shuttle before you go. Spring 2027 times aren't posted yet (checked Dec 23, 2026). It's ${S.ride.replace("about","about a")} each way.<br><b>How to board:</b> show your Peralta student ID to the driver, and use your phone to create a “Smart-tag” QR code that logs you on the bus.<br><b>Stop at ${nm}:</b> ${S.stop}.${xc==="coa"?" (Sources disagree: College of Alameda's campus map puts the shuttle stop by Lot C. If you know which is right, please let Joyce know.)":""}<div class="sched" style="margin-top:6px"><table><tr><th>Leaves Laney</th><th>Leaves ${nm}</th></tr>${S.t.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table></div>Check <a href="https://www.peralta.edu/shuttle" target="_blank" rel="noopener">Peralta's shuttle page</a> for any changes.${go(si,xc==="bcc"?"Directions to the Main Building entrance":"Directions to the shuttle stop")}</div>`; }
   if(quick==="bus"){ const hol=[...pn.querySelectorAll(".app")].filter(a=>/^(AC Transit holiday|BART and Caltrain holiday)/.test(a.textContent.trim())||/The Line 22 app/.test(a.textContent)).map(a=>a.outerHTML).join(""); h=h.replace("</b></div>","</b></div>"+WS_HTML()+hol); }
-  pn.innerHTML=h; }
+  if(quick==="water") h=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-fw="food" aria-selected="false">🍴 Food</button><button type="button" role="tab" data-fw="water" aria-selected="true">💧 ${({coa:"CoA",bcc:"BCC",laney:"Laney",mer:"Merritt"})[xc]} water</button></div>`+h;
+  pn.innerHTML=h; pn.querySelectorAll("[data-fw]").forEach(b=>b.addEventListener("click",()=>{ quick=b.dataset.fw; renderQuick(); })); }
 const CQ_GO={
   coa:{"Library, open computer lab and tutoring":{p:"Building L"},"Public seating":{p:"Building H"},"Cougar's Den":{p:"Building F"},"Cougar's Den and Cafeteria":{p:"Building F"},
        "AC Transit bus stop":{p:"AC Transit bus stop on Webster Street"},"On Webster Street: lines 51A, O, 851, 30 and W":{p:"AC Transit bus stop on Webster Street",l:"Directions to the Webster Street bus stop"},"At the college: lines 19 and 96":{p:"Ralph Appezzato Memorial Pkwy (Atlantic Ave) entrance",l:"Directions to the Ralph Appezzato Memorial Pkwy entrance"},"Peralta shuttle stop":{p:"Peralta shuttle stop"}},
@@ -1751,7 +1752,7 @@ function renderQuick0(){
     tabs=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-stab="all" aria-selected="${spotTab==="all"}">All (${items.length})</button><button type="button" role="tab" data-stab="open" aria-selected="${spotTab==="open"}">Open only (${nOpen})</button></div>`;
     if(spotTab==="open") items.splice(0,items.length,...items.filter(x=>!x.closed)); }
   const dtxt=x=>x.dist==null?"":x.dist===0?(quick==="restroom"||quick==="water"?"In this building":"You're here"):`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
-  let h = f ? `<p class="qhint">${quick==="bus"?"Closest stop first":"Closest first"}, from ${room.from?"Room "+room.from.label:nameOf(f)}.</p>`
+  let h = f ? ``
             : `<p class="qhint">To sort these by closest, tell this app where you are. You don't have to share your location.</p><div class="qwhere"><label for="qWhereQ" class="evdlab">Type where you are</label><div class="search"><input id="qWhereQ" class="sin" type="search" placeholder="A building, office or room" autocomplete="off" autocorrect="off" spellcheck="false"><div class="sugg" id="qWhereBox" hidden></div></div><div class="btns" style="margin:6px 0 8px"><button type="button" class="btn ghost" data-start="map">🗺️ Or tap it on the map</button></div><div class="btns" style="margin:0 0 2px"><button type="button" class="btn ghost" disabled aria-disabled="true" style="opacity:.45;cursor:default">📍 Use my location</button></div><p class="qhint" style="margin-top:2px">Coming soon, once Joyce maps out<br>the buildings on foot.</p></div>`;
   h=tabs+h;
   if(kindQ && spotTab==="open" && !items.length) h+=`<p class="qhint">All of these have been reported closed. Check the All tab.</p>`;
@@ -1775,6 +1776,7 @@ function renderQuick0(){
     const missing=WTYPES.filter(([k])=>(!watSel.size||watSel.has(k)) && !WATER.some(w=>w.t===k)).map(x=>x[1]);
     if(missing.length) h+=`<p class="qhint">${missing.join(" and ")} locations are coming soon. Know where one is? <a href="#suggest" onclick="openSuggest('Drinking fountain');return false;">Tell Joyce</a>.</p>`;
     h=waterChips()+h;
+    const wfc=FOODC||fromC; if(wfc!=="laney") h=`<p class="qhint" style="color:var(--ink)"><b>This app doesn't have water fountain locations at ${CAMPUS[wfc].full} yet.</b></p><p class="qhint">Know where one is? <a href="#suggest" onclick="openSuggest('${CAMPUS[wfc].full} water fountain');return false;">Tell Joyce</a> which building, which floor, and what it's near.</p>`;
   }
   if(quick==="tables"){
     h+=`<p class="qhint">More indoor tables, outdoor tables and benches are coming soon. Know where some are? <a href="#suggest" onclick="openSuggest('Table (outside)');return false;">Tell Joyce</a>.</p>`;
@@ -1786,7 +1788,7 @@ function renderQuick0(){
     h=restChips()+h;
   }
   const FC=FOODC||fromC; if(quick==="food") h=(FC==="laney"?foodSiteChips()+h:foodSiteChips()+campusFoodHtml(FC));
-  if(quick==="food"||quick==="water") h=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-fw="food" aria-selected="${quick==="food"}">🍴 Food</button><button type="button" role="tab" data-fw="water" aria-selected="${quick==="water"}">💧 Water</button></div>`+h;
+  if(quick==="food"||quick==="water") h=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-fw="food" aria-selected="${quick==="food"}">🍴 Food</button><button type="button" role="tab" data-fw="water" aria-selected="${quick==="water"}">💧 ${({coa:"CoA",bcc:"BCC",laney:"Laney",mer:"Merritt"})[FC]} water</button></div>`+h;
   pn.innerHTML=h; wireWhere(pn); if(!(quick==="food"&&FC!=="laney")) markElevators(pn,{noWater:quick==="water"}); if(quick==="food"&&FC==="laney") listTools(pn,"food",f?"Closest first":"Closest to Laney",!!f);
   pn.querySelectorAll("[data-fw]").forEach(b=>b.addEventListener("click",()=>{ quick=b.dataset.fw; renderQuick(); }));
   pn.querySelectorAll("[data-site]").forEach(b=>b.addEventListener("click",()=>{ siteSel=b.dataset.site; renderQuick(); }));
@@ -2935,7 +2937,7 @@ const STUDY=[
  {n:"African American Museum and Library (off campus)",off:"659 14th St, Oakland, CA 94612",w:"659 14th St, downtown Oakland 94612<br>(about a 20 minute walk from Laney)",d:"A free museum and reference library. No need to buy anything. Its books and papers are used in the library only, not checked out.<span class='lgap'></span>Mon – Thu 10 AM – 5:30 PM<br>Fri 12 – 5:30 PM<br>Sat 10 AM – 5:30 PM<br>Closed Sun",u:"https://oaklandlibrary.org/aamlo/"}];
 const LT={food:{q:"",az:false,pick:"",free:false},study:{q:"",az:false,pick:"",free:false}};
 const ltFree=(key,n)=>key==="food"?/^(Food Pantry|Eagle's Nest Community Lunch)/.test(n):!/^Town Fare/.test(n);
-function listTools(pn,key,firstLabel,keepNatural){ const items=[...pn.querySelectorAll(".qitem")]; if(!items.length) return; const st=LT[key]; let ltNote=""; if(/^Closest to /.test(firstLabel)){ ltNote=`<p class="qhint" style="margin:0 0 6px">Closest first, from ${firstLabel.replace(/^Closest to /,"")}.</p>`; firstLabel="Closest first"; }
+function listTools(pn,key,firstLabel,keepNatural){ const items=[...pn.querySelectorAll(".qitem")]; if(!items.length) return; const st=LT[key]; let ltNote=""; if(/^Closest to /.test(firstLabel)){ firstLabel="Closest first"; }
   const nm=it=>(it.querySelector("b")||it).textContent.replace(/^[^A-Za-z0-9]+/,"").replace(/(\S)\(/g,"$1 (").trim();
   const box=document.createElement("div"); box.className="lt";
   box.innerHTML=ltNote+`<div class="plsearch"><label class="evdlab" for="lq_${key}">Search ${key==="food"?"places to eat":"places to study"}</label><input id="lq_${key}" class="sin" type="search" autocomplete="off" placeholder="${key==="food"?"Try a word, like coffee, vegan or late":"Try a word, like quiet, free or outlets"}"><div class="plsug"></div></div><label class="evdlab" for="lp_${key}" style="display:block;margin-top:10px">Or pick a place from the list</label><select id="lp_${key}" class="sin"><option value="">Choose a place…</option>${[...new Set(items.map(nm))].sort((a,b)=>a.localeCompare(b)).map(n=>`<option${n===st.pick?" selected":""}>${n.replace(/</g,"&lt;")}</option>`).join("")}</select><p class="qhint lall"${st.pick?"":" hidden"}><a href="#" data-lall="1">← Show all places</a></p><div class="ltrow" style="display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:6px;margin-top:10px"><div class="chips" role="group" aria-label="Cost" style="margin:0"><button type="button" class="chip${st.free?" on":""}" data-lfree="1" aria-pressed="${!!st.free}">Free only</button></div><div class="plsort" style="margin:0"><span class="evdlab">Order:</span> <button type="button" class="chip" data-laz="0">${firstLabel}</button> <button type="button" class="chip" data-laz="1">A to Z</button></div></div><p class="qhint lnone" hidden></p>`;
@@ -2986,7 +2988,7 @@ function campusFoodHtml(c=fromC){ const nm=CAMPUS[c].full, ll=CAMP_LL[c];
   const near=FOOD.filter(x=>x.camp===c).concat(NEARBY.filter(x=>!x.camp&&foodish(x))).filter((x,i,a)=>x.wc&&x.wc[c]&&x.wc[c][1]>=1&&x.wc[c][1]<=25&&a.findIndex(y=>y.n===x.n)===i).sort((a,b)=>a.wc[c][1]-b.wc[c][1]);
   let h=`<p class="qhint sechead">At ${nm}</p>`+own.map(o=>`<div class="qitem"><div class="qi"><b>${o.ic||"🍽️"} ${CAMPUS[c].sh} ${o.k}</b><span class="qm"><b class="flab">Where:</b> ${o.where}</span><span class="qm nomark"><b class="flab">About:</b> ${o.about}</span>${(o.links||[]).map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(u)}</span><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}${(c==="bcc"?bccPlaces():cmPlaces(c)).some(p=>p.o&&p.o.k===o.k)?`<div class="btns" style="margin-top:8px"><button type="button" class="btn" data-cmgo="${c}|${o.k.replace(/"/g,"&quot;")}">Directions</button></div>`:""}</div></div>`).join("");
   const atH=h; h="";
-  h+=`<p class="qhint sechead">Near ${nm}</p><p class="qhint">Closest first. Walk times are estimates, so check your phone's map before you go.</p>`+(near.length?near.map(x=>`<div class="qitem"><div class="qi"><b>${x.ic||"🍴"} ${paren2(x.n)}</b>${foodBody(x)}${x.off?`<div class="btns" style="margin-top:8px"><button type="button" class="btn" data-maps="${x.off}" data-label="${x.n}">Walking directions</button></div>`:""}</div></div>`).join(""):`<p class="qhint">We haven't found places to eat within a 25-minute walk of ${nm} yet.<br>Know of any places to eat near ${nm}? <a href="#suggest" onclick="openSuggest('Food near ${nm}');return false;">Let Joyce know</a>.</p>`);
+  h+=`<p class="qhint sechead">Near ${nm}</p><p class="qhint">Walk times are estimates, so check your phone's map before you go.</p>`+(near.length?near.map(x=>`<div class="qitem"><div class="qi"><b>${x.ic||"🍴"} ${paren2(x.n)}</b>${foodBody(x)}${x.off?`<div class="btns" style="margin-top:8px"><button type="button" class="btn" data-maps="${x.off}" data-label="${x.n}">Walking directions</button></div>`:""}</div></div>`).join(""):`<p class="qhint">We haven't found places to eat within a 25-minute walk of ${nm} yet.<br>Know of any places to eat near ${nm}? <a href="#suggest" onclick="openSuggest('Food near ${nm}');return false;">Let Joyce know</a>.</p>`);
   h+=`<div class="qmore"><b>More places to eat near ${nm}</b> (opens your map app):<div class="btns"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@${ll[0]},${ll[1]},17z">Google Maps</a><a class="btn ghost" target="_blank" rel="noopener" href="https://maps.apple.com/?q=restaurants&sll=${ll[0]},${ll[1]}&z=17">Apple Maps</a></div></div>`;
   return siteSel==="laney"?atH:siteSel==="off"?h:atH+h; }
 function placeGroup(x){ const n=x.n; if(x.person) return "pp"; if(x.grp) return x.grp; if(x.lm) return "lm"; if(x.mh) return "mh"; if(x.pc) return "pc"; if(x.svc) return "help"; if(x.faith) return "faith"; if(x.ala) return "ala";
@@ -5833,7 +5835,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-23T21:36:10";
+const PAGE_VERSION="2026-12-23T21:48:27";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
