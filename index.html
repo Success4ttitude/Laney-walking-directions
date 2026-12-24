@@ -6262,6 +6262,7 @@ function linkIcons(root){
 (function(){
 const KEY="laney_myplaces";
 let MP=[], mpEdit=-1, mpQ="", mpMe=null, mpMsg="", mpMap=null;
+function hasNotes(){ if(location.hash==="#restore") return true; try{ return !!localStorage.getItem("laney_mynotes"); }catch(e){ return false; } }
 function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||"[]"); MP=Array.isArray(v)?v:[]; }catch(e){ MP=[]; } }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(MP)); return true; }catch(e){ mpMsg="This phone wouldn't save the list (private browsing can block saving). Your change shows now but may be gone next time."; return false; } }
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -6302,11 +6303,11 @@ function render(){ const el=document.getElementById("mpBody"); if(!el) return; i
   <div id="mpMapBox" hidden style="height:300px;max-height:55vh;margin:0 0 8px;border:1px solid #d6ddd5;border-radius:10px;overflow:hidden;background:#eef3ec"></div>
   ${list.map(([p,i])=>rowHtml(p,i)).join("")}${q&&!list.length?`<p class="qhint">None of your places match “${esc(mpQ)}”.</p>`:""}
   ${mpEdit===-2?formHtml(null,-1):`<div class="btns"><button type="button" class="btn" id="mpAdd">+ Add a place</button></div>`}
-  <details class="sdet" style="margin-top:10px"><summary>Keep a backup of my list</summary>
+  ${hasNotes()?`<details class="sdet" style="margin-top:10px"><summary>Keep a backup of my list</summary>
    <p class="qhint" style="margin:6px 0">Clearing Safari's history or website data erases this list and any private notes. To keep a copy, tap “Copy my list” and paste it into Notes. To bring it back, paste it in the box and tap “Bring back my list”. A private notes copy goes in the same box.</p>
    <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost" id="mpCopy">Copy my list</button></div>
    <textarea class="sin" id="mpPaste" rows="3" placeholder="Paste a copied list here" style="width:100%;box-sizing:border-box;margin:8px 0"></textarea>
-   <div class="btns"><button type="button" class="btn ghost" id="mpRestore">Bring back my list</button></div></details>`;
+   <div class="btns"><button type="button" class="btn ghost" id="mpRestore">Bring back my list</button></div></details>`:""}`;
   const qi=document.getElementById("mpQ"); if(qi) qi.addEventListener("input",()=>{ mpQ=qi.value; const pos=qi.selectionStart; render(); const n=document.getElementById("mpQ"); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } });
 }
 function geocode(i){ const p=MP[i]; if(!p) return; mpMsg="Looking for “"+p.a+"” on the map…"; render();
