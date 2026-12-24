@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 24, 2026, 5:33 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 24, 2026, 5:46 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3128,7 +3128,7 @@ const CHECKS=[["Laney Library 3rd floor:<br>Are the group study rooms still open
  ["Schnabel House:<br>Is it still a private home?", "2233 Santa Clara Ave, Alameda 94501", 37.7668, -122.244],
  ["Alameda Veterans Memorial Building:<br>Posted days and hours?", "2203 Central Ave, Alameda 94501", 37.7646, -122.2468],
  ["1400 Bar &amp; Grill (Croll Building):<br>Do you have to be 21 to go in?", "1400 Webster St, Alameda 94501", 37.7716, -122.2766],
- ["Alameda Naval Air Museum:<br>Posted days and hours?", "Building 77, 2151 Ferry Point, Alameda 94501", 37.78, -122.296],
+ ["Alameda Naval Air Museum:<br>Is it also open Wednesdays, 10 AM – 2 PM?<br>(Its own website lists Sat 10 AM – 4 PM and Sun noon – 4 PM.)", "Building 77, 2151 Ferry Point, Alameda 94501", 37.78, -122.296],
  ["China Clipper and railroad markers:<br>Are both state markers still in place?", "950 W Mall Square, Alameda 94501", 37.7868, -122.3027],
  ["Alameda historic signs:<br>Which of the signs are still up? (Skip Boniere Bakery: its letters are now at the Alameda Museum.)", "Webster St and Park St, Alameda 94501", 37.77, -122.26],
  ["Heritage Property #80:<br>Is the building on the city's list at 295 MacArthur Blvd or at 369 MacArthur Blvd?<br>(Compare with the photo on the city's Heritage Properties page.)", "295 MacArthur Blvd, Oakland 94610", 37.81452, -122.25169],
@@ -5915,7 +5915,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-24T05:33:08";
+const PAGE_VERSION="2026-12-24T05:46:37";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
