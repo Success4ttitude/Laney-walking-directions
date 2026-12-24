@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 23, 2026, 9:55 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 23, 2026, 10:01 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1635,11 +1635,16 @@ function wireWhere(pn){ const q=pn.querySelector("#qWhereQ"), box=pn.querySelect
   box.addEventListener("mousedown",ev=>{ const b=ev.target.closest(".sopt"); if(!b) return; ev.preventDefault(); choose(res[+b.dataset.i]); });
   q.addEventListener("keydown",ev=>{ if(ev.key==="Enter"&&res.length){ ev.preventDefault(); choose(res[0]); } }); }
 const CQ={
- bcc:{restroom:{src:["Berkeley City College LGBTQIA+ page","https://www.berkeleycitycollege.edu/lgbtqia"],it:[
+ bcc:{restroom:{src:["Berkeley City College LGBTQIA+ page (all-gender restrooms)","https://www.berkeleycitycollege.edu/lgbtqia"],it:[
+  ["Women's and men's restrooms, ground floor","Main Building, ground floor (atrium level): women's in Room 007, men's in Room 009."],
   ["All-gender restroom (1)","Main Building, ground floor (atrium level), near the hallway to the Basic Needs Center, just past the bike storage. No key or code needed."],
   ["All-gender restrooms (2)","Main Building, 1st floor, through the door to the right of Admissions &amp; Records. No key or code needed."],
-  ["All-gender restrooms (2)","Main Building, 4th floor, through the door to the right of Conference Room 451A/B, down the hall in the far left corner. Open 8 AM – 6 PM."]],
-  more:"The college's page lists only its all-gender, accessible restrooms. If you know where the others are, please let Joyce know."},
+  ["Women's and men's restrooms, 2nd floor","Main Building, 2nd floor: women's in Room 207, men's in Room 209."],
+  ["Women's and men's restrooms, 3rd floor","Main Building, 3rd floor: women's in Room 307, men's in Room 309."],
+  ["Women's and men's restrooms, 4th floor","Main Building, 4th floor: women's in Room 407, men's in Room 409."],
+  ["All-gender restrooms (2), 4th floor","Main Building, 4th floor, through the door to the right of Conference Room 451A/B, down the hall in the far left corner. Open 8 AM – 6 PM."],
+  ["Women's and men's restrooms, 5th floor","Main Building, 5th floor: women's in Room 507, men's in Room 509."]],
+  more:"The women's and men's restrooms are from this app's floor maps, drawn from Berkeley City College's 2025 floor plans. The 1st floor plan doesn't show women's or men's restrooms, only the all-gender ones. The West Building's restrooms (2118 Milvia St) aren't in this app yet. If you know where they are, please let Joyce know."},
   study:{off:["Library","Learning Resource Center (tutoring)"]},
   bus:{src:["Visit Our Campus (Berkeley City College)","https://www.berkeleycitycollege.edu/visit-our-campus-berkeley-city-college"],it:[
   ["BART","Get off at Downtown Berkeley station. The college is at 2050 Center St, Berkeley 94704."],
@@ -1711,7 +1716,7 @@ function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined")
 const CQ_GO={
   coa:{"Library, open computer lab and tutoring":{p:"Building L"},"Public seating":{p:"Building H"},"Cougar's Den":{p:"Building F"},"Cougar's Den and Cafeteria":{p:"Building F"},
        "AC Transit bus stop":{p:"AC Transit bus stop on Webster Street"},"On Webster Street: lines 51A, O, 851, 30 and W":{p:"AC Transit bus stop on Webster Street",l:"Directions to the Webster Street bus stop"},"At the college: lines 19 and 96":{p:"Ralph Appezzato Memorial Pkwy (Atlantic Ave) entrance",l:"Directions to the Ralph Appezzato Memorial Pkwy entrance"},"Peralta shuttle stop":{p:"Peralta shuttle stop"}},
-  bcc:{"All-gender restroom (1)":{p:"Main Building entrance (2050 Center St)",l:"Directions to the Main Building"},"All-gender restrooms (2)":{p:"Main Building entrance (2050 Center St)",l:"Directions to the Main Building"},
+  bcc:{"All-gender restroom (1)":{p:"Main Building entrance (2050 Center St)",l:"Directions to the Main Building"},"All-gender restrooms (2)":{p:"Main Building entrance (2050 Center St)",l:"Directions to the Main Building"},"Women's and men's restrooms, ground floor":{p:"Main Building entrance (2050 Center St)",l:"Directions to the Main Building"},"Women's and men's restrooms, 2nd floor":{p:"Main Building entrance (2050 Center St)",l:"Directions to the Main Building"},"Women's and men's restrooms, 3rd floor":{p:"Main Building entrance (2050 Center St)",l:"Directions to the Main Building"},"Women's and men's restrooms, 4th floor":{p:"Main Building entrance (2050 Center St)",l:"Directions to the Main Building"},"Women's and men's restrooms, 5th floor":{p:"Main Building entrance (2050 Center St)",l:"Directions to the Main Building"},"All-gender restrooms (2), 4th floor":{p:"Main Building entrance (2050 Center St)",l:"Directions to the Main Building"},
        "BART":{m:"Downtown Berkeley BART station, Berkeley 94704",ml:"Downtown Berkeley BART"}},
   mer:{"AC Transit line 54":{p:"Bus stop and Peralta shuttle stop (line 54 and the shuttle use the same stop)",l:"Directions to the bus stop"},"BART":{m:"Fruitvale BART station, Oakland 94601",ml:"Fruitvale BART"}}};
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest('.gobus[data-go="peralta"]'); if(!a||fromC==="laney") return; e.preventDefault(); e.stopImmediatePropagation(); backHere(); quick="bus"; renderQuick(); setTimeout(()=>{ const c=[...document.querySelectorAll("#qpanel .campq")].find(x=>/Peralta shuttle \(between/.test(x.textContent)); if(c) c.scrollIntoView({behavior:"auto",block:"start"}); },50); },true);
@@ -5837,7 +5842,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-23T21:55:11";
+const PAGE_VERSION="2026-12-23T22:01:05";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
