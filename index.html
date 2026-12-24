@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 24, 2026, 5:23 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 24, 2026, 5:33 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1522,7 +1522,17 @@ document.getElementById("sCopy").addEventListener("click",e=>{
   try{ navigator.clipboard.writeText(suggestText()+"\nSend to: "+EMAIL).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy as text",1800);},()=>{b.textContent="Couldn't copy";}); }catch(err){ b.textContent="Couldn't copy"; }
 });
 function openSuggest(type){
-  const t=document.getElementById("sType"); if(type) t.value=type; if(window.suggestSync) suggestSync();
+  const t=document.getElementById("sType"), cs=document.getElementById("sCamp"), sn=document.getElementById("sName");
+  if(type){ let ty=type, nm="", camp="";
+    for(const k in CAMPUS) if(type.includes(CAMPUS[k].full)||type.includes(CAMPUS[k].n+" ")) camp=k;
+    if(![...t.options].some(o=>(o.value||o.text)===type)){
+      if(/water|fountain/i.test(type)) ty="Water bottle filler / fountain";
+      else if(/ hours$/i.test(type)){ ty="Days and hours for a place"; nm=type.replace(/ hours$/i,""); }
+      else if(/^(Food|Places to study) near /i.test(type)) ty="Nearby place off campus";
+      else if(/directions|map/i.test(type)) ty="Something listed here is wrong";
+      else ty="Other"; }
+    t.value=ty; if(cs) cs.value=camp||(typeof fromC!=="undefined"?fromC:cs.value); if(sn&&nm&&!sn.value) sn.value=nm; }
+  if(window.suggestSync) suggestSync();
   const d=document.getElementById("suggest"); d.open=true;
   d.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -5905,7 +5915,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-24T05:23:24";
+const PAGE_VERSION="2026-12-24T05:33:08";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6300,9 +6310,20 @@ function joyceLinks(root){
   const list=[]; while(w.nextNode()) list.push(w.currentNode);
   list.forEach(n=>{ const box=n.parentElement.closest(".qitem,.walkcard,.factcard,.card,details")||n.parentElement;
     const nm=((box.querySelector("b,h2")||{}).textContent||"").replace(/^[^\p{L}\p{N}]+/u,"").trim();
-    const subj=encodeURIComponent(("Something to fix"+(nm?": "+nm:"")).slice(0,120));
+    const subj=encodeURIComponent((campNm()+" directions: "+(nm||"something to fix")).slice(0,120));
+    const full=(n.parentElement.textContent||"").replace(/\s+/g," ").trim(), sent=(full.split(/(?<=[.!?])\s+(?=[A-Z(])/).find(t=>/[Ll]et Joyce know/.test(t))||"").slice(0,400), lo=sent.toLowerCase();
+    const P=[]; const add=(re,t)=>{ if(re.test(lo)&&!P.includes(t)) P.push(t); };
+    add(/where|restroom|which building|floor|room|located/,"Building:\nFloor:\nRoom (or what it's near):");
+    add(/hours|open|times|closed|running|schedule/,"Days and hours:");
+    add(/price|cost|\$|fee|free/,"Price:");
+    add(/link|page|website|site/,"Link to the newer page:");
+    add(/bus|lines?\b|stop|shuttle|bart/,"Bus line or stop:");
+    add(/dates?\b|event|calendar/,"Dates:");
+    add(/which is right|what's right|which one|disagree|conflict|which address/,"Which one is right:");
+    add(/name|who\b|them\b/,"Name:");
+    const body=encodeURIComponent((nm?"About: "+nm+"\n":"")+(sent?"The app says: \""+sent+"\"\n\n":"\n")+(P.length?P.join("\n")+"\n":"")+"What I found:\n\nWhere I found it (a link, a sign or a photo), if you have one:\n");
     const f=document.createDocumentFragment(); let rest=n.nodeValue, m;
-    while((m=rest.match(/[Ll]et Joyce know/))){ f.append(rest.slice(0,m.index)); const a=document.createElement("a"); a.href=`mailto:${EMAIL}?subject=${subj}`; a.textContent=m[0]; f.append(a); rest=rest.slice(m.index+m[0].length); }
+    while((m=rest.match(/[Ll]et Joyce know/))){ f.append(rest.slice(0,m.index)); const a=document.createElement("a"); a.href=`mailto:${EMAIL}?subject=${subj}&body=${body}`; a.textContent=m[0]; f.append(a); rest=rest.slice(m.index+m[0].length); }
     f.append(rest); n.replaceWith(f); });
 }
 
