@@ -439,7 +439,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 24, 2026, 10:31 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 24, 2026, 10:49 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -5549,6 +5549,8 @@ function renderQuote(){
   else { if(kwPick<0) kwNext(); body=`<p class="kw">${KIND_WORDS[kwPick]}</p>`; }
   return `<div class="factcard kwcard">${tabs}${body}<div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" id="kwNext">Another one</button></div></div>`;
 }
+// Quote authors who share a name with someone else on Wikipedia: the right page, or null to search instead
+const QA_WP={"James Allen":"James Allen (author)","Ken Robinson":"Ken Robinson (educationalist)","Paul Graham":"Paul Graham (programmer)","John Holt":"John Holt (educator)","Peter Steiner":"Peter Steiner (cartoonist)","Richard Parks":null,"John Powell":null,"Charles Buxton":null,"Kathleen Norris":null,"Helen Hanson":null,"Henry S. Haskins":null,"Marc Chernoff":null,"Sharon Hudacek":null};
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-qabout]"); if(!a) return; e.preventDefault();
   const box=a.parentElement.nextElementSibling; if(!box||!box.classList.contains("qabout")) return;
   if(!box.hidden){ box.hidden=true; a.textContent=a.textContent.replace("▾","▸"); return; }
@@ -5559,7 +5561,7 @@ document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closes
   const srch=`https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(nm+" "+d)}`;
   box.innerHTML=`<p style="margin:0"><b>${esc(nm)}</b>${d?`: ${esc(d)}`:""}</p><p style="margin:6px 0 0" class="qwp">Looking this up on Wikipedia…</p>${card}`;
   const wp=box.querySelector(".qwp");
-  fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(nm.replace(/ /g,"_"))+"?redirect=true").then(r=>r.ok?r.json():null).then(j=>{
+  (QA_WP[nm]===null?Promise.resolve(null):fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent((QA_WP[nm]||nm).replace(/ /g,"_"))+"?redirect=true")).then(r=>r.ok?r.json():null).then(j=>{
     if(j&&j.type==="standard"&&j.content_urls){ wp.innerHTML=`${j.description?`Wikipedia describes this person as: ${esc(j.description)}.<br>`:""}<a href="${esc(j.content_urls.mobile?j.content_urls.mobile.page:j.content_urls.desktop.page)}" target="_blank" rel="noopener">Read about ${esc(nm)} on Wikipedia</a>`; }
     else wp.innerHTML=`<a href="${srch}" target="_blank" rel="noopener">Search Wikipedia for ${esc(nm)}</a>`;
   }).catch(()=>{ wp.innerHTML=`<a href="${srch}" target="_blank" rel="noopener">Search Wikipedia for ${esc(nm)}</a>`; });
@@ -5945,7 +5947,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-24T10:31:30";
+const PAGE_VERSION="2026-12-24T10:49:10";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
