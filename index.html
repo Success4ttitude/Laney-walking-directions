@@ -1672,16 +1672,21 @@ function setFoot(){ try{ const km=document.getElementById("kindMail"); if(km) km
 function setH1(){ setFoot(); const h=document.getElementById("appH1"); if(h&&typeof fromC!=="undefined") h.textContent=(fromC==="laney"?"Laney College":CAMPUS[fromC].full)+" Walking Directions"; }
 function renderQuick(){ renderQuickX(); try{ qJump(); }catch(e){} }
 /* Transit panel: buttons at the top that go straight to each kind of ride, so you don't have to scroll. */
+let QJ=null;
 function qJump(){ if(quick!=="bus") return; const pn=document.getElementById("qpanel"); if(!pn||pn.querySelector(".qjump")) return;
-  const items=[...pn.querySelectorAll(".qitem,.app,.plcard")], bt=e=>(e.querySelector("b")?.textContent||"").trim(), hol=e=>/holiday|Transit changes|Know when/i.test(bt(e)), find=f=>items.find(e=>!hol(e)&&f(bt(e),e));
-  const T=[["🚌 Buses",find(t=>/bus stop|^lines? \d|: lines? \d|On .*: lines|^AC Transit( line \d+)?$/i.test(t))],
-    ["🚐 Peralta shuttle",find(t=>/Peralta shuttle/i.test(t))],
-    ["🚇 BART",find(t=>/BART station|^(?:🚇)?BART\b/i.test(t))],
-    ["🛥️ Water shuttle",find(t=>/water shuttle/i.test(t))],
-    ["🎉 Holidays and changes",items.find(e=>e.classList.contains("app")&&/holiday|Transit changes/i.test(bt(e)))]].filter(x=>x[1]);
-  if(T.length<2) return; const bar=document.createElement("div"); bar.className="qjump";
-  bar.innerHTML=`<p class="qhint" style="margin:0 0 6px;color:var(--ink)"><b>Go straight to:</b></p><div class="chips" role="group" aria-label="Go straight to">${T.map((x,i)=>`<button type="button" class="chip" data-qj="${i}">${x[0]}</button>`).join("")}</div>`;
-  pn.prepend(bar); bar.querySelectorAll("[data-qj]").forEach(b=>b.addEventListener("click",()=>{ const el=T[+b.dataset.qj][1]; if(el&&el.isConnected){ const y=el.getBoundingClientRect().top+scrollY-12; window.scrollTo({top:y,behavior:"smooth"}); } })); }
+  const items=[...pn.querySelectorAll(".qitem,.app,.plcard")].filter(e=>!e.parentElement.closest(".qitem,.app,.plcard")), bt=e=>(e.querySelector("b")?.textContent||"").trim();
+  const K=[["bus","🚌 Buses",t=>/bus stop|^lines? \d|: lines? \d|On .*: lines|^AC Transit|\bbus\b/i.test(t)],["shuttle","🚐 Peralta shuttle",t=>/Peralta shuttle/i.test(t)],["bart","🚇 BART",t=>/BART/i.test(t)],["water","🛥️ Water shuttle",t=>/water shuttle/i.test(t)],["hol","🎉 Holidays and changes",(t,e)=>/holiday|Transit changes|Know when/i.test(t)]];
+  const kindOf=e=>{ const t=bt(e); if(/holiday|Transit changes|Know when/i.test(t)) return "hol"; for(const k of K){ if(k[0]!=="hol"&&k[2](t,e)) return k[0]; } const x=(e.textContent||"").slice(0,300); if(/^\s*From:/.test(x)) return ""; if(/AC Transit|\bbus(es)?\b/i.test(x)) return "bus"; return ""; };
+  items.forEach(e=>{ e.dataset.qk=kindOf(e); });
+  const has=K.filter(k=>items.some(e=>e.dataset.qk===k[0])); if(has.length<2) return;
+  if(!QJ) QJ=new Set(has.map(k=>k[0]));
+  const bar=document.createElement("div"); bar.className="qjump";
+  const draw=()=>{ const all=has.every(k=>QJ.has(k[0])), none=!has.some(k=>QJ.has(k[0]));
+    bar.innerHTML=`<p class="qhint" style="margin:0 0 6px;color:var(--ink)"><b>Show:</b> tap one or more</p><div class="chips" role="group" aria-label="Show">${`<button type="button" class="chip${all?" on":""}" data-qa="all" aria-pressed="${all}">All</button><button type="button" class="chip${none?" on":""}" data-qa="none" aria-pressed="${none}">None</button>`+has.map(k=>`<button type="button" class="chip${QJ.has(k[0])?" on":""}" data-qk2="${k[0]}" aria-pressed="${QJ.has(k[0])}">${k[1]}</button>`).join("")}</div>${none?`<p class="qhint" style="margin:6px 0 0">Tap a kind of ride to see it.</p>`:""}`;
+    items.forEach(e=>{ const k=e.dataset.qk; e.style.display=(!k||QJ.has(k))?"":"none"; }); pn.querySelectorAll(".qgo").forEach(g=>{ const p=g.previousElementSibling; if(p&&p.dataset.qk!==undefined) g.style.display=p.style.display; }); pn.querySelectorAll(".sechead").forEach(h=>{ const n=h.nextElementSibling; if(n&&n.dataset.qk!==undefined) h.style.display=n.style.display; });
+    bar.querySelectorAll("[data-qa]").forEach(b=>b.addEventListener("click",()=>{ QJ=new Set(b.dataset.qa==="all"?has.map(k=>k[0]):[]); draw(); }));
+    bar.querySelectorAll("[data-qk2]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.qk2; if(QJ.has(k)) QJ.delete(k); else QJ.add(k); draw(); })); };
+  pn.prepend(bar); draw(); }
 function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined"||fromC==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
   const lab={restroom:"Restrooms",water:"Water fountains and bottle fillers",study:"Places to study",tables:"Tables and places to sit",bus:"Bus, BART and shuttle"}[quick]; if(!lab) return;
   const nm=CAMPUS[fromC].full, d=(CQ[fromC]||{})[quick]||{}, it=d.it||[], L=OFFICES_C[fromC]||[];
