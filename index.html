@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 24, 2026, 3:29 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 24, 2026, 3:38 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3174,7 +3174,7 @@ const CHECKS=[["Laney Library 3rd floor:<br>Are any of the group study rooms sti
  ["Bay Area Legal Aid, Oakland:<br>Still at this address? Posted hours?", "1735 Telegraph Ave, Oakland 94612", 37.80712, -122.27033],
  ["Immigration Institute of the Bay Area, Oakland:<br>Still at this address? Posted hours?", "476 3rd St, Oakland 94607", 37.79678, -122.2758],
  ["Morning tai chi at Wilma Chan Park:<br>Still happening? What time?", "810 Jackson St, Oakland 94607", 37.79795, -122.26772],
- ["Weekend drum circle at the Pergola:<br>Still happening? What days and times?", "Lake Merritt Pergola, El Embarcadero, Oakland 94610", 37.8085, -122.2502]];
+ ["Weekend drum circle at the Pergola:<br>Still happening? What days and times?", "Lake Merritt Pergola, El Embarcadero, Oakland 94610", 37.8085, -122.2502], ["Merritt Veterans Resource Center:<br>Is it in Room R108 or R109?", "Merritt College, R Building, 12500 Campus Dr, Oakland 94619", 37.7923, -122.1678], ["Merritt Career Center:<br>Is it in Room R-109 or Q202?", "Merritt College, 12500 Campus Dr, Oakland 94619", 37.7923, -122.1678], ["College of Alameda Umoja:<br>Is it in Room D-302 or L-215?", "College of Alameda, 555 Ralph Appezzato Memorial Pkwy, Alameda 94501", 37.7799, -122.2786]];
 let chkDone={}; try{ chkDone=JSON.parse(localStorage.getItem("laney_checks2")||"{}"); }catch(e){} const ckK=i=>CHECKS[i][0];
 let chkPick=null;
 function chkDist(c,lat,lng){ return Math.hypot((c[2]-lat)*111132,(c[3]-lng)*88000); }
@@ -6021,7 +6021,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-24T15:29:53";
+const PAGE_VERSION="2026-12-24T15:38:28";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
