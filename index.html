@@ -439,7 +439,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 24, 2026, 12:02 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 24, 2026, 12:12 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3503,7 +3503,13 @@ function bccDir(a,t){ const A=BCC_IN.bld[a.b], T=BCC_IN.bld[t.b], st=[];
   return st; }
 // Type a place, office or room, like Laney's; and tap the map to choose
 const cmRoomRe=/^\s*(?:room\s*)?([a-z]{1,2})\s*-?\s*(\d{3}[a-z]?)\s*$/i;
-function cmFind(c,L,q){ q=(q||"").trim(); if(!q) return []; const out=[];
+function cmFind(c,L,q){ const n0=norm(q||""); const keep=n0.split(" ").filter(w=>!SQ_STOP.has(w)).map(w=>SQ_SYN[w]||w).join(" ");
+  if(keep&&keep!==n0){ const r=cmFind0(c,L,keep); if(r.length){ const r0=cmFind0(c,L,q).filter(e=>!r.some(x=>x.i===e.i&&x.label===e.label)); return r.concat(r0).slice(0,8); } }
+  const r0=cmFind0(c,L,q); if(r0.length||!n0) return r0;
+  if(/\b(math|english|esl|writing|essay|science|chemistry|biology|physics|statistics|spanish|reading|homework)\b/.test(n0)){ const r=cmFind0(c,L,"tutoring"); if(r.length) return r; }
+  const kw=[...new Set(keep.split(" ").filter(w=>w.length>=3))], seen=new Map(); kw.forEach(w=>cmFind0(c,L,w).forEach((e,i)=>{ const k=e.i+"|"+e.label; seen.set(k,[(seen.get(k)||[0])[0]+10-i,e]); }));
+  return [...seen.values()].sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[1]); }
+function cmFind0(c,L,q){ q=(q||"").trim(); if(!q) return []; const out=[];
   const rn=c==="bcc"&&/^\s*(?:rm\.?\s*|room\s*)?(\d{2,3}[a-z]?)\s*$/i.exec(q); const rm=rn?["",  "", rn[1]]:cmRoomRe.exec(q);
   if(rm){ const b=(rm[1]||"").toUpperCase(), n=rm[2].toUpperCase(), lab=b?b+"-"+n:n;
     const exact=L.map((x,i)=>[x,i]).filter(([x])=>x.o&&new RegExp((b?"\\b"+b+"-?":"Room ")+n+"\\b","i").test((x.o.where||"")));
@@ -4730,7 +4736,7 @@ function bindPlaces(pn){ const inp=pn.querySelector("#plQ"), sug=pn.querySelecto
   const showSug=()=>{ const q=placeQ.trim().toLowerCase(); if(!q){ sug.innerHTML=""; return; } const M=placeMatches().slice(0,6);
     sug.innerHTML=M.length?`<p class="plsughead">Matches:</p>`+M.map(x=>`<button type="button" class="plsugi" data-plgo="${NEARBY.indexOf(x)}">${x.ic||""} ${x.n}</button>`).join(""):"";
     sug.querySelectorAll("[data-plgo]").forEach(b=>b.addEventListener("click",()=>{ sug.innerHTML=""; const c=pn.querySelector("#pl"+b.dataset.plgo); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); })); };
-  inp.addEventListener("input",()=>{ placeQ=inp.value; list.innerHTML=placeListHtml(); showSug(); });
+  let plT=null; inp.addEventListener("input",()=>{ placeQ=inp.value; showSug(); clearTimeout(plT); plT=setTimeout(()=>{ list.innerHTML=placeListHtml(); },350); });
   pn.querySelectorAll("[data-lmk]").forEach(b=>b.addEventListener("click",()=>{ lmKind=b.dataset.lmk; plOnly=""; renderBreak(pn); })); pn.querySelectorAll("[data-arch]").forEach(b=>b.addEventListener("click",()=>{ archSel=b.dataset.arch; plOnly=""; renderBreak(pn); }));
   pn.querySelectorAll("[data-ppk]").forEach(b=>b.addEventListener("click",()=>{ ppKind=b.dataset.ppk; plOnly=""; renderBreak(pn); }));
   pn.querySelectorAll("[data-fden]").forEach(b=>b.addEventListener("click",()=>{ faithDen=b.dataset.fden; faithDen2="all"; renderBreak(pn); }));
@@ -5766,7 +5772,24 @@ function goSearch(e){ if(e.k==="person"){ if(e.camp&&typeof campusOn!=="undefine
   if(g.startsWith("pg:")||g.startsWith("pq:")){ backHere(); breakKind="places"; plForce=""; plOnly=""; plFree=false; placeGrp=g.startsWith("pg:")?g.slice(3):"all"; placeQ=g.startsWith("pq:")?g.slice(3):""; const b=document.querySelector('[data-q="apps"]'); if(b&&b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ document.getElementById("qpanel").scrollIntoView({behavior:"smooth",block:"start"}); },250); return; }
   if(g.startsWith("q:")){ backHere(); quick=g.slice(2); renderQuick(); setTimeout(()=>{ const b=document.querySelector(`[data-q="${quick==="water"?"food":quick}"]`); (document.getElementById("qpanel")||b).scrollIntoView({behavior:"smooth",block:"start"}); },200); return; }
   backHere(); quick="campus"; breakKind=g.slice(3); renderQuick(); setTimeout(()=>{ document.getElementById("qpanel").scrollIntoView({behavior:"smooth",block:"start"}); },200); }
+// Everyday ways students ask: if the exact words find nothing, try again with
+// filler words dropped and common words swapped for the names the app uses.
+const SQ_STOP=new Set("where is the a an i im need to my for with help find get go want at of in on can how do does some see buy me please looking look am are there school".split(" "));
+const SQ_SYN={money:"financial aid",counselor:"counseling",counselors:"counseling",counsellor:"counseling",fafsa:"financial aid",grant:"financial aid",grants:"financial aid",transcript:"records",transcripts:"records",register:"records",registration:"records",enroll:"records",enrollment:"records",drop:"records",apply:"admissions",application:"admissions",disability:"accessibility",disabilities:"accessibility",disabled:"accessibility",accommodation:"accessibility",accommodations:"accessibility",dsps:"accessibility",therapy:"wellness",therapist:"wellness",stress:"wellness",anxiety:"wellness",id:"photo id",orientation:"welcome",new:"welcome",laptop:"technology",laptops:"technology",chromebook:"technology",charge:"charging",phone:"charging",housing:"basic needs",homeless:"basic needs",rent:"basic needs",bathroom:"restrooms",bathrooms:"restrooms",toilet:"restrooms",toilets:"restrooms",fees:"cashier",fee:"cashier",pay:"cashier",tutor:"tutoring",tutors:"tutoring"};
 function searchFor(q,all){
+  const n0=norm(q); if(!n0) return [];
+  const r0=searchFor0(q,all); if(r0.length) return r0;
+  const ws=n0.split(" "), keep=ws.filter(w=>!SQ_STOP.has(w)).map(w=>SQ_SYN[w]||w);
+  const lab=n0.replace(/\bcomputer lab\b/,"computers").replace(/\bclass(es)?\b/,"");
+  if(lab!==n0){ const r=searchFor0(lab,all); if(r.length) return r; }
+  if(keep.length&&keep.join(" ")!==n0){ const r=searchFor0(keep.join(" "),all); if(r.length) return r; }
+  if(/\b(english|esl|writing|essay|science|chemistry|biology|physics|statistics|spanish|reading|homework)\b/.test(n0)){ const r=searchFor0("tutoring",all); if(r.length) return r; }
+  // last try: places that match any one of the words
+  const kw=[...new Set(keep.join(" ").split(" ").filter(w=>w.length>=3))]; if(!kw.length) return [];
+  const seen=new Map(); kw.forEach(w=>searchFor0(w,all).forEach((e,i)=>{ const k=e.label+"|"+(e.sub||""); const s=(seen.get(k)||[0,e])[0]+10-i; seen.set(k,[s,e]); }));
+  return [...seen.values()].sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[1]);
+}
+function searchFor0(q,all){
   const n=norm(q); if(!n) return [];
   const words=n.split(" "), compact=n.replace(/ /g,"");
   const out=[];
@@ -5947,7 +5970,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-24T12:02:48";
+const PAGE_VERSION="2026-12-24T12:12:37";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
