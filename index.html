@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 23, 2026, 9:48 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 23, 2026, 9:55 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1687,7 +1687,7 @@ function qJump(){ if(quick!=="bus") return; const pn=document.getElementById("qp
     bar.querySelectorAll("[data-qa]").forEach(b=>b.addEventListener("click",()=>{ QJ=new Set(b.dataset.qa==="all"?has.map(k=>k[0]):[]); draw(); }));
     bar.querySelectorAll("[data-qk2]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.qk2; if(QJ.has(k)) QJ.delete(k); else QJ.add(k); draw(); })); };
   pn.prepend(bar); draw(); }
-function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined") return; const xc=quick==="water"?(FOODC||fromC):fromC; if(xc==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
+function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined") return; const xc=(quick==="water"||quick==="study")?(FOODC||fromC):fromC; if(xc==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
   const lab={restroom:"Restrooms",water:"Water fountains and bottle fillers",study:"Places to study",tables:"Tables and places to sit",bus:"Bus, BART and shuttle"}[quick]; if(!lab) return;
   const nm=CAMPUS[xc].full, d=(CQ[xc]||{})[quick]||{}, it=d.it||[], L=OFFICES_C[xc]||[];
   const offs=(d.off||[]).map(k=>L.find(x=>x.k===k)).filter(Boolean);
@@ -1706,7 +1706,8 @@ function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined")
     h+=`<div class="app campq"><b>🚐 Peralta shuttle (between ${nm} and Laney)</b><br><b>Who can ride:</b> current Peralta students. Faculty and staff: check <a href="https://www.peralta.edu/shuttle" target="_blank" rel="noopener">peralta.edu/shuttle</a>.<br><b>When:</b> Monday – Thursday (Fall 2026 times below). Peralta's shuttle FAQ says it runs year-round, including summer, but not on holidays. It doesn't say whether it runs over winter break, so that isn't confirmed. Check peralta.edu/shuttle before you go. Spring 2027 times aren't posted yet (checked Dec 23, 2026). It's ${S.ride.replace("about","about a")} each way.<br><b>How to board:</b> show your Peralta student ID to the driver, and use your phone to create a “Smart-tag” QR code that logs you on the bus.<br><b>Stop at ${nm}:</b> ${S.stop}.${xc==="coa"?" (Sources disagree: College of Alameda's campus map puts the shuttle stop by Lot C. If you know which is right, please let Joyce know.)":""}<div class="sched" style="margin-top:6px"><table><tr><th>Leaves Laney</th><th>Leaves ${nm}</th></tr>${S.t.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table></div>Check <a href="https://www.peralta.edu/shuttle" target="_blank" rel="noopener">Peralta's shuttle page</a> for any changes.${go(si,xc==="bcc"?"Directions to the Main Building entrance":"Directions to the shuttle stop")}</div>`; }
   if(quick==="bus"){ const hol=[...pn.querySelectorAll(".app")].filter(a=>/^(AC Transit holiday|BART and Caltrain holiday)/.test(a.textContent.trim())||/The Line 22 app/.test(a.textContent)).map(a=>a.outerHTML).join(""); h=h.replace("</b></div>","</b></div>"+WS_HTML()+hol); }
   if(quick==="water") h=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-fw="food" aria-selected="false">🍴 Food</button><button type="button" role="tab" data-fw="water" aria-selected="true">💧 ${({coa:"CoA",bcc:"BCC",laney:"Laney",mer:"Merritt"})[xc]} water</button></div>`+h;
-  pn.innerHTML=h; pn.querySelectorAll("[data-fw]").forEach(b=>b.addEventListener("click",()=>{ quick=b.dataset.fw; renderQuick(); })); }
+  if(quick==="study"){ h=foodSiteChips()+(siteSel==="off"?`<div class="app campnote">This app doesn't have places to study near ${nm} yet. If you know one, please let Joyce know.</div>`:h); }
+  pn.innerHTML=h; pn.querySelectorAll("[data-fw]").forEach(b=>b.addEventListener("click",()=>{ quick=b.dataset.fw; renderQuick(); })); if(quick==="study") wireFc(pn); }
 const CQ_GO={
   coa:{"Library, open computer lab and tutoring":{p:"Building L"},"Public seating":{p:"Building H"},"Cougar's Den":{p:"Building F"},"Cougar's Den and Cafeteria":{p:"Building F"},
        "AC Transit bus stop":{p:"AC Transit bus stop on Webster Street"},"On Webster Street: lines 51A, O, 851, 30 and W":{p:"AC Transit bus stop on Webster Street",l:"Directions to the Webster Street bus stop"},"At the college: lines 19 and 96":{p:"Ralph Appezzato Memorial Pkwy (Atlantic Ave) entrance",l:"Directions to the Ralph Appezzato Memorial Pkwy entrance"},"Peralta shuttle stop":{p:"Peralta shuttle stop"}},
@@ -1724,7 +1725,7 @@ function renderQuick0(){
   if(!quick){ pn.innerHTML=""; return; }
   const f=fromSel.value.split("~")[0];
   if(quick==="apps"||quick==="campus"){ if(quick==="campus"&&!["offices","people","classes","room","degrees"].includes(breakKind)) breakKind="offices"; renderBreak(pn); return; }
-  if(quick==="study"){ pn.innerHTML=renderStudy(); listTools(pn,"study","Closest to Laney"); pn.querySelectorAll("[data-sgo]").forEach(b=>b.addEventListener("click",()=>evGo(STUDY[+b.dataset.sgo]))); pn.querySelectorAll("[data-site]").forEach(b=>b.addEventListener("click",()=>{ siteSel=b.dataset.site; renderQuick(); })); markElevators(pn,{}); return; }
+  if(quick==="study"){ pn.innerHTML=renderStudy(); listTools(pn,"study","Closest to Laney"); pn.querySelectorAll("[data-sgo]").forEach(b=>b.addEventListener("click",()=>evGo(STUDY[+b.dataset.sgo]))); wireFc(pn); markElevators(pn,{}); return; }
   if(quick==="restroom" && !RESTROOMS.filter(r=>!restSel.size||restSel.has(r.g)).length){
     const label=restSel.size?[...restSel].map(k=>RTYPES.find(x=>x[0]===k)[1]).join(" or ")+" restroom":"Restroom";
     pn.innerHTML=restChips()+`<p class="qhint" style="color:var(--ink)"><b>${label} locations are coming soon.</b></p>
@@ -1792,7 +1793,7 @@ function renderQuick0(){
   pn.innerHTML=h; wireWhere(pn); if(!(quick==="food"&&FC!=="laney")) markElevators(pn,{noWater:quick==="water"}); if(quick==="food"&&FC==="laney") listTools(pn,"food",f?"Closest first":"Closest to Laney",!!f);
   pn.querySelectorAll("[data-fw]").forEach(b=>b.addEventListener("click",()=>{ quick=b.dataset.fw; renderQuick(); }));
   pn.querySelectorAll("[data-site]").forEach(b=>b.addEventListener("click",()=>{ siteSel=b.dataset.site; renderQuick(); }));
-  pn.querySelectorAll(".fcSel").forEach(s=>{ s.addEventListener("change",()=>{ FOODC=s.value===fromC?"":s.value; siteSel="laney"; renderQuick(); }); s.addEventListener("blur",()=>{ if(siteSel!=="laney"){ siteSel="laney"; renderQuick(); } }); });
+  if(quick==="food") pn.querySelectorAll(".fcSel").forEach(s=>{ s.addEventListener("change",()=>{ FOODC=s.value===fromC?"":s.value; siteSel="laney"; renderQuick(); }); s.addEventListener("blur",()=>{ if(siteSel!=="laney"){ siteSel="laney"; renderQuick(); } }); });
   if(quick==="restroom"||quick==="water"||quick==="tables") bindChips();
   pn.querySelectorAll(".qmore").forEach(b=>b.addEventListener("click",()=>{ const box=b.nextElementSibling, open=box.hidden; box.hidden=!open; b.setAttribute("aria-expanded",String(open)); b.textContent=open?"Hide times":"See all times"; }));
   pn.querySelectorAll("[data-shut]").forEach(c=>c.addEventListener("click",()=>{
@@ -2913,6 +2914,7 @@ function exhibitsHtml(x){
     return `<div class="exi"><b>${e.t}</b><br><i>${e.s>t?"Coming up: ":""}${when}</i><br>${e.g}<br>${e.d}${e.u&&!(x.l||[]).some(l=>l[1]===e.u)?`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${x.ic}</span><a href="${e.u}" target="_blank" rel="noopener">About this exhibit</a></span>`:""}</div>`;}).join("")}</div>`;
 }
 let siteSel="both"; let FOODC="";
+function wireFc(pn){ pn.querySelectorAll(".fcSel").forEach(s=>{ s.addEventListener("change",()=>{ FOODC=s.value===fromC?"":s.value; siteSel="laney"; renderQuick(); }); s.addEventListener("blur",()=>{ if(siteSel!=="laney"){ siteSel="laney"; renderQuick(); } }); }); pn.querySelectorAll("[data-site]").forEach(b=>b.addEventListener("click",()=>{ siteSel=b.dataset.site; renderQuick(); })); }
 const FTAB_NM={coa:"Alameda",bcc:"Berkeley",laney:"Laney",mer:"Merritt"};
 const foodSiteChips=()=>{ const fc=FOODC||fromC; return `<div class="qtabs ftabs" role="tablist" aria-label="Where"><button type="button" role="tab" data-site="both" aria-selected="${siteSel==="both"}">Both</button><span class="ftabat" role="tab" aria-selected="${siteSel==="laney"}"><span aria-hidden="true">At ${XC_ICON[fc]} ${FTAB_NM[fc]} ▾</span><select class="fcSel" aria-label="At which college">${["coa","bcc","laney","mer"].map(k=>`<option value="${k}"${k===fc?" selected":""}>${XC_ICON[k]} ${CAMPUS[k].full}</option>`).join("")}</select></span><button type="button" role="tab" data-site="off" aria-selected="${siteSel==="off"}">Off campus</button></div>`; };
 const siteChips=()=>`<div class="qtabs" role="tablist" aria-label="Where">${[["both","Both"],["laney","At Laney"],["off","Off campus"]].map(([k,l])=>`<button type="button" role="tab" data-site="${k}" aria-selected="${siteSel===k}">${l}</button>`).join("")}</div>`;
@@ -2964,7 +2966,7 @@ function listTools(pn,key,firstLabel,keepNatural){ const items=[...pn.querySelec
     inp.addEventListener("input",()=>{ if(st.pick){ st.pick=""; sel.value=""; all.hidden=true; apply(); } }); }
   order(); apply(); }
 function renderStudy(){
-  let hd=0; return siteChips()+`<p class="qhint">Quiet places to study.</p>`+STUDY.map((x,i)=>siteOk(x)?(x.off&&!hd++?`<p class="qhint sechead">Off campus</p>`:(!x.off&&i===0?`<p class="qhint sechead">At Laney</p>`:""))+`<div class="qitem plcard"><div class="qi"><b>📖 ${paren2(x.n)}</b><span class="qm">${x.w}</span><span class="qm nomark">${sentLines(x.d)}</span>${x.u?`<span class="lkrow"><span class="lkb" aria-hidden="true">🔗</span><a class="wkmore" href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}<div class="btns" style="margin-top:8px">${x.id?`<button type="button" class="btn" data-sgo="${i}">Directions</button>`:`<button type="button" class="btn ghost" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button>`}</div></div></div>`:"").join("");
+  let hd=0; return foodSiteChips()+`<p class="qhint">Quiet places to study.</p>`+STUDY.map((x,i)=>siteOk(x)?(x.off&&!hd++?`<p class="qhint sechead">Off campus</p>`:(!x.off&&i===0?`<p class="qhint sechead">At Laney</p>`:""))+`<div class="qitem plcard"><div class="qi"><b>📖 ${paren2(x.n)}</b><span class="qm">${x.w}</span><span class="qm nomark">${sentLines(x.d)}</span>${x.u?`<span class="lkrow"><span class="lkb" aria-hidden="true">🔗</span><a class="wkmore" href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}<div class="btns" style="margin-top:8px">${x.id?`<button type="button" class="btn" data-sgo="${i}">Directions</button>`:`<button type="button" class="btn ghost" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button>`}</div></div></div>`:"").join("");
 }
 const PGROUPS=[["all","All"],["mus","Museums & libraries"],["lake","Parks & outdoors"],["show","Shows & movies"],["mkt","Farmers markets"],["comm","Classes & community"],["lm","Landmarks"],["help","Help & services"],["mh","Mental health & support"],["faith","Faith"]]; PGROUPS.splice(PGROUPS.length-1,0,["ala","Across the water (Alameda)"]); PGROUPS.splice(PGROUPS.length-1,0,["pc","Other Peralta campuses"]); PGROUPS.splice(PGROUPS.length-1,0,["pp","People who came before you"]);
 // Starting campus for walks, Places to see and Food: Laney, Alameda (CoA), Berkeley (BCC) or Merritt
@@ -5835,7 +5837,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-23T21:48:27";
+const PAGE_VERSION="2026-12-23T21:55:11";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
