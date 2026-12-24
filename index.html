@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 24, 2026, 5:05 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 24, 2026, 5:14 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -4696,7 +4696,7 @@ const archOf=x=>{ if(!(x.lm||x.lmAlso||x.alaLm||x.bkm)) return ""; const d=Strin
 const lmKindOk=x=>(lmKind==="arch"&&archOf(x)&&(archSel==="all"||archOf(x)===archSel))||lmKind==="all"||(lmKind==="oak"&&lmNo(x)>0)||(lmKind==="ala"&&x.alm)||(lmKind==="bk"&&x.lmCity==="Berkeley")||(lmKind==="pie"&&x.lmCity==="Piedmont")||(lmKind==="eme"&&x.lmCity==="Emeryville")||(lmKind==="alb"&&x.lmCity==="Albany")||(lmKind==="sle"&&x.lmCity==="San Leandro")||(lmKind==="ca"&&x.chl)||(lmKind==="nat"&&x.nhl)||(lmKind==="nr"&&x.nr)||(lmKind==="sign"&&x.sign)||(lmKind==="hp"&&x.hp)||(lmKind==="pd"&&x.pd);
 function placeMatches(){ const L0=placeMatches0(); return plOnly||plMode!=="visit"?L0:L0.filter(x=>rndCanGo(x)&&(!plMax||((!x.ala||x.at!=null)&&plWalk(x)<=plMax))&&(!plMiles||(plMi(x)!=null&&plMi(x)<=plMiles))); }
 function placeMatches0(){ if(plOnly){ const o=NEARBY.find(x=>x.n===plOnly); if(o) return [o]; } const q=placeQ.trim().toLowerCase(); let L=NEARBY.filter(x=>(placeGrp==="lm"&&(x.lm||x.lmAlso||x.alaLm||x.bkm))||(!(x.faith&&x.n!==plForce&&(!US.fPlaces||!usFaithOk(x.faith)))&&!(x.lmFaith&&!US.fPlaces)))
-    .filter(x=>placeGroup(x)!=="go"&&(placeGrp==="all"?placeGroup(x)!=="mh"&&placeGroup(x)!=="lm":placeGrp==="lm"?(placeGroup(x)==="lm"||x.lmAlso||x.alaLm||x.bkm):placeGrp==="faith"?(placeGroup(x)==="faith"||(x.lm&&x.faith)):placeGrp==="pc"?!!x.pc:placeGroup(x)===placeGrp));
+    .filter(x=>placeGroup(x)!=="go"&&(placeGrp==="all"?placeGroup(x)!=="mh"&&(placeGroup(x)!=="lm"||!!q):placeGrp==="lm"?(placeGroup(x)==="lm"||x.lmAlso||x.alaLm||x.bkm):placeGrp==="faith"?(placeGroup(x)==="faith"||(x.lm&&x.faith)):placeGrp==="pc"?!!x.pc:placeGroup(x)===placeGrp));
   if(placeGrp==="lm"&&lmKind!=="all") L=L.filter(lmKindOk);
   if(placeGrp==="pp"&&ppKind!=="all") L=L.filter(x=>ppHas(x,ppKind));
   if(placeGrp==="faith"&&faithDen!=="all") L=L.filter(x=>x.faith===faithDen&&(faithDen2==="all"||x.den===faithDen2));
@@ -5904,7 +5904,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-24T05:05:43";
+const PAGE_VERSION="2026-12-24T05:14:11";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
