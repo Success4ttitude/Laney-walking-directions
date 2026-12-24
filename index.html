@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 24, 2026, 5:14 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 24, 2026, 5:23 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2276,7 +2276,7 @@ document.addEventListener("toggle",e=>{ const d=e.target; if(!d||d.id!=="laneyDi
 function foodBody(x){
   const grp=(lab,lines,notes)=>lines&&lines.length?`<div class="fgrp">${lab?`<b class="flab">${lab}</b>${(lines.length>1||/lgap|<br>/.test(lines[0]||""))&&/hours/.test(lab)?"<br>":" "}`:""}${lines.length>1?lines.map(l=>`<span class="ln">${keepDates(l)}</span>`).join(""):keepDates(lines[0])}${(notes||[]).map(n=>`<div class="fnote">${keepDates(n)}</div>`).join("")}</div>`:"";
   return (x.faith?grp("Faith:",[x.faith+(x.den&&x.den!==x.faith?" ("+x.den+")":"")]):"")+grp("What:",x.d?[autoLink(sentLines(x.d),x.n)]:[])+(x.gf?grp("Good for:",[x.gf]):"")+grp(x.wl||(x.person?"Where they're from:":"Where:"),[wOf(x)],x.wn)+(x.person?"":grp(x.faith?"Service times:":"Days and hours:",x.h||["Not listed yet."],(x.hn||[]).map(sentLines)))+(x.sec||[]).filter(s=>!s[2]||s[2]>=new Date().toLocaleDateString("en-CA")).map(([lab,lines])=>`<div class="fgrp"><b class="flab">${lab}</b><ul class="secl">${lines.map(t=>`<li>${t}</li>`).join("")}</ul></div>`).join("")+(x.q?`<div class="fgrp fq">${x.q.replace(" Please let Joyce know","<br>Please let Joyce know")}</div>`:"")
-    +ppSchHtml(x)+(x.see&&x.see.length?`<div class="fgrp"><b class="flab">See also:</b>${x.see.map(([t,g])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">👉</span><a href="#" data-go2="${g}">${t}</a></span>`).join("")}</div>`:"")+(x.l&&x.l.length?`<div class="fgrp">${x.l.map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(u)}</span><a href="${u}" target="_blank" rel="noopener">${t.length>32?t.replace(/ (\([^()]*\))$/,"<br>$1"):t}</a></span>`).join("")}</div>`:"")+(x.nolink&&!(x.l&&x.l.length)?`<div class="fgrp qhint">${x.nolink}</div>`:"")+reportHtml(x);
+    +ppSchHtml(x)+(x.see&&x.see.length?`<div class="fgrp"><b class="flab">See also:</b>${x.see.map(([t,g])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">👉</span><a href="#" data-go2="${g}">${t}</a></span>`).join("")}</div>`:"")+(x.l&&x.l.length?`<div class="fgrp">${x.l.map(([t,u])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(u)}</span><a href="${u}" target="_blank" rel="noopener">${t.length>32?t.replace(/ (\([^()]*\))$/,"<br>$1"):t}</a>${arcNote(u,t)}</span>`).join("")}</div>`:"")+(x.nolink&&!(x.l&&x.l.length)?`<div class="fgrp qhint">${x.nolink}</div>`:"")+reportHtml(x);
 }
 const plainTx=t=>String(t).replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&");
 // "Add to my calendar": makes a calendar file for one event; the phone's calendar app opens it
@@ -3928,7 +3928,8 @@ const CLASS_LINKS_C={
   coa:[["Degrees & certificates","https://alameda.edu/degrees-and-certificates","The degrees and certificates you can earn at College of Alameda."],["Career & technical programs","https://alameda.edu/academics/career-technical-education-programs/","College of Alameda's job training programs."]],
   mer:[["Class schedule & catalog","https://www.merritt.edu/class-schedule","Search classes, and Merritt's catalog."],["Degrees & certificates","https://www.peralta.edu/admissions/degrees-certificates","The degrees and certificates you can earn at Merritt, on Peralta's list for all four colleges."],["Programs (saved August 2025 copy)","https://web.archive.org/web/20250805100209/https://www.merritt.edu/programs/","Merritt's programs and what each one offers."],["Academic disciplines","https://www.merritt.edu/academic-disciplines","Every subject Merritt teaches."],["Career education","https://merritt.edu/career-education","Job training programs."]]};
 const CLASS_DISTRICT=[["Class schedules for all four colleges","https://www.peralta.edu/admissions/schedule-catalog","Peralta's online class schedule, the printed schedules and each college's catalog."],["Degrees & certificates at all four colleges","https://www.peralta.edu/admissions/degrees-certificates","What you can earn at each college."]];
-const clRow=(ic,[t,u,d])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${ic}</span><span><a href="${u}" target="_blank" rel="noopener">${t}</a><br>${d.replace(/ (\S+ \S+)$/,(m,w)=>" "+w.replace(" ","&nbsp;"))}</span></span>`;
+const arcNote=(u,t)=>/web\.archive\.org/.test(u)?`<br><span class="qhint" style="display:block;margin:2px 0 0;font-size:14px">This is a saved copy, so it can take a few seconds to load and may be out of date. If you find a newer page, please <a href="mailto:${EMAIL}?subject=${encodeURIComponent(campNm()+" directions: newer page for "+plainTx(t))}&body=${encodeURIComponent("Saved copy: "+u+"\n\nNewer page:\n")}">let Joyce know</a>.</span>`:"";
+const clRow=(ic,[t,u,d])=>`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${ic}</span><span><a href="${u}" target="_blank" rel="noopener">${t}</a><br>${d.replace(/ (\S+ \S+)$/,(m,w)=>" "+w.replace(" ","&nbsp;"))}${arcNote(u,t)}</span></span>`;
 
 // ---- Compare degrees & certificates at the four colleges: from Peralta's Degrees and Certificates page (peralta.edu/admissions/degrees-certificates), copied Dec 22, 2026 ----
 const DEG_RAW=`#bcc
@@ -5904,7 +5905,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-24T05:14:11";
+const PAGE_VERSION="2026-12-24T05:23:24";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
