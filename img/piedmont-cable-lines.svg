@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="830" viewBox="0 0 760 830" font-family="Helvetica,Arial,sans-serif">
 <rect width="760" height="830" fill="#f7f5ef"/>
 <text x="20" y="34" font-size="22" font-weight="700" fill="#1e3d2a">Streetcar lines near Laney, 1876–1896</text>
-<path d="M313.1,554.8 L308.0,496.2 L323.4,424.6 L346.1,389.4 L380.0,407.6 L400.6,433.7 L444.8,402.4 L482.9,389.4 L490.1,415.4 L459.2,454.5 L500.3,476.6 L485.9,511.8 L410.9,535.2 L346.1,563.9Z" fill="#cfe3ef" stroke="#9cc2d8"/>
-<text x="380" y="496" font-size="14" fill="#2c5d7a" text-anchor="middle">Lake</text><text x="380" y="512" font-size="14" fill="#2c5d7a" text-anchor="middle">Merritt</text>
+<path d="M341.9,554.8 L336.8,496.2 L352.2,424.6 L374.9,389.4 L408.8,407.6 L429.4,433.7 L473.6,402.4 L511.7,389.4 L518.9,415.4 L488.0,454.5 L529.1,476.6 L514.7,511.8 L439.7,535.2 L374.9,563.9Z" fill="#cfe3ef" stroke="#9cc2d8"/>
+<text x="406" y="496" font-size="14" fill="#2c5d7a" text-anchor="middle">Lake</text><text x="406" y="512" font-size="14" fill="#2c5d7a" text-anchor="middle">Merritt</text>
 <path d="M205.1,539.1 L248.3,487.1" fill="none" stroke="#8a6d3b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M248.3,487.1 L189.7,454.5 L122.9,420.7 L50.9,392.0" fill="none" stroke="#8a6d3b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M213.4,531.3 L200.0,522.2 L230.9,470.1 L241.1,476.6 L213.4,531.3" fill="none" stroke="#c0392b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -50,5 +50,5 @@
 <line x1="30" y1="728" x2="80" y2="728" stroke="#8a6d3b" stroke-width="5" stroke-linecap="round"/><text x="92" y="733" font-size="15" fill="#222">14th Street horse car line (1877), electric from 1892</text>
 <line x1="30" y1="754" x2="80" y2="754" stroke="#6b4c9a" stroke-width="3" stroke-linecap="round" stroke-dasharray="2,5"/><text x="92" y="759" font-size="15" fill="#222">Earlier horse car branch through Blair's ranch (to 1890)</text>
 <text x="30" y="784" font-size="13" fill="#555">Before 1890, horse cars ran up Broadway and Piedmont Ave to the cemetery.</text>
-<text x="30" y="804" font-size="13" fill="#555">Approximate, not to scale. Drawn by this app from Oakland LocalWiki, Wikipedia and History of Piedmont.</text>
+<text x="30" y="804" font-size="13" fill="#555">Approximate, not to scale. Drawn by this app from Oakland LocalWiki, Wikipedia, History of Piedmont.</text>
 </svg>
