@@ -3777,9 +3777,10 @@ function wcInline(a,k,c){ const host=a.closest(".wcinline"); if(host&&host.datas
   t.after(box); a.setAttribute("aria-expanded","true"); }
 document.addEventListener("click",e=>{ const x=e.target.closest&&e.target.closest("[data-wcclose]"); if(!x) return; e.preventDefault(); const b=x.closest(".wcinline"); if(b){ const t=b.previousElementSibling; b.remove(); if(t) t.querySelectorAll("[aria-expanded]").forEach(y=>y.setAttribute("aria-expanded","false")); } });
 
-function cardSheet(k,c){ const A=c==="laney"?ofCards():(OFFICES_C[c]||[]), x=A.find(y=>y.k===k); if(!x){ ofShow(k,c==="laney"?"":c); return; }
-  const sp=ofPfx, sc=ofCampC; ofPfx=CAMPUS[c].sh; ofCampC=c;
-  const html=ofCardHtml(x,c==="laney"?A.indexOf(x):9000+Object.keys(CAMPUS).indexOf(c)*500+A.indexOf(x)).replace(/ id="ofc\d+"/,"");
+function cardSheet(k,c,ex){ const A=c==="laney"?ofCards():(OFFICES_C[c]||[]), x=A.find(y=>y.k===k); if(!x){ ofShow(k,c==="laney"?"":c); return; }
+  const sp=ofPfx, sc=ofCampC; ofPfx=CAMPUS[c].sh; ofCampC=c; const ix=y=>c==="laney"?A.indexOf(y):9000+Object.keys(CAMPUS).indexOf(c)*500+A.indexOf(y);
+  let html=ofCardHtml(x,ix(x)).replace(/ id="ofc\d+"/,"");
+  const y2=ex?A.find(y=>y.k===ex):null; if(y2) html+=`<details class="tile welcome winfo" style="margin-top:12px"><summary class="tt"><span class="wtri" aria-hidden="true">▶</span> From another Peralta college? See what you can use at ${CAMPUS[c].full}</summary><div class="wcbody">${ofCardHtml(y2,ix(y2)).replace(/ id="ofc\d+"/,"")}</div></details>`;
   ofPfx=sp; ofCampC=sc;
   let d=document.getElementById("cardSheet"); if(!d){ d=document.createElement("div"); d.id="cardSheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); document.body.appendChild(d); }
   d.innerHTML=`<div class="cs-bar"><button type="button" class="btn ghost cs-x" data-csclose="1">✕ Close</button></div><div class="cs-body">${html}</div>`;
@@ -3797,16 +3798,16 @@ function wcFold(T,c){ T.querySelectorAll(".wcfold").forEach(x=>x.remove()); cons
   const d=document.createElement("details"); d.className="tile welcome winfo wcfold";
   d.innerHTML=`<summary class="tt"><span class="wtri" aria-hidden="true">▶</span> ${nm} Welcome Center: what it helps with, hours, phone, tours and student ID</summary><div class="wcbody">${html}</div>`;
   T.appendChild(d); }
-document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; cardSheet(c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center",c); });
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; cardSheet(c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center",c,"Students from other Peralta colleges"); });
 
 function renderTiles(){ document.querySelectorAll(".wcinline").forEach(b=>b.remove()); const top=document.getElementById("campTop"), L=document.getElementById("tilesL"), C=document.getElementById("tilesC"), fp=document.getElementById("fromPer"); if(!top||!L||!C) return;
   footSec(); campView(); top.innerHTML=fromChips("Your campus:")+'<div style="height:10px"></div>';
-  const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp){ fp.style.display=""; fp.innerHTML=c==="laney"?`<a href="#" data-go2="oc:Students from other Peralta colleges">From another Peralta college?<br>See what you can use at Laney</a>`:`<a href="#" data-wcardk="${c}">From another Peralta college?<br>See what you can use at ${CAMPUS[c].full}</a>`; }
-  if(c==="laney"){ wcFold(L,"laney"); return; }
+  const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp){ fp.style.display="none"; fp.innerHTML=""; } if(false){ fp.innerHTML=c==="laney"?`<a href="#" data-go2="oc:Students from other Peralta colleges">From another Peralta college?<br>See what you can use at Laney</a>`:`<a href="#" data-wcardk="${c}">From another Peralta college?<br>See what you can use at ${CAMPUS[c].full}</a>`; }
+  if(c==="laney"){ L.querySelectorAll(".wcfold").forEach(x=>x.remove()); return; }
   const nm=CAMPUS[c].full, a=CAMP_ADDR[c], w=(OFFICES_C[c]||[]).find(x=>x.k==="Welcome Center");
   C.innerHTML=`<div class="tile offc"><span class="tt">Coming from off campus?</span><span class="ts"><span class="nw">${nm}</span><br>${a[0]}<br><span class="nw">${a[1]}</span></span><button type="button" class="btn" data-maps="${nm}, ${a[2]}" data-label="${nm}">Open in Maps</button></div>`
    +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${TILE_W[c].room}<br>${TILE_W[c].mark}</span><a class="tlink" href="#" data-wcard="${c}">📇 Learn more</a><a class="tlink" href="${TILE_W[c].learn}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(TILE_W[c].learn)}</span> ${TILE_W[c].lab}</a><button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
-  wcFold(C,c);
+  if(!w) wcFold(C,c);
 }
 // "Get directions" on a New-to tile: walking steps to the Welcome Center right under the tiles, from where new students usually arrive
 const WEL_START={coa:"AC Transit bus stop on Webster Street",mer:"Bus stop and Peralta shuttle stop (line 54 and the shuttle use the same stop)",bcc:"Main Building entrance (2050 Center St)"};
