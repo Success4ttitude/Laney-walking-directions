@@ -217,7 +217,7 @@
   .nextopen{margin:8px 0 0}
   .qtabs{display:flex;margin:6px 0 8px;border:2px solid var(--green,#0f5c3a);border-radius:12px;overflow:hidden}
   .qtabs button{flex:1;padding:10px 6px;font:inherit;font-weight:800;border:0;background:#fff;color:var(--green,#0f5c3a);cursor:pointer}
-  .qtabs button[aria-selected="true"]{background:var(--green,#0f5c3a);color:#fff}.ftabs button{flex:1 1 auto;white-space:nowrap;padding:10px 8px}.ftabat{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;padding:10px 4px;font-weight:800;background:#fff;color:var(--green,#0f5c3a);border-left:1px solid var(--green,#0f5c3a);border-right:1px solid var(--green,#0f5c3a);white-space:nowrap}.ftabat[aria-selected="true"]{background:var(--green,#0f5c3a);color:#fff}.camp1{display:flex;gap:5px;margin:4px 0 2px}.camp1 .chip{flex:1 1 0;min-width:0;padding:9px 2px;margin:0;font-size:15px;white-space:nowrap;text-align:center}.ofat{position:relative;display:inline-block;border:1.5px solid currentColor;border-radius:9px;padding:1px 7px;margin:0 2px;white-space:nowrap}.ofat select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}div.chip[data-bk]{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap;line-height:1.25}.dgm{letter-spacing:-1px;white-space:nowrap}[data-bk="degrees"]{white-space:nowrap;font-size:15px;padding-left:4px;padding-right:4px}.ftabat select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+  .qtabs button[aria-selected="true"]{background:var(--green,#0f5c3a);color:#fff}.ftabs button{flex:1 1 auto;white-space:nowrap;padding:10px 8px}.ftabat{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;padding:10px 4px;font-weight:800;background:#fff;color:var(--green,#0f5c3a);border-left:1px solid var(--green,#0f5c3a);border-right:1px solid var(--green,#0f5c3a);white-space:nowrap}.ftabat[aria-selected="true"]{background:var(--green,#0f5c3a);color:#fff}.camp1{display:flex;gap:5px;margin:4px 0 2px}.camp1 .chip{flex:1 1 0;min-width:0;padding:9px 2px;margin:0;font-size:15px;white-space:nowrap;text-align:center}.chips.rtrow{display:flex!important;flex-wrap:nowrap!important;gap:5px}.chips.rtrow .chip{margin:0!important;padding-left:9px!important;padding-right:9px!important;white-space:nowrap;flex:0 1 auto;font-size:15px}.rcat{position:relative;display:inline-flex!important;align-items:center;justify-content:center}.rcat>span{white-space:nowrap}.chips.rtrow{font-size:14.5px}.chips.rtrow .chip{font-size:14.5px;padding-left:8px!important;padding-right:8px!important}.rcat select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.ofat{position:relative;display:inline-block;border:1.5px solid currentColor;border-radius:9px;padding:1px 7px;margin:0 2px;white-space:nowrap}.ofat select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}div.chip[data-bk]{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap;line-height:1.25}.dgm{letter-spacing:-1px;white-space:nowrap}[data-bk="degrees"]{white-space:nowrap;font-size:15px;padding-left:4px;padding-right:4px}.ftabat select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
   .nextopen .qd{display:block;margin-top:4px}
   .issues{margin:8px 0}
   .iss{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:16px;line-height:1.3;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);margin:0}
@@ -438,7 +438,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 23, 2026, 10:10 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 23, 2026, 10:24 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1554,8 +1554,8 @@ const RESTROOMS=[
 const RTYPES=[["women","Women's"],["men","Men's"],["allgender","All-gender"]];
 const rName=g=>g==="notsure"?"Restrooms":RTYPES.find(x=>x[0]===g)[1]+" restroom";
 const restSel=new Set();   // empty = show every type
-function restChips(){
-  return `<div class="chips" role="group" aria-label="Restroom type">${RTYPES.map(([k,l])=>`<button type="button" class="chip${restSel.has(k)?" on":""}" data-rt="${k}" aria-pressed="${restSel.has(k)}">${l}</button>`).join("")}</div>`;
+function restChips(){ const rc=FOODC||fromC;
+  return `<div class="chips rtrow" role="group" aria-label="Restroom type"><span class="chip on rcat"><span aria-hidden="true">${XC_ICON[rc]} ${({coa:"CoA",bcc:"BCC",laney:"Laney",mer:"Merritt"})[rc]} ▾</span><select class="rcSel" aria-label="Restrooms at which college">${["coa","bcc","laney","mer"].map(k=>`<option value="${k}"${k===rc?" selected":""}>${XC_ICON[k]} ${CAMPUS[k].full}</option>`).join("")}</select></span>${RTYPES.map(([k,l])=>`<button type="button" class="chip${restSel.has(k)?" on":""}" data-rt="${k}" aria-pressed="${restSel.has(k)}">${l}</button>`).join("")}</div>`;
 }
 const WTYPES=[["filtered","Filtered (bottle filler)"],["drinking","Drinking fountain"]];
 // Tables, benches and places to sit. io: "inside", "outside" or "bench"; map: [x,y] spot on the campus map for outdoor tables (from Joyce's campus walk)
@@ -1580,6 +1580,7 @@ function bindChips(){
   document.querySelectorAll("#qpanel .chip[data-rt]").forEach(c=>c.addEventListener("click",()=>{
     const k=c.dataset.rt; restSel.has(k)?restSel.delete(k):restSel.add(k); renderQuick();
   }));
+  wireRc();
 }
 let quick="";
 /* ---------- Closed restrooms and water ----------
@@ -1643,14 +1644,24 @@ const CQ={
   ["Women's and men's restrooms, 3rd floor","Main Building, 3rd floor: women's in Room 307, men's in Room 309."],
   ["Women's and men's restrooms, 4th floor","Main Building, 4th floor: women's in Room 407, men's in Room 409."],
   ["All-gender restrooms (2), 4th floor","Main Building, 4th floor, through the door to the right of Conference Room 451A/B, down the hall in the far left corner. Open 8 AM – 6 PM."],
-  ["Women's and men's restrooms, 5th floor","Main Building, 5th floor: women's in Room 507, men's in Room 509."]],
-  more:"The women's and men's restrooms are from this app's floor maps, drawn from Berkeley City College's 2025 floor plans. The 1st floor plan doesn't show women's or men's restrooms, only the all-gender ones. The West Building's restrooms (2118 Milvia St) aren't in this app yet. If you know where they are, please let Joyce know."},
+  ["Women's and men's restrooms, 5th floor","Main Building, 5th floor: women's in Room 507, men's in Room 509."],
+  ["Restrooms, West Building, 1st floor","West Building (2118 Milvia St), 1st floor. The map doesn't say which type."],
+  ["Restrooms, West Building, 2nd floor","West Building, 2nd floor. The map doesn't say which type."],
+  ["Restrooms, West Building, 3rd floor","West Building, 3rd floor. The map doesn't say which type."],
+  ["Restrooms, West Building, 4th floor","West Building, 4th floor. The map doesn't say which type."],
+  ["Restrooms, West Building, 5th floor","West Building, 5th floor. The map doesn't say which type."],
+  ["Restrooms, West Building, 6th floor","West Building, 6th floor. The map doesn't say which type."]],
+  more:"The women's and men's restrooms are from this app's floor maps, drawn from Berkeley City College's 2025 floor plans. The 1st floor plan doesn't show women's or men's restrooms, only the all-gender ones. The West Building's floor maps show restrooms on every floor but don't say which type. If you know, please let Joyce know."},
   study:{off:["Library","Learning Resource Center (tutoring)"]},
   bus:{src:["Visit Our Campus (Berkeley City College)","https://www.berkeleycitycollege.edu/visit-our-campus-berkeley-city-college"],it:[
   ["BART","Get off at Downtown Berkeley station. The college is at 2050 Center St, Berkeley 94704."],
   ["AC Transit","The college's page says many buses stop within a block of campus."]],
   more:"Berkeley City College's page doesn't name the bus lines. If you know them, please let Joyce know."}},
- coa:{study:{src:["College of Alameda campus map (September 2026)","https://alameda.edu/hubfs/Campus%20Map%20sep%202026.pdf"],it:[
+ coa:{restroom:{src:["Peralta Citizen (student newspaper), Dec 20, 2019","https://www.peraltacitizen.com/almost-three-years-later-peralta-campuses-still-not-compliant-with-state-all-gender-restroom-bill/"],it:[
+  ["All-gender restrooms (2), Building G (not confirmed)","Building G (the gym building). In 2019, the Peralta Citizen said two restrooms here had temporary all-gender signs. Check before you go."],
+  ["All-gender restrooms, Building F (not confirmed)","Building F (Student Center). The same 2019 story said its single-user restrooms got all-gender signs in 2015. Check before you go."]],
+  more:"College of Alameda\'s campus map doesn\'t show restrooms. The 2019 story said the college had 11 all-gender restrooms but didn\'t list them all. If you know where the restrooms are, please let Joyce know."},
+  study:{src:["College of Alameda campus map (September 2026)","https://alameda.edu/hubfs/Campus%20Map%20sep%202026.pdf"],it:[
   ["Library, open computer lab and tutoring","L Building"],["Public seating","H Building"],["Cougar's Den","F Building (Student Center)"]],off:["Library","Learning Resource Center (tutoring)"]},
   tables:{src:["College of Alameda campus map (September 2026)","https://alameda.edu/hubfs/Campus%20Map%20sep%202026.pdf"],it:[["Public seating","H Building"],["Cougar's Den and Cafeteria","F Building (Student Center)"]]},
   bus:{src:["College of Alameda campus map (September 2026)","https://alameda.edu/hubfs/Campus%20Map%20sep%202026.pdf"],it:[
@@ -1660,8 +1671,10 @@ const CQ={
   ["Late nights, Sunday – Thursday","After 10 PM, buses heading to Alameda on lines 19, 30, 51A, 96, O and 851 skip the Webster Tube while it's closed for the Oakland Alameda Access Project. They take the Park Street bridge instead, which adds about 15 minutes, AC Transit says.<br><a href='https://www.actransit.org/oaap' target='_blank' rel='noopener'>Webster Tube closures (AC Transit)</a>"],["Peralta shuttle stop","On campus, by Lot C."]],
   more:"Bus times aren't in this app. Check AC Transit before you go. If you know of other lines that stop at College of Alameda, please let Joyce know."}},
  mer:{study:{off:["Library","Learning Center (tutoring)"]},
-  restroom:{src:["Peralta Citizen (student newspaper), 2019","https://www.peraltacitizen.com/almost-three-years-later-peralta-campuses-still-not-compliant-with-state-all-gender-restroom-bill/"],it:[],
-  more:"A 2019 Peralta Citizen story said Merritt College had eight all-gender restrooms that can be hard to find, and didn't say where. If you know where Merritt's restrooms are, please let Joyce know."},
+  restroom:{src:["Peralta Citizen (student newspaper), Dec 20, 2019","https://www.peraltacitizen.com/almost-three-years-later-peralta-campuses-still-not-compliant-with-state-all-gender-restroom-bill/"],it:[
+  ["All-gender restrooms (4), Building Q (not confirmed)","Building Q, which has the administration offices. In 2019, the Peralta Citizen said four of Merritt\'s eight all-gender restrooms were here. It said some are inside administration offices, and two of the eight had &ldquo;Employees Only&rdquo; signs. Check before you go."],
+  ["All-gender restroom, Health Services Center (not confirmed)","The same 2019 story said there\'s one in the Health Services Center. It didn\'t say which building that\'s in. Check before you go."]],
+  more:"Merritt\'s campus map doesn\'t show restrooms. The 2019 story said the other all-gender restrooms were two in the Children\'s Center and a staff restroom in the horticulture office. If you know where Merritt\'s restrooms are, please let Joyce know."},
   bus:{src:["AC Transit line 54","https://www.actransit.org/bus-lines-schedules/54"],it:[["AC Transit line 54","AC Transit calls it 35th Ave. – Merritt College: it runs from Fruitvale BART up 35th Ave. and Redwood Rd. to Merritt. The stop is Campus Dr &amp; Merritt College (stop 51777).<br><a href='https://www.actransit.org/bus-lines-schedules/54' target='_blank' rel='noopener'>Line 54 schedules (AC Transit)</a><br><a href='https://www.actransit.org/stop/51777' target='_blank' rel='noopener'>Next buses at the Merritt stop (AC Transit)</a>"],
   ["BART","Take BART to Fruitvale station, then line 54 to Merritt."]],
   more:"Merritt College's own pages don't list bus lines. If you know of other buses to Merritt, please let Joyce know."}}};
@@ -1692,7 +1705,8 @@ function qJump(){ if(quick!=="bus") return; const pn=document.getElementById("qp
     bar.querySelectorAll("[data-qa]").forEach(b=>b.addEventListener("click",()=>{ QJ=new Set(b.dataset.qa==="all"?has.map(k=>k[0]):[]); draw(); }));
     bar.querySelectorAll("[data-qk2]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.qk2; if(QJ.has(k)) QJ.delete(k); else QJ.add(k); draw(); })); };
   pn.prepend(bar); draw(); }
-function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined") return; const xc=(quick==="water"||quick==="study")?(FOODC||fromC):fromC; if(xc==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
+function wireRc(){ document.querySelectorAll("#qpanel .rcSel").forEach(s=>{ if(s._w) return; s._w=1; s.addEventListener("change",()=>{ FOODC=s.value===fromC?"":s.value; renderQuick(); }); }); }
+function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined") return; const xc=(quick==="water"||quick==="study"||quick==="restroom")?(FOODC||fromC):fromC; if(xc==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
   const lab={restroom:"Restrooms",water:"Water fountains and bottle fillers",study:"Places to study",tables:"Tables and places to sit",bus:"Bus, BART and shuttle"}[quick]; if(!lab) return;
   const nm=CAMPUS[xc].full, d=(CQ[xc]||{})[quick]||{}, it=d.it||[], L=OFFICES_C[xc]||[];
   const offs=(d.off||[]).map(k=>L.find(x=>x.k===k)).filter(Boolean);
@@ -1701,7 +1715,8 @@ function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined")
   const go=(i,lbl)=>i<0?"":`<div class="btns" style="margin-top:8px"><button type="button" class="btn" data-cmgi="${xc}|${i}">${lbl||"Directions"}</button></div>`;
   const mp=(q,lbl)=>`<div class="btns" style="margin-top:8px"><button type="button" class="btn ghost" data-maps="${q}" data-label="${lbl}">Open in Maps</button></div>`;
   const GO=CQ_GO[xc]||{};
-  h+=it.map(x=>{ const g=GO[x[0]]; return `<div class="app campq"><b>${x[0]}</b><br>${x[1]}${g?(g.p?go(pi(g.p),g.l):"")+(g.m?mp(g.m,g.ml):""):""}</div>`; }).join("");
+  const rtOk=t=>{ if(quick!=="restroom"||!restSel.size) return true; const ty={women:/women/i.test(t),men:/(^|[^o])men's/i.test(t),allgender:/all-gender/i.test(t)}; if(!ty.women&&!ty.men&&!ty.allgender) return true; return [...restSel].some(k=>ty[k]); };
+  h+=it.filter(x=>rtOk(x[0])).map(x=>{ const g=GO[x[0]]; return `<div class="app campq"><b>${x[0]}</b><br>${x[1]}${g?(g.p?go(pi(g.p),g.l):"")+(g.m?mp(g.m,g.ml):""):""}</div>`; }).join("");
   h+=offs.map(o=>`<div class="app campq"><b>${o.ic} ${o.k}</b><br>${o.where}<br><a href="#" data-cof="${o.k}">See the card</a>${go(P.findIndex(p=>p.o&&p.o.k===o.k))}</div>`).join("");
   if(d.src) h+=`<div class="app campq">From: <a href="${d.src[1]}" target="_blank" rel="noopener">${d.src[0]}</a></div>`;
   const miss=d.more||(it.length||offs.length?"":`${nm}'s ${lab.toLowerCase()} aren't in this app yet.`);
@@ -1712,7 +1727,8 @@ function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined")
   if(quick==="bus"){ const hol=[...pn.querySelectorAll(".app")].filter(a=>/^(AC Transit holiday|BART and Caltrain holiday)/.test(a.textContent.trim())||/The Line 22 app/.test(a.textContent)).map(a=>a.outerHTML).join(""); h=h.replace("</b></div>","</b></div>"+WS_HTML()+hol); }
   if(quick==="water") h=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-fw="food" aria-selected="false">🍴 Food</button><button type="button" role="tab" data-fw="water" aria-selected="true">💧 ${({coa:"CoA",bcc:"BCC",laney:"Laney",mer:"Merritt"})[xc]} water</button></div>`+h;
   if(quick==="study"){ h=foodSiteChips()+(siteSel==="off"?`<div class="app campnote">This app doesn't have places to study near ${nm} yet. If you know one, please let Joyce know.</div>`:h); }
-  pn.innerHTML=h; pn.querySelectorAll("[data-fw]").forEach(b=>b.addEventListener("click",()=>{ quick=b.dataset.fw; renderQuick(); })); if(quick==="study") wireFc(pn); }
+  if(quick==="restroom") h=restChips()+h;
+  pn.innerHTML=h; if(quick==="restroom"){ pn.querySelectorAll(".chip[data-rt]").forEach(c=>c.addEventListener("click",()=>{ const k=c.dataset.rt; restSel.has(k)?restSel.delete(k):restSel.add(k); renderQuick(); })); wireRc(); } pn.querySelectorAll("[data-fw]").forEach(b=>b.addEventListener("click",()=>{ quick=b.dataset.fw; renderQuick(); })); if(quick==="study"){ wireFc(pn); if(siteSel!=="off"){ pn.querySelectorAll(".app.campq").forEach(el=>{ if(/^From:/.test(el.textContent.trim())||!el.querySelector("b")) return; el.classList.remove("app","campq"); el.classList.add("qitem"); el.innerHTML=`<div class="qi">${el.innerHTML}</div>`; }); const hd=[...pn.querySelectorAll(".app:not(.campq)")].find(x=>/^Places to study at /.test(x.textContent.replace(/^\S+\s*/,""))); if(hd&&pn.querySelector(".qitem")){ hd.outerHTML=`<p class="qhint sechead">At ${CAMPUS[xc].full}</p>`; } listTools(pn,"study","Closest first",true); } } }
 const CQ_GO={
   coa:{"Library, open computer lab and tutoring":{p:"Building L"},"Public seating":{p:"Building H"},"Cougar's Den":{p:"Building F"},"Cougar's Den and Cafeteria":{p:"Building F"},
        "AC Transit bus stop":{p:"AC Transit bus stop on Webster Street"},"On Webster Street: lines 51A, O, 851, 30 and W":{p:"AC Transit bus stop on Webster Street",l:"Directions to the Webster Street bus stop"},"At the college: lines 19 and 96":{p:"Ralph Appezzato Memorial Pkwy (Atlantic Ave) entrance",l:"Directions to the Ralph Appezzato Memorial Pkwy entrance"},"Peralta shuttle stop":{p:"Peralta shuttle stop"}},
@@ -1795,10 +1811,10 @@ function renderQuick0(){
   }
   const FC=FOODC||fromC; if(quick==="food") h=(FC==="laney"?foodSiteChips()+h:foodSiteChips()+campusFoodHtml(FC));
   if(quick==="food"||quick==="water") h=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-fw="food" aria-selected="${quick==="food"}">🍴 Food</button><button type="button" role="tab" data-fw="water" aria-selected="${quick==="water"}">💧 ${({coa:"CoA",bcc:"BCC",laney:"Laney",mer:"Merritt"})[FC]} water</button></div>`+h;
-  pn.innerHTML=h; wireWhere(pn); if(!(quick==="food"&&FC!=="laney")) markElevators(pn,{noWater:quick==="water"}); if(quick==="food"&&FC==="laney") listTools(pn,"food",f?"Closest first":"Closest to Laney",!!f);
+  pn.innerHTML=h; wireWhere(pn); if(!(quick==="food"&&FC!=="laney")) markElevators(pn,{noWater:quick==="water"}); if(quick==="food"&&FC==="laney") listTools(pn,"food",f?"Closest first":"Closest to Laney",!!f); else if(quick==="food") listTools(pn,"food","Closest first");
   pn.querySelectorAll("[data-fw]").forEach(b=>b.addEventListener("click",()=>{ quick=b.dataset.fw; renderQuick(); }));
   pn.querySelectorAll("[data-site]").forEach(b=>b.addEventListener("click",()=>{ siteSel=b.dataset.site; renderQuick(); }));
-  if(quick==="food") pn.querySelectorAll(".fcSel").forEach(s=>{ s.addEventListener("change",()=>{ FOODC=s.value===fromC?"":s.value; siteSel="laney"; renderQuick(); }); s.addEventListener("blur",()=>{ if(siteSel!=="laney"){ siteSel="laney"; renderQuick(); } }); });
+  if(quick==="food") pn.querySelectorAll(".fcSel").forEach(s=>{ s.addEventListener("change",()=>{ FOODC=s.value===fromC?"":s.value; siteSel="laney"; LT.food.pick=LT.study.pick=""; renderQuick(); }); s.addEventListener("blur",()=>{ if(siteSel!=="laney"){ siteSel="laney"; renderQuick(); } }); });
   if(quick==="restroom"||quick==="water"||quick==="tables") bindChips();
   pn.querySelectorAll(".qmore").forEach(b=>b.addEventListener("click",()=>{ const box=b.nextElementSibling, open=box.hidden; box.hidden=!open; b.setAttribute("aria-expanded",String(open)); b.textContent=open?"Hide times":"See all times"; }));
   pn.querySelectorAll("[data-shut]").forEach(c=>c.addEventListener("click",()=>{
@@ -2919,7 +2935,7 @@ function exhibitsHtml(x){
     return `<div class="exi"><b>${e.t}</b><br><i>${e.s>t?"Coming up: ":""}${when}</i><br>${e.g}<br>${e.d}${e.u&&!(x.l||[]).some(l=>l[1]===e.u)?`<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${x.ic}</span><a href="${e.u}" target="_blank" rel="noopener">About this exhibit</a></span>`:""}</div>`;}).join("")}</div>`;
 }
 let siteSel="both"; let FOODC="";
-function wireFc(pn){ pn.querySelectorAll(".fcSel").forEach(s=>{ s.addEventListener("change",()=>{ FOODC=s.value===fromC?"":s.value; siteSel="laney"; renderQuick(); }); s.addEventListener("blur",()=>{ if(siteSel!=="laney"){ siteSel="laney"; renderQuick(); } }); }); pn.querySelectorAll("[data-site]").forEach(b=>b.addEventListener("click",()=>{ siteSel=b.dataset.site; renderQuick(); })); }
+function wireFc(pn){ pn.querySelectorAll(".fcSel").forEach(s=>{ s.addEventListener("change",()=>{ FOODC=s.value===fromC?"":s.value; siteSel="laney"; LT.food.pick=LT.study.pick=""; renderQuick(); }); s.addEventListener("blur",()=>{ if(siteSel!=="laney"){ siteSel="laney"; renderQuick(); } }); }); pn.querySelectorAll("[data-site]").forEach(b=>b.addEventListener("click",()=>{ siteSel=b.dataset.site; renderQuick(); })); }
 const FTAB_NM={coa:"Alameda",bcc:"Berkeley",laney:"Laney",mer:"Merritt"};
 const foodSiteChips=()=>{ const fc=FOODC||fromC; return `<div class="qtabs ftabs" role="tablist" aria-label="Where"><button type="button" role="tab" data-site="both" aria-selected="${siteSel==="both"}">Both</button><span class="ftabat" role="tab" aria-selected="${siteSel==="laney"}"><span aria-hidden="true">At ${XC_ICON[fc]} ${FTAB_NM[fc]} ▾</span><select class="fcSel" aria-label="At which college">${["coa","bcc","laney","mer"].map(k=>`<option value="${k}"${k===fc?" selected":""}>${XC_ICON[k]} ${CAMPUS[k].full}</option>`).join("")}</select></span><button type="button" role="tab" data-site="off" aria-selected="${siteSel==="off"}">Off campus</button></div>`; };
 const siteChips=()=>`<div class="qtabs" role="tablist" aria-label="Where">${[["both","Both"],["laney","At Laney"],["off","Off campus"]].map(([k,l])=>`<button type="button" role="tab" data-site="${k}" aria-selected="${siteSel===k}">${l}</button>`).join("")}</div>`;
@@ -2943,7 +2959,7 @@ const STUDY=[
  {n:"Lakeview Branch library (off campus)",off:"550 El Embarcadero, Oakland, CA 94610",w:"550 El Embarcadero, by the Pergola at Lake Merritt<br>Oakland 94610<br>(about a 20 – 25 minute walk from Laney)",d:"A small, free lakeside library. No need to buy anything.<span class='lgap'></span>Mon and Thu 10 AM – 5:30 PM<br>Tue and Wed 10 AM – 8 PM<br>Fri 12 – 5:30 PM<br>Sat 10 AM – 5:30 PM<br>Closed Sun<span class='lgap'></span>Closed Dec 24 and 25. Closes at 5:30 PM on Dec 31.<span class='lgap'></span>No restroom inside the library, but there is a self-contained public restroom outside (the Astro Park restroom). It's open all the time, but it's a single restroom, so you may have to wait if someone is using it.",u:"https://oaklandlibrary.org/locations/LVA"},
  {n:"African American Museum and Library (off campus)",off:"659 14th St, Oakland, CA 94612",w:"659 14th St, downtown Oakland 94612<br>(about a 20 minute walk from Laney)",d:"A free museum and reference library. No need to buy anything. Its books and papers are used in the library only, not checked out.<span class='lgap'></span>Mon – Thu 10 AM – 5:30 PM<br>Fri 12 – 5:30 PM<br>Sat 10 AM – 5:30 PM<br>Closed Sun",u:"https://oaklandlibrary.org/aamlo/"}];
 const LT={food:{q:"",az:false,pick:"",free:false},study:{q:"",az:false,pick:"",free:false}};
-const ltFree=(key,n)=>key==="food"?/^(Food Pantry|Eagle's Nest Community Lunch)/.test(n):!/^Town Fare/.test(n);
+const ltFree=(key,n)=>key==="food"?/^(Food Pantry|Eagle's Nest Community Lunch)|Basic Needs Center/.test(n):!/^Town Fare/.test(n);
 function listTools(pn,key,firstLabel,keepNatural){ const items=[...pn.querySelectorAll(".qitem")]; if(!items.length) return; const st=LT[key]; let ltNote=""; if(/^Closest to /.test(firstLabel)){ firstLabel="Closest first"; }
   const nm=it=>(it.querySelector("b")||it).textContent.replace(/^[^A-Za-z0-9]+/,"").replace(/(\S)\(/g,"$1 (").trim();
   const box=document.createElement("div"); box.className="lt";
@@ -4582,8 +4598,9 @@ function roomLookupOther(q,c){ const esc=t=>String(t).replace(/&/g,"&amp;").repl
   const go=offs.filter(o=>o.grp==="off");
   if(go.length) h+=`<div class="btns" style="margin-top:8px">${go.map(o=>`<button type="button" class="btn" data-cmgo="${c}|${esc(o.k).replace(/"/g,"&quot;")}">Directions to ${esc(o.k)}</button>`).join("")}</div>`;
   return h+`</div></div>`; }
-function renderRoomLookup(){ const rc=rlC||fromC; return `<p class="qhint" style="color:var(--ink)"><b>🔎 What's in this room at <span class="ofat"><span aria-hidden="true">${XC_ICON[rc]} ${FTAB_NM[rc]} ▾</span><select class="rlSel" aria-label="Rooms at which college">${["coa","bcc","laney","mer"].map(c=>`<option value="${c}"${c===rc?" selected":""}>${XC_ICON[c]} ${CAMPUS[c].full}</option>`).join("")}</select></span>?</b></p><p class="qhint">Type a room number to see what's there and who's there.</p>
-  <div class="plsearch"><label for="rlQ" class="evdlab">Room number</label><input id="rlQ" class="sin" type="search" autocomplete="off" autocapitalize="characters" placeholder="${RL_EX[rc]}" value="${rlQ.replace(/"/g,"&quot;")}"></div><div id="rlOut">${roomLookupHtml(rlQ)}</div>`; }
+function renderRoomLookup(){ const rc=rlC||fromC; return `<p class="qhint" style="color:var(--ink)"><b>🔎 What's in this room?</b></p><p class="qhint">Type a room number to see what's there and who's there.</p>
+  <div class="plsearch"><label for="rlC" class="evdlab">College</label><select id="rlC" class="sin rlSel">${["coa","bcc","laney","mer"].map(c=>`<option value="${c}"${c===rc?" selected":""}>${XC_ICON[c]} ${CAMPUS[c].full}</option>`).join("")}</select></div>
+  <div class="plsearch" style="margin-top:10px"><label for="rlQ" class="evdlab">Room number</label><input id="rlQ" class="sin" type="search" autocomplete="off" autocapitalize="characters" placeholder="${RL_EX[rc]}" value="${rlQ.replace(/"/g,"&quot;")}"></div><div id="rlOut">${roomLookupHtml(rlQ)}</div>`; }
 document.addEventListener("input",ev=>{ if(ev.target&&ev.target.id==="rlQ"){ rlQ=ev.target.value; const o=document.getElementById("rlOut"); if(o) o.innerHTML=roomLookupHtml(rlQ); } });
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-rlgo]"); if(!b) return; ev.preventDefault(); curSpot=null; clearRoom("to"); document.getElementById("toRoom").value=b.dataset.rlgo; setRoom("to"); update(); showNext(); });
 function renderChecks(){
@@ -5512,7 +5529,7 @@ function showBackBtn(pn,y,gi,from){ from=from==="dyk"?"dyk":"events"; let b=docu
   document.body.appendChild(b); }
 function renderBreak(pn){ { const ob=document.getElementById("backEv"); if(ob&&breakKind!=="places") ob.remove(); }
   let h=`<div class="breakpick" role="group" aria-label="Kind of break"><div class="bkrow"><button type="button" class="chip${breakKind==="walk"?" on":""}" data-bk="walk" aria-pressed="${breakKind==="walk"}" aria-label="Take a walk" title="Take a walk"><span class="bki">🚶</span></button><button type="button" class="chip${breakKind==="game"?" on":""}" data-bk="game" aria-pressed="${breakKind==="game"}" aria-label="Play a game" title="Play a game"><span class="bki">🎮</span></button><button type="button" class="chip${breakKind==="quote"?" on":""}" data-bk="quote" aria-pressed="${breakKind==="quote"}" aria-label="A few kind words" title="A few kind words"><span class="bki">💬</span></button><button type="button" class="chip${breakKind==="news"?" on":""}" data-bk="news" aria-pressed="${breakKind==="news"}">📰 College news</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="events"?" on":""}" data-bk="events" aria-pressed="${breakKind==="events"}">🗓️ Events</button><button type="button" class="chip${breakKind==="dyk"?" on":""}" data-bk="dyk" aria-pressed="${breakKind==="dyk"}"><i class="dykbadge">DYK</i> Did you know?</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="checks"?" on":""}" data-bk="checks" aria-pressed="${breakKind==="checks"}">🛠️ ${JOYCE?"Joyce, let Claude know":"Help check these places"}</button></div><div class="bkrow"><button type="button" class="chip${breakKind==="places"?" on":""}" data-bk="places" aria-pressed="${breakKind==="places"}">📍 Places to see & things to do</button></div></div>`;
-  if(quick==="campus") h=`<div class="breakpick" role="group" aria-label="Offices, people and classes">${[["offices","SEL|🏫|offices & buildings"],["people","👥 Find a person"],["room","🔎 What's in this room?"],["classes","SEL|📚|classes & programs"],["degrees","<span class=\"dgm\">🎓🐆🦉</span> Compare degrees & certificates <span class=\"dgm\">🦅🐈‍⬛🎓</span>"]].map(([k,t])=>{ if(t.startsWith("SEL|")){ const [,ic,lab]=t.split("|"), oc=campusOn.size===1?[...campusOn][0]:fromC; return `<div class="bkrow"><div role="button" tabindex="0" class="chip${breakKind===k?" on":""}" data-bk="${k}" aria-pressed="${breakKind===k}">${ic} <span class="ofat"><span aria-hidden="true">${XC_ICON[oc]} ${FTAB_NM[oc]} ▾</span><select class="ofSel" data-for="${k}" aria-label="${lab[0].toUpperCase()+lab.slice(1)} at which college">${["coa","bcc","laney","mer"].map(c=>`<option value="${c}"${c===oc?" selected":""}>${XC_ICON[c]} ${CAMPUS[c].full}</option>`).join("")}</select></span> ${lab}</div></div>`; } return `<div class="bkrow"><button type="button" class="chip${breakKind===k?" on":""}" data-bk="${k}" aria-pressed="${breakKind===k}">${t}</button></div>`; }).join("")}</div>`;
+  if(quick==="campus") h=`<div class="breakpick" role="group" aria-label="Offices, people and classes">${[["offices","🏫 "+(fromC==="laney"?"Laney":CAMPUS[fromC].sh)+" offices & buildings"],["people","👥 Find a person"],["room","🔎 What's in this room?"],["classes","📚 Classes & programs"],["degrees","<span class=\"dgm\">🎓🐆🦉</span> Compare degrees & certificates <span class=\"dgm\">🦅🐈‍⬛🎓</span>"]].map(([k,t])=>{ if(t.startsWith("SEL|")){ const [,ic,lab]=t.split("|"), oc=campusOn.size===1?[...campusOn][0]:fromC; return `<div class="bkrow"><div role="button" tabindex="0" class="chip${breakKind===k?" on":""}" data-bk="${k}" aria-pressed="${breakKind===k}">${ic} <span class="ofat"><span aria-hidden="true">${XC_ICON[oc]} ${FTAB_NM[oc]} ▾</span><select class="ofSel" data-for="${k}" aria-label="${lab[0].toUpperCase()+lab.slice(1)} at which college">${["coa","bcc","laney","mer"].map(c=>`<option value="${c}"${c===oc?" selected":""}>${XC_ICON[c]} ${CAMPUS[c].full}</option>`).join("")}</select></span> ${lab}</div></div>`; } return `<div class="bkrow"><button type="button" class="chip${breakKind===k?" on":""}" data-bk="${k}" aria-pressed="${breakKind===k}">${t}</button></div>`; }).join("")}</div>`;
   if(breakKind) h+='<div id="bkTop"></div>';
   if(breakKind==="dyk") h+=renderDyk();
   if(breakKind==="set") h+=renderSettings();
@@ -5860,7 +5877,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-23T22:10:53";
+const PAGE_VERSION="2026-12-23T22:24:33";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
