@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="640" viewBox="0 0 760 640" font-family="Helvetica, Arial, sans-serif">
+<rect width="760" height="640" fill="#f3efe2"/>
+<polygon points="0,0 117,0 146,51 58,204 39,262 97,305 107,335 117,378 88,422 78,480 117,502 166,509 200,516 209,531 219,567 244,640 0,640" fill="#b9d6e8"/>
+<polygon points="117,0 146,51 195,73 253,95 312,87 390,73 458,80 526,87 585,95 653,95 702,58 741,0 760,0 117,0" fill="#b9d6e8"/>
+<polyline points="83,441 136,455 171,468 193,487 203,509" fill="none" stroke="#b9d6e8" stroke-width="5"/>
+<polygon points="493,294 463,334 523,334" fill="#b5a68a"/><text x="493" y="352" font-size="14" text-anchor="middle" fill="#5b4d33">Mount Diablo</text>
+<text x="29" y="436" font-size="15" fill="#4c7a96" font-style="italic">San Francisco Bay</text>
+<text x="361" y="36" font-size="13" fill="#4c7a96" font-style="italic">Carquinez Strait and Suisun Bay</text>
+<rect x="150" y="440" width="10" height="10" fill="#1d5c3a"/><text x="164" y="449" font-size="12" fill="#1d5c3a" font-weight="bold">Laney</text>
+<rect x="142" y="329" width="10" height="10" fill="#1d5c3a"/><text x="156" y="338" font-size="12" fill="#1d5c3a" font-weight="bold">Berkeley City College</text>
+<rect x="241" y="443" width="10" height="10" fill="#1d5c3a"/><text x="255" y="452" font-size="12" fill="#1d5c3a" font-weight="bold">Merritt</text>
+<rect x="133" y="461" width="10" height="10" fill="#1d5c3a"/><text x="147" y="470" font-size="12" fill="#1d5c3a" font-weight="bold">College of Alameda</text>
+<circle cx="171" cy="415" r="3" fill="#666"/><text x="177" y="419" font-size="11" fill="#555">Oakland</text>
+<circle cx="258" cy="560" r="3" fill="#666"/><text x="264" y="564" font-size="11" fill="#555">San Leandro</text>
+<circle cx="294" cy="311" r="3" fill="#666"/><text x="300" y="315" font-size="11" fill="#555">Lafayette</text>
+<circle cx="351" cy="276" r="3" fill="#666"/><text x="357" y="280" font-size="11" fill="#555">Walnut Creek</text>
+<circle cx="379" cy="177" r="3" fill="#666"/><text x="385" y="181" font-size="11" fill="#555">Concord</text>
+<circle cx="409" cy="404" r="3" fill="#666"/><text x="415" y="408" font-size="11" fill="#555">Danville</text>
+<circle cx="472" cy="231" r="3" fill="#666"/><text x="478" y="235" font-size="11" fill="#555">Clayton</text>
+<circle cx="516" cy="119" r="3" fill="#666"/><text x="522" y="123" font-size="11" fill="#555">Pittsburg</text>
+<circle cx="598" cy="145" r="3" fill="#666"/><text x="604" y="149" font-size="11" fill="#555">Antioch</text>
+<circle cx="705" cy="244" r="3" fill="#666"/><text x="711" y="248" font-size="11" fill="#555">Brentwood</text>
+<g><rect x="128" y="365" width="136" height="36" rx="8" fill="#fff" fill-opacity=".9" stroke="#2f7d4f" stroke-width="2"/><text x="196" y="382" font-size="14" font-weight="bold" text-anchor="middle" fill="#2f7d4f">Huchiun</text><text x="196" y="396" font-size="10" text-anchor="middle" fill="#333">Ohlone, spoke Chochenyo</text></g>
+<g><rect x="120" y="89" width="110" height="36" rx="8" fill="#fff" fill-opacity=".9" stroke="#2f7d4f" stroke-width="2"/><text x="175" y="106" font-size="14" font-weight="bold" text-anchor="middle" fill="#2f7d4f">Karkin</text><text x="175" y="120" font-size="10" text-anchor="middle" fill="#333">Ohlone language</text></g>
+<g><rect x="244" y="511" width="96" height="36" rx="8" fill="#fff" fill-opacity=".9" stroke="#c0562b" stroke-width="2"/><text x="292" y="528" font-size="14" font-weight="bold" text-anchor="middle" fill="#c0562b">Jalquin</text><text x="292" y="542" font-size="10" text-anchor="middle" fill="#333">Bay Miwok</text></g>
+<g><rect x="288" y="341" width="96" height="36" rx="8" fill="#fff" fill-opacity=".9" stroke="#c0562b" stroke-width="2"/><text x="336" y="358" font-size="14" font-weight="bold" text-anchor="middle" fill="#c0562b">Saclan</text><text x="336" y="372" font-size="10" text-anchor="middle" fill="#333">Bay Miwok</text></g>
+<g><rect x="386" y="416" width="96" height="36" rx="8" fill="#fff" fill-opacity=".9" stroke="#c0562b" stroke-width="2"/><text x="434" y="433" font-size="14" font-weight="bold" text-anchor="middle" fill="#c0562b">Tatcan</text><text x="434" y="447" font-size="10" text-anchor="middle" fill="#333">Bay Miwok</text></g>
+<g><rect x="303" y="133" width="96" height="36" rx="8" fill="#fff" fill-opacity=".9" stroke="#c0562b" stroke-width="2"/><text x="351" y="150" font-size="14" font-weight="bold" text-anchor="middle" fill="#c0562b">Chupcan</text><text x="351" y="164" font-size="10" text-anchor="middle" fill="#333">Bay Miwok</text></g>
+<g><rect x="517" y="249" width="96" height="36" rx="8" fill="#fff" fill-opacity=".9" stroke="#c0562b" stroke-width="2"/><text x="565" y="266" font-size="14" font-weight="bold" text-anchor="middle" fill="#c0562b">Volvon</text><text x="565" y="280" font-size="10" text-anchor="middle" fill="#333">Bay Miwok</text></g>
+<g><rect x="429" y="118" width="96" height="36" rx="8" fill="#fff" fill-opacity=".9" stroke="#c0562b" stroke-width="2"/><text x="477" y="135" font-size="14" font-weight="bold" text-anchor="middle" fill="#c0562b">Ompin</text><text x="477" y="149" font-size="10" text-anchor="middle" fill="#333">Bay Miwok</text></g>
+<g><rect x="615" y="162" width="96" height="36" rx="8" fill="#fff" fill-opacity=".9" stroke="#c0562b" stroke-width="2"/><text x="663" y="179" font-size="14" font-weight="bold" text-anchor="middle" fill="#c0562b">Julpun</text><text x="663" y="193" font-size="10" text-anchor="middle" fill="#333">Bay Miwok</text></g>
+<rect x="448" y="548" width="300" height="80" rx="8" fill="#fff" stroke="#999"/><text x="460" y="570" font-size="13" font-weight="bold">Roughly where each group lived</text><rect x="460" y="582" width="14" height="10" fill="#2f7d4f"/><text x="480" y="591" font-size="12">Ohlone groups and languages</text><rect x="460" y="600" width="14" height="10" fill="#c0562b"/><text x="480" y="609" font-size="12">Bay Miwok groups</text><rect x="610" y="600" width="10" height="10" fill="#1d5c3a"/><text x="626" y="609" font-size="12">Peralta colleges</text><text x="460" y="623" font-size="10" fill="#555">Approximate. Drawn by this app.</text>
+</svg>
