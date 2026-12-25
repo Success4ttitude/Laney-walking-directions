@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 24, 2026, 9:07 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 5:27 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -668,6 +668,7 @@
     Official map: <a href="https://laney.edu/maps-and-parking" target="_blank" rel="noopener">laney.edu/maps-and-parking</a></span>
   </div>
 
+  <div id="mineTog" hidden style="text-align:center;margin:4px 0 0"><button type="button" id="mineBtn" aria-expanded="true" aria-label="Hide My places and My family" style="background:none;border:0;padding:8px 14px;font-size:13px;line-height:1;color:var(--muted,#888);cursor:pointer;opacity:.6">▼</button></div>
   <div class="card" id="myPlaces" hidden>
     <h2>📍 My places</h2>
     <p class="qhint" style="margin:0 0 8px">Your own list of addresses, with walking directions from wherever you are. <b>It's saved only on this phone.</b> Nobody else can see it, and it isn't part of the app that other people get.</p>
@@ -6100,7 +6101,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-24T21:07:38";
+const PAGE_VERSION="2026-12-25T05:27:14";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6617,7 +6618,7 @@ function formHtml(p,i){ p=p||{}; const add=i<0;
   <textarea class="sin" name="t" rows="3" style="width:100%;box-sizing:border-box;margin-bottom:8px">${esc(p.t)}</textarea>
   <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-mpcancel="1">Cancel</button></div>
   <p class="qhint" style="margin:6px 0 0">Saving keeps it on this phone only. To put it on the map, tap “Find it on the map” afterward. That sends just the address to OpenStreetMap's search.</p></form>`; }
-function render(){ const el=document.getElementById("mpBody"); if(!el) return; const card=document.getElementById("myPlaces"); if(card) card.hidden=!(MP.length||hasNotes()); if(mpMap){ try{ mpMap.remove(); }catch(e){} mpMap=null; }
+function render(){ const el=document.getElementById("mpBody"); if(!el) return; const card=document.getElementById("myPlaces"); if(card) card.hidden=!(MP.length||hasNotes()); if(window.mineSync) window.mineSync(); if(mpMap){ try{ mpMap.remove(); }catch(e){} mpMap=null; }
   const q=mpQ.trim().toLowerCase();
   let list=MP.map((p,i)=>[p,i]).filter(([p])=>!q||[p.n,p.a,p.t].join(" ").toLowerCase().includes(q));
   if(mpMe) list.sort((x,y)=>(x[0].ll?dist(mpMe,x[0].ll):1e12)-(y[0].ll?dist(mpMe,y[0].ll):1e12));
@@ -6676,6 +6677,23 @@ load(); if(document.readyState==="loading") document.addEventListener("DOMConten
 </script>
 
 <script>
+/* Hide or show My places and My family with one small triangle, so the app can be shown to others looking like theirs. The triangle appears only on a phone that has its own places or notes. The choice is kept on this phone. */
+(function(){
+const KEY="laney_minehidden";
+function has(){ if(location.hash==="#restore") return true; try{ const p=JSON.parse(localStorage.getItem("laney_myplaces")||"[]"); return (Array.isArray(p)&&p.length>0)||!!localStorage.getItem("laney_mynotes"); }catch(e){ return false; } }
+function hidden(){ try{ return localStorage.getItem(KEY)==="1"; }catch(e){ return false; } }
+window.mineSync=function(){ const t=document.getElementById("mineTog"), b=document.getElementById("mineBtn"); if(!t||!b) return;
+  const on=has(), h=on&&hidden(); t.hidden=!on; document.documentElement.classList.toggle("mineHidden",h);
+  b.textContent=h?"▶":"▼"; b.setAttribute("aria-expanded",String(!h)); b.setAttribute("aria-label",h?"Show My places and My family":"Hide My places and My family"); };
+document.addEventListener("click",e=>{ if(!(e.target.closest&&e.target.closest("#mineBtn"))) return;
+  try{ if(hidden()) localStorage.removeItem(KEY); else localStorage.setItem(KEY,"1"); }catch(err){}
+  window.mineSync(); });
+const st=document.createElement("style"); st.textContent=".mineHidden #myPlaces,.mineHidden #myNotes{display:none!important}"; document.head.appendChild(st);
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",window.mineSync); else window.mineSync();
+})();
+</script>
+
+<script>
 /* My notes: private notes saved only in this phone's browser storage (localStorage "laney_mynotes"). The section stays hidden unless notes were added here. Nothing about the notes is in the app's code. */
 (function(){
 const KEY="laney_mynotes";
@@ -6686,7 +6704,7 @@ function save(){ try{ if(MN) localStorage.setItem(KEY,JSON.stringify(MN)); else 
 function para(t){ return String(t||"").split(/\n{2,}/).map(p=>`<p style="margin:0 0 8px">${esc(p).replace(/\n/g,"<br>")}</p>`).join(""); }
 function placeBtn(p){ const d=p.ll?p.ll.join(","):p.a; return `<div style="margin:0 0 8px;padding:8px 10px;border:1px solid #cfe0d4;border-radius:10px;background:#fff"><div style="font-weight:700">${esc(p.n||p.a)}</div><div class="qhint" style="margin:2px 0 6px">${esc(p.a)}</div><a class="btn" href="${gmapsHref(d)}" target="_blank" rel="noopener">Walk here</a></div>`; }
 function render(){ const card=document.getElementById("myNotes"), el=document.getElementById("mnBody"); if(!card||!el) return;
-  if(!MN){ card.hidden=true; el.innerHTML=""; return; }
+  if(window.mineSync) window.mineSync(); if(!MN){ card.hidden=true; el.innerHTML=""; return; }
   card.hidden=false; const tt=document.getElementById("mnTitle"); if(tt) tt.textContent="📜 "+(MN.title||"My notes");
   el.innerHTML=`${MN.intro?para(MN.intro):""}${mnMsg?`<p class="qhint" role="status" style="color:var(--ink)">${esc(mnMsg)}</p>`:""}
   ${MN.sections.map((s,i)=>`<details class="sdet" style="margin:0 0 8px;padding:8px 10px;border:1px solid #cfe0d4;border-radius:12px;background:#fff"><summary>${esc(s.h)}</summary><div style="margin-top:8px">${para(s.t)}${Array.isArray(s.places)&&s.places.length?`<div class="qhint" style="margin:6px 0 4px"><b>Places</b></div>`+s.places.map(placeBtn).join(""):""}${s.src?`<p class="qhint" style="margin:6px 0 0"><b>Sources:</b> ${esc(s.src)}</p>`:""}</div></details>`).join("")}
