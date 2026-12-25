@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 24, 2026, 7:42 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 24, 2026, 7:48 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1748,7 +1748,7 @@ function setFoot(){ try{ const km=document.getElementById("kindMail"); if(km) km
   ids.forEach(id=>{ const e=document.getElementById(id); if(!e) return; let h=FOOT_L[id];
     if(id==="footThanks"&&c!=="laney") h=h.replace(/\s*This truly is a special place\. Because we work together, we make it better for us all\. As a wise man said, diversity is our strength, unity is our goal\./,"");
     if(c!=="laney"){ const nm=CAMPUS[c].full, M=FOOT_MAP[c];
-      if(id==="footMap") h=h.replace(" The Laney Tower, the Student Center's 4th floor and the Library also have floor maps.","");
+      if(id==="footMap") h=h.replace(" The Laney Tower, the Student Center's 4th floor and the Library also have floor maps.",c==="bcc"?" Inside, this app's floor maps show each floor, drawn from Berkeley City College's 2025 floor plans.":"");
       h=h.replace(/Laney College/g,nm).replace(/Laney's/g,nm+"'s");
       if(id==="footMap") h=h.replace(" (updated Aug 2026)",M[0]).replace(/<a href="https:\/\/laney\.edu\/maps-and-parking"[^>]*>[^<]*<\/a>/,`<a href="${M[1]}" target="_blank" rel="noopener">${M[2]}</a>`); }
     e.innerHTML=h; }); }
@@ -6100,7 +6100,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-24T19:42:54";
+const PAGE_VERSION="2026-12-24T19:48:38";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
