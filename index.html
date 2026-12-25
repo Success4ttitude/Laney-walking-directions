@@ -439,8 +439,8 @@
 <header>
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
-  <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 25, 2026, 8:20 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
+  <div class="upd">Last updated: Dec 25, 2026, 8:26 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -6147,7 +6147,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T08:20:19";
+const PAGE_VERSION="2026-12-25T08:26:55";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6762,6 +6762,7 @@ function run(){ const inp=document.getElementById("asQ"), out=document.getElemen
   const dg=degreeHits(q); h+=row("🎓","Degrees & certificates",dg.map(t=>({t,a:`data-asdeg="${qa}"`})),dg.length?`See ${dg.length===1?"it":"all "+dg.length} in Compare degrees`:"",`data-asdeg="${qa}"`);
   const pp=peopleHits(q); if(pp) h+=row("👥","Find a person",[],"",``,`<span class="qm nomark"><a href="#" data-asps="${qa}"><b>${pp} ${pp===1?"person matches":"people match"} \u201c${qa}\u201d. See ${pp===1?"them":"them"} in Find a person</b></a></span>`);
   out.innerHTML=h||`<p class="qhint" style="margin-top:8px">Nothing in the app matches \u201c${qa}\u201d. Try a different word.</p>`; }
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#asTop")){ const c=document.getElementById("allSearch"), i=document.getElementById("asQ"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); if(i) setTimeout(()=>i.focus({preventScroll:true}),350); } });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="asQ"){ clearTimeout(T); T=setTimeout(run,300); } });
 const openPanel=(qk,after)=>{ const b=document.querySelector(`[data-q="${qk}"]`); if(!b) return; if(b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ if(after) after(); const p=document.getElementById("qpanel"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },300); };
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-asc],[data-asdir],[data-asof],[data-asq],[data-asst],[data-aspl],[data-asev],[data-asdeg],[data-asps]"); if(!a) return; e.preventDefault();
