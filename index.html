@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 25, 2026, 8:01 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 8:08 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -5945,7 +5945,7 @@ function goSearch(e){ if(e.k==="person"){ if(e.camp&&typeof campusOn!=="undefine
 // Everyday ways students ask: if the exact words find nothing, try again with
 // filler words dropped and common words swapped for the names the app uses.
 const SQ_STOP=new Set("where is the a an i im need to my for with help find get go want at of in on can how do does some see buy me please looking look am are there school youth".split(" "));
-const SQ_SYN={money:"financial aid",foster:"nextup",counselor:"counseling",counselors:"counseling",counsellor:"counseling",fafsa:"financial aid",grant:"financial aid",grants:"financial aid",transcript:"records",transcripts:"records",register:"records",registration:"records",enroll:"records",enrollment:"records",drop:"records",apply:"admissions",application:"admissions",disability:"accessibility",disabilities:"accessibility",disabled:"accessibility",accommodation:"accessibility",accommodations:"accessibility",dsps:"accessibility",therapy:"wellness",therapist:"wellness",stress:"wellness",anxiety:"wellness",id:"photo id",orientation:"welcome",new:"welcome",laptop:"technology",laptops:"technology",chromebook:"technology",charge:"charging",phone:"charging",housing:"basic needs",homeless:"basic needs",rent:"basic needs",bathroom:"restrooms",bathrooms:"restrooms",toilet:"restrooms",toilets:"restrooms",fees:"cashier",fee:"cashier",pay:"cashier",tutor:"tutoring",tutors:"tutoring"};
+const SQ_SYN={money:"financial aid",foster:"nextup",counselor:"counseling",counselors:"counseling",counsellor:"counseling",fafsa:"financial aid",grant:"financial aid",grants:"financial aid",transcript:"records",transcripts:"records",register:"records",registration:"records",enroll:"records",enrollment:"records",drop:"records",apply:"admissions",application:"admissions",disability:"accessibility",disabilities:"accessibility",disabled:"accessibility",accommodation:"accessibility",accommodations:"accessibility",dsps:"accessibility",therapy:"wellness",therapist:"wellness",stress:"wellness",anxiety:"wellness",id:"photo id",orientation:"welcome",new:"welcome",laptop:"technology",laptops:"technology",chromebook:"technology",charge:"charging",phone:"charging",housing:"basic needs",homeless:"basic needs",rent:"basic needs",bathroom:"restrooms",bathrooms:"restrooms",toilet:"restrooms",toilets:"restrooms",fees:"cashier",fee:"cashier",pay:"cashier",tutor:"tutoring",tutors:"tutoring",locker:"showers",lockers:"showers","locker room":"showers"};
 function searchFor(q,all){
   const n0=norm(q); if(!n0) return [];
   const r0=searchFor0(q,all); if(r0.length) return r0;
@@ -6141,7 +6141,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T08:01:44";
+const PAGE_VERSION="2026-12-25T08:08:17";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
