@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 24, 2026, 8:16 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 24, 2026, 9:07 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -6100,7 +6100,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-24T20:16:41";
+const PAGE_VERSION="2026-12-24T21:07:38";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6628,7 +6628,7 @@ function render(){ const el=document.getElementById("mpBody"); if(!el) return; c
   ${list.map(([p,i])=>rowHtml(p,i)).join("")}${q&&!list.length?`<p class="qhint">None of your places match “${esc(mpQ)}”.</p>`:""}
   ${mpEdit===-2?formHtml(null,-1):`<div class="btns"><button type="button" class="btn" id="mpAdd">+ Add a place</button></div>`}
   ${hasNotes()?`<details class="sdet" style="margin-top:10px"><summary>Keep a backup of my list</summary>
-   <p class="qhint" style="margin:6px 0">Clearing Safari's history or website data erases this list and any private notes. To keep a copy, tap “Copy my list” and paste it into Notes. To bring it back, paste it in the box and tap “Bring back my list”. A private notes copy goes in the same box.</p>
+   <p class="qhint" style="margin:6px 0">Clearing Safari's history or website data erases this list and any private notes. To keep a copy, tap “Copy my list” and paste it into Notes. To bring it back, paste it in the box and tap “Bring back my list”. A private notes copy, or an update that adds to your notes, goes in the same box.</p>
    <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost" id="mpCopy">Copy my list</button></div>
    <textarea class="sin" id="mpPaste" rows="3" placeholder="Paste a copied list here" style="width:100%;box-sizing:border-box;margin:8px 0"></textarea>
    <div class="btns"><button type="button" class="btn ghost" id="mpRestore">Bring back my list</button></div></details>`:""}`;
@@ -6693,8 +6693,17 @@ function render(){ const card=document.getElementById("myNotes"), el=document.ge
   ${MN.updated?`<p class="qhint">Last updated ${esc(MN.updated)}.</p>`:""}
   <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost" id="mnCopy">Copy my notes</button><button type="button" class="btn ghost" id="mnRemove">Remove from this phone</button></div>
   <p class="qhint" style="margin:6px 0 0">To keep a copy, tap “Copy my notes” and paste it into Notes. To bring them back, paste the copy into “Keep a backup of my list” under My places.</p>`; }
+const mnSec=s=>({h:String(s.h),t:String(s.t||""),src:String(s.src||""),places:Array.isArray(s.places)?s.places.filter(p=>p&&typeof p.a==="string").map(p=>({n:String(p.n||""),a:p.a,ll:Array.isArray(p.ll)&&p.ll.length===2?p.ll.map(Number):undefined})):[]});
 window.mnImport=function(n){ if(!n||!Array.isArray(n.sections)||!n.sections.every(s=>s&&typeof s.h==="string")) return "";
-  MN={title:String(n.title||"My notes"),intro:String(n.intro||""),updated:String(n.updated||""),sections:n.sections.map(s=>({h:String(s.h),t:String(s.t||""),src:String(s.src||""),places:Array.isArray(s.places)?s.places.filter(p=>p&&typeof p.a==="string").map(p=>({n:String(p.n||""),a:p.a,ll:Array.isArray(p.ll)&&p.ll.length===2?p.ll.map(Number):undefined})):[]}))};
+  /* An update ("add": true) adds new sections and replaces only sections with the same heading (or the heading in "was"). Everything else stays. */
+  if(n.add&&MN){ const key=h=>String(h||"").trim().toLowerCase(), adds=[], ups=[], next=MN.sections.slice();
+    n.sections.forEach(s=>{ const ns=mnSec(s), k=next.findIndex(o=>key(o.h)===key(s.h)||(s.was&&key(o.h)===key(s.was)));
+      if(k>=0){ next[k]=ns; ups.push(ns.h); } else { const e=next.findIndex(o=>key(o.h)==="still to find"); if(e>=0) next.splice(e,0,ns); else next.push(ns); adds.push(ns.h); } });
+    const list=(t,a)=>a.length?"\n\n"+t+":\n• "+a.join("\n• "):"";
+    if(!confirm("Update “"+MN.title+"”?"+list("New sections",adds)+list("Sections that will be replaced",ups)+"\n\nEvery other section stays the same.")) return "Nothing changed in your notes.";
+    MN.sections=next; if(n.updated) MN.updated=String(n.updated); mnMsg=""; save(); render();
+    return "Updated your notes: "+(adds.length?adds.length+" added":"")+(adds.length&&ups.length?", ":"")+(ups.length?ups.length+" replaced":"")+". Everything else stayed the same."; }
+  MN={title:String(n.title||"My notes"),intro:String(n.intro||""),updated:String(n.updated||""),sections:n.sections.map(mnSec)};
   mnMsg=""; save(); render(); return "Added your notes (“"+MN.title+"”, "+MN.sections.length+" sections) below My places."; };
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#myNotes button"); if(!t) return;
   if(t.id==="mnCopy"){ const txt=JSON.stringify({notes:MN}); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{ mnMsg="Copied. Paste it into Notes to keep it safe."; render(); },()=>{ mnMsg="Couldn't copy by itself on this phone."; render(); }); return; }
