@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 9:09 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 9:18 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -505,12 +505,6 @@
       <div class="roomnote" id="toNote"></div>
       <span class="missing">Can't find what you need, or something has moved? <a href="#feedback" onclick="document.getElementById('feedback').scrollIntoView({behavior:'smooth'});return false;">Tell Joyce</a></span>
     </div>
-  </div>
-
-  <div class="card" id="allSearch">
-    <label for="asQ" class="evdlab" style="font-size:16px">🔎 Search the whole app</label>
-    <input id="asQ" class="sin" type="search" autocomplete="off" placeholder="Try a word, like food, counseling, hospital or bus" style="width:100%;box-sizing:border-box;margin-top:6px">
-    <div id="asRes" aria-live="polite" data-nolink="1"></div>
   </div>
 
   <div class="card" id="quick">
@@ -2258,7 +2252,7 @@ function renderEvents(){ EVCAL=[];
   let h=`<div class="evjump" role="group" aria-label="Jump to"><button type="button" class="chip evj" data-evj="evtodayline">Today</button>${top2.map(t=>`<button type="button" class="chip evj" data-evj="${semId(t)}">${t}</button>`).join("")}${more.length?`<select class="chip evold" aria-label="Older semesters"><option value="">Older ▾</option>${more.map(t=>`<option value="${semId(t)}">${t}</option>`).join("")}</select>`:""}</div>`;
   const qHits=evQ?all.filter(evMatch):null;
   h+=usQuickEv()+usBanner(usN);
-  h+=`<div class="plsearch"><label for="evQ" class="evdlab">Search events</label><input id="evQ" class="sin" type="search" autocomplete="off" placeholder="Try a word, like club, movie, free or Potomac" value="${evQs(evQ)}"></div>${evQ?`<p class="evdshow"><b>${qHits.length?`${qHits.length} event${qHits.length===1?"":"s"} match “${evQs(evQ)}”`:`No events match “${evQs(evQ)}”`}</b><br>${qHits.length?"Past and upcoming, oldest first.<br>":"Try a different word.<br>"}<button type="button" class="linkbtn" data-evqclr="1">← Back to all events</button></p>`:""}<p class="qhint" style="margin:6px 0 0">Know of an event that's not listed? <a href="mailto:Joyce@Success4ttitude.com?subject=Events%3A%20something%20to%20add">Let Joyce know</a></p>`;
+  h+=`<div class="plsearch"><label for="evQ" class="evdlab">Search events</label><input id="evQ" class="sin" type="search" autocomplete="off" placeholder="Try a word, like club, movie, free or Potomac" value="${evQs(evQ)}"></div>${evQ?`<p class="evdshow"><b>${qHits.length?`${qHits.length} event${qHits.length===1?"":"s"} match “${evQs(evQ)}”`:`No events match “${evQs(evQ)}”`}</b><br>${qHits.length?"Upcoming first, soonest at the top. Then past events, most recent first.<br>":"Try a different word.<br>"}<button type="button" class="linkbtn" data-evqclr="1">← Back to all events</button></p>`:""}<p class="qhint" style="margin:6px 0 0">Know of an event that's not listed? <a href="mailto:Joyce@Success4ttitude.com?subject=Events%3A%20something%20to%20add">Let Joyce know</a></p>`;
   { const days=[]; for(let i=0;i<60;i++){ const d=new Date(today); d.setDate(d.getDate()+i); days.push(d); }
     const has=new Set(all.map(x=>x.d));
     let mv="";
@@ -2271,11 +2265,11 @@ function renderEvents(){ EVCAL=[];
   h+=`<p class="evlisthead">🗓️ Events <span style="font-weight:400">(scroll inside this list for earlier and later days)</span></p><div class="evlist" id="evList">`;
   const aheadD=new Date(today); aheadD.setDate(aheadD.getDate()+evAhead); const aheadIso=isoDay(aheadD);
   const backD=new Date(today); backD.setDate(backD.getDate()-evBack); const backIso=isoDay(backD);
-  const listed=evDay?all.filter(x=>x.d===evDay):evQ?qHits:all.filter(x=>x.d<aheadIso&&(x.d>=backIso||(x.e&&x.e>=backIso))), moreLater=!evDay&&!evQ&&all.some(x=>x.d>=aheadIso), moreEarlier=!evDay&&!evQ&&all.some(x=>x.d<backIso&&!(x.e&&x.e>=backIso));
+  const qOrd=evQ?qHits.filter(x=>!(evDate(x.e||x.d)<today)).concat(qHits.filter(x=>evDate(x.e||x.d)<today).reverse()):null; const listed=evDay?all.filter(x=>x.d===evDay):evQ?qOrd:all.filter(x=>x.d<aheadIso&&(x.d>=backIso||(x.e&&x.e>=backIso))), moreLater=!evDay&&!evQ&&all.some(x=>x.d>=aheadIso), moreEarlier=!evDay&&!evQ&&all.some(x=>x.d<backIso&&!(x.e&&x.e>=backIso));
   if(moreEarlier) h+=`<div class="evmore"><button type="button" class="btn ghost" id="evLessBtn">Show earlier days</button><p class="qhint" style="margin:6px 0 0">Showing events from ${backD.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}.</p></div>`;
   const nPast=listed.filter(x=>evDate(x.d)<today).length, startAt=Math.max(0,nPast-1);   // the list opens on the most recent past event (with part of the one before showing)
   let lined=!!evDay, sem=evDay?semOf(evDay):"", wk=!!evDay;
-  listed.forEach((x,ix)=>{ const past=evDate(x.e||x.d)<today, before=evDate(x.d)<today;   // a date range that started but hasn't ended sits above the Today line without fading
+  let pastHd=false; listed.forEach((x,ix)=>{ const past=evDate(x.e||x.d)<today, before=evDate(x.d)<today; if(evQ&&past&&!pastHd){ pastHd=true; h+=`<p class="evsemhead">Past events, most recent first</p>`; }   // a date range that started but hasn't ended sits above the Today line without fading
     if(x.ek==="a"){ if(before && semOf(x.d)!==sem){ sem=semOf(x.d); h+=`<div id="${semId(sem)}" class="evanchor"></div><p class="evsemhead">${semHead(sem)}</p>`; }
       if(before && !wk && ix>=startAt){ h+=`<div id="evweek"></div>`; wk=true; }
       if(!before && !lined){ if(!wk){ h+=`<div id="evweek"></div>`; wk=true; } h+=`<div class="evtoday" id="evtodayline"><span>Today, ${today.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span></div>`; lined=true; }
@@ -6158,7 +6152,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T09:09:35";
+const PAGE_VERSION="2026-12-25T09:18:11";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
