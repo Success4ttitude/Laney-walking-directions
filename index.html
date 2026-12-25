@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button>
-  <div class="upd">Last updated: Dec 25, 2026, 7:35 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 7:53 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3611,7 +3611,7 @@ function bccDir(a,t){ const A=BCC_IN.bld[a.b], T=BCC_IN.bld[t.b], st=[];
 const cmRoomRe=/^\s*(?:room\s*)?([a-z]{1,2})\s*-?\s*(\d{3}[a-z]?)\s*$/i;
 // Other campuses: the same everyday wording as Laney's search. Lists that work on every campus (restrooms, water, food, bus, tables, classes, people) come first when the words fit.
 const CM_LIST_GO=["q:restroom","q:water","q:food","q:bus","q:tables","bk:classes","bk:people","deg"];
-const CM_ALT={dream:["undocumented","ucrc"],daca:["undocumented","ucrc"],dacamented:["undocumented"],immigration:["undocumented","immigration"],immigrant:["undocumented"],foster:["nextup","foster"],police:["security","safety"],security:["safety"],cop:["security","safety"],nurse:["health","wellness","medical"],doctor:["health","wellness","medical"],sick:["health","wellness","medical"],printer:["print","library"],printing:["print","library"],print:["library"],computer:["computer","library"],computers:["computer","library"],wifi:["technology","library"],internet:["technology","library"],job:["career","employment"],jobs:["career","employment"],work:["career","employment"],childcare:["child","children"],daycare:["child","children"],preschool:["child","children"],diapers:["diaper","basic needs"],kids:["child","children"],gym:["gym","fitness","athletics"],veteran:["veteran"],veterans:["veteran"],textbook:["bookstore","book"],textbooks:["bookstore","book"],books:["bookstore","book"],book:["bookstore"],coffee:["cafe","cafeteria","food"],lunch:["cafeteria","food"],eat:["cafeteria","food"],career:["career","transfer"],pray:["prayer","meditation"],prayer:["meditation"],pump:["lactation"],breastfeed:["lactation"],breastfeeding:["lactation"],breast:["lactation"],nursing:["lactation"],shower:["shower"],showers:["shower"],bathe:["shower"]};
+const CM_ALT={dream:["undocumented","ucrc"],daca:["undocumented","ucrc"],dacamented:["undocumented"],immigration:["undocumented","immigration"],immigrant:["undocumented"],foster:["nextup","foster"],police:["security","safety"],security:["safety"],cop:["security","safety"],nurse:["health","wellness","medical"],doctor:["health","wellness","medical"],sick:["health","wellness","medical"],printer:["print","library"],printing:["print","library"],print:["library"],computer:["computer","library"],computers:["computer","library"],wifi:["technology","library"],internet:["technology","library"],job:["career","employment"],jobs:["career","employment"],work:["career","employment"],childcare:["child","children"],daycare:["child","children"],preschool:["child","children"],diapers:["diaper","basic needs"],kids:["child","children"],gym:["gym","fitness","athletics"],veteran:["veteran"],veterans:["veteran"],textbook:["bookstore","book"],textbooks:["bookstore","book"],books:["bookstore","book"],book:["bookstore"],coffee:["cafe","cafeteria","food"],lunch:["cafeteria","food"],eat:["cafeteria","food"],career:["career","transfer"],pray:["prayer","meditation"],prayer:["meditation"],pump:["lactation"],breastfeed:["lactation"],breastfeeding:["lactation"],breast:["lactation"],nursing:["lactation"],shower:["shower"],showers:["shower"],bathe:["shower"],pantry:["pantry","basic needs"],emergency:["police","security","safety"],quiet:["quiet","library"],"free food":["basic needs","pantry"]};
 function cmLists(words){ let S=[]; try{ S=SEARCH.filter(e=>e.k==="g"&&CM_LIST_GO.includes(e.go)); }catch(x){} const out=[];
   S.forEach(e=>{ const tw=new Set(e.txt.split(" ")); if(words.some(w=>w.length>=3&&(tw.has(w)||(/s$/.test(w)&&tw.has(w.slice(0,-1)))||tw.has(w+"s")))) out.push({label:e.label,sub:e.sub||"",go:e.go}); }); return out; }
 function cmCardOnly(c,L){ return (OFFICES_C[c]||[]).filter(o=>o.grp==="off"&&!/^Building |^Students from other/.test(o.k)&&!L.some(x=>x.o===o)).map(o=>({n:CAMPUS[c].sh+" "+o.k,where:o.where,o,k:"oc_"+o.k})); }
@@ -4834,15 +4834,43 @@ const ARCH_STYLES=[["Art Deco",/Art Deco/],["Queen Anne",/Queen Anne/],["Second 
 const archOf=x=>{ if(!(x.lm||x.lmAlso||x.alaLm||x.bkm)) return ""; const d=String(x.d||""); for(const [k,r] of ARCH_STYLES) if(r.test(d)) return k; return /designed by|architect/i.test(d)?"Other styles":""; };
 const lmKindOk=x=>(lmKind==="arch"&&archOf(x)&&(archSel==="all"||archOf(x)===archSel))||lmKind==="all"||(lmKind==="oak"&&lmNo(x)>0)||(lmKind==="ala"&&x.alm)||(lmKind==="bk"&&x.lmCity==="Berkeley")||(lmKind==="pie"&&x.lmCity==="Piedmont")||(lmKind==="eme"&&x.lmCity==="Emeryville")||(lmKind==="alb"&&x.lmCity==="Albany")||(lmKind==="sle"&&x.lmCity==="San Leandro")||(lmKind==="ca"&&x.chl)||(lmKind==="nat"&&x.nhl)||(lmKind==="nr"&&x.nr)||(lmKind==="sign"&&x.sign)||(lmKind==="hp"&&x.hp)||(lmKind==="pd"&&x.pd);
 function placeMatches(){ const L0=placeMatches0(); return plOnly||plMode!=="visit"?L0:L0.filter(x=>rndCanGo(x)&&(!plMax||((!x.ala||x.at!=null)&&plWalk(x)<=plMax))&&(!plMiles||(plMi(x)!=null&&plMi(x)<=plMiles))); }
-function placeMatches0(){ if(plOnly){ const o=NEARBY.find(x=>x.n===plOnly); if(o) return [o]; } const q=placeQ.trim().toLowerCase(); let L=NEARBY.filter(x=>(placeGrp==="lm"&&(x.lm||x.lmAlso||x.alaLm||x.bkm))||(!(x.faith&&x.n!==plForce&&(!US.fPlaces||!usFaithOk(x.faith)))&&!(x.lmFaith&&!US.fPlaces)))
-    .filter(x=>placeGroup(x)!=="go"&&(placeGrp==="all"?placeGroup(x)!=="mh"&&(placeGroup(x)!=="lm"||!!q):placeGrp==="lm"?(placeGroup(x)==="lm"||x.lmAlso||x.alaLm||x.bkm):placeGrp==="faith"?(placeGroup(x)==="faith"||(x.lm&&x.faith)):placeGrp==="pc"?!!x.pc:placeGroup(x)===placeGrp));
+/* Places search: whole-word matching, everyday words, and best match first */
+const PL_SYN={"er":["emergency room"],"e r":["emergency room"],"emergency":["emergency room","emergency","crisis"],"urgent care":["urgent care","emergency room"],
+ "dentist":["dental","dentist"],"teeth":["dental"],"tooth":["dental"],"eye doctor":["eye","glasses","optometr"],"eyes":["eye","glasses"],"optometrist":["eye","glasses","optometr"],
+ "doctor":["doctor","medical","clinic","primary care"],"flu shot":["vaccine","vaccines"],"covid":["vaccine","covid"],"shots":["vaccine"],"vaccination":["vaccine"],
+ "therapy":["mental health","counseling","therapy"],"therapist":["mental health","counseling","therapist"],"counselor":["counseling","counselor"],
+ "crisis":["crisis"],"suicide":["suicide","crisis"],"suicidal":["suicide","crisis"],"hotline":["crisis","lifeline","helpline","hotline"],
+ "food bank":["pantry","free food","food bank","meals"],"hungry":["pantry","free food","meals","free meal"],"free food":["pantry","free food","meals","free meal","free lunch"],
+ "groceries":["grocer","supermarket","market"],"laundromat":["laundr"],"laundry":["laundr"],"showers":["shower"],"homeless":["homeless","shelter"],"shelter":["shelter","homeless"],
+ "lawyer":["legal","lawyer","attorney"],"attorney":["legal","lawyer","attorney"],"jobs":["job center","job","jobs","employment","career"],"job":["job center","job","jobs","employment","career"],
+ "childcare":["child care","childcare","children's center","child center","day care"],"child care":["child care","childcare","children's center","child center","day care"],"daycare":["child care","childcare","children's center","child center","day care"],
+ "lactation":["lactation","breastfeed","nursing room"],"breastfeeding":["lactation","breastfeed"],"pumping":["lactation","breastfeed"],
+ "vegan":["vegan","vegetarian"],"vegetarian":["vegetarian","vegan"],"mosque":["mosque","masjid","islamic"],"masjid":["mosque","masjid","islamic"],
+ "wifi":["wi fi","wifi"],"wi fi":["wi fi","wifi"],"charging":["charging","charge your phone","outlet"],"bathroom":["restroom","bathroom"],"toilet":["restroom"],"restrooms":["restroom"],
+ "pharmacy":["pharmacy","prescription"],"prescription":["pharmacy","prescription"],"snap":["calfresh","snap","ebt"],"ebt":["calfresh","snap","ebt"],"food stamps":["calfresh","snap","ebt"],
+ "lgbt":["lgbtq","lgbt","queer"],"lgbtq":["lgbtq","lgbt","queer"],"queer":["lgbtq","queer"],"gay":["lgbtq","gay","queer"],"transgender":["trans","transgender"],
+ "disability":["disabilit","accessib"],"disabled":["disabilit","accessib"],"pregnant":["pregnan"],"pregnancy":["pregnan"],"abortion":["planned parenthood","abortion"],
+ "sti":["std","sti","hiv"],"std":["std","sti","hiv"],"id card":["california id","id card","dmv"],"state id":["california id","id card","dmv"],"trans":["trans","transgender"],"synagogue":["synagogue","jewish","shul","chabad"],"synagogues":["synagogue","jewish","shul","chabad"],"shul":["synagogue","jewish","shul"],"gurdwara":["gurdwara","sikh"],"muslim":["muslim","islamic","mosque","masjid"],"islam":["muslim","islamic","mosque","masjid"]};
+const plFold=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/<[^>]*>/g," ").replace(/&[a-z]+;/g," ").replace(/[^a-z0-9']+/g," ").replace(/'/g,"").trim();
+const plWordRe=w=>{ const e=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g," +"); return new RegExp("(?:^| )"+e+(w.length>=6&&!/ /.test(w)?"":"(?:s|es)?(?= |$)")); };
+const PL_RE=new Map(); const plRe=w=>{ let r=PL_RE.get(w); if(!r){ r=plWordRe(w); PL_RE.set(w,r); } return r; };
+const PL_F=new WeakMap(); function plFields(x){ let f=PL_F.get(x); if(!f){ f={n:plFold(x.n),gf:plFold(x.gf),tg:plFold((x.tg||[]).map(t=>t[1]).concat([x.faith,x.den].filter(v=>typeof v==="string")).join(" ")),d:plFold(x.d),r:plFold(plText(x))}; PL_F.set(x,f); } return f; }
+function plQueryGroups(q){ const k=plFold(q); if(!k) return []; if(PL_SYN[k]) return [PL_SYN[k]]; return k.split(" ").filter(Boolean).map(w=>[w].concat(PL_SYN[w]||[])); }
+function plScore(x,G){ const f=plFields(x); let sc=0; for(const alts of G){ let best=0; for(const a of alts){ const re=plRe(a); const v=re.test(f.n)?60:re.test(f.gf)?30:re.test(f.tg)?25:re.test(f.d)?15:re.test(f.r)?5:0; if(v>best) best=v; } if(!best) return 0; sc+=best; }
+  const g=placeGroup(x); if(g==="help"||g==="mh") sc+=25; else if(g==="pp") sc-=25; else if(g==="lm") sc-=10; return Math.max(sc,1); }
+/* A search that names a faith or a place of worship shows those places even when the faith setting hides them: the person asked for them. */
+const PL_WORSHIP=["worship","place of worship","places of worship","place to pray","faith","faiths","religion","religions","religious","pray","prayer"];
+function plFaithAsk(q){ const k=plFold(q); if(!k) return null; const G=plQueryGroups(q); const any=PL_WORSHIP.some(w=>plRe(w).test(k));
+  const f=x=>{ const t=plFold([x.n,x.faith,x.den,x.lmFaith].filter(v=>typeof v==="string").join(" ")); if(any) return true; return G.every(alts=>alts.some(a=>plRe(a).test(t))); }; f.all=any; return f; }
+function placeMatches0(){ if(plOnly){ const o=NEARBY.find(x=>x.n===plOnly); if(o) return [o]; } const q=placeQ.trim().toLowerCase(); const FQ=q?plFaithAsk(q):null; let L=NEARBY.filter(x=>(placeGrp==="lm"&&(x.lm||x.lmAlso||x.alaLm||x.bkm))||(FQ&&(x.faith||x.lmFaith)&&FQ(x))||(!(x.faith&&x.n!==plForce&&(!US.fPlaces||!usFaithOk(x.faith)))&&!(x.lmFaith&&!US.fPlaces)))
+    .filter(x=>placeGroup(x)!=="go"&&(placeGrp==="all"?(placeGroup(x)!=="mh"||!!q)&&(placeGroup(x)!=="lm"||!!q):placeGrp==="lm"?(placeGroup(x)==="lm"||x.lmAlso||x.alaLm||x.bkm):placeGrp==="faith"?(placeGroup(x)==="faith"||(x.lm&&x.faith)):placeGrp==="pc"?!!x.pc:placeGroup(x)===placeGrp));
   if(placeGrp==="lm"&&lmKind!=="all") L=L.filter(lmKindOk);
   if(placeGrp==="pp"&&ppKind!=="all") L=L.filter(x=>ppHas(x,ppKind));
   if(placeGrp==="faith"&&faithDen!=="all") L=L.filter(x=>x.faith===faithDen&&(faithDen2==="all"||x.den===faithDen2));
   if(plFree) L=L.filter(x=>(x.tg||[]).some(t=>t[0]==="cost"&&/^Free/.test(t[1])));
-  if(q) L=L.filter(x=>q.split(/\s+/).every(w=>plText(x).includes(w)));
+  let PSC=null; if(q){ const G=plQueryGroups(q); PSC=new Map(); L=L.filter(x=>{ let v=plScore(x,G); if(!v&&FQ&&FQ.all&&(x.faith||x.lmFaith)) v=30; if(v) PSC.set(x,v); return v>0; }); }
   const dMe=x=>plMe&&x.ll?Math.hypot((x.ll[0]-plMe[0])*69.05,(x.ll[1]-plMe[1])*69.05*Math.cos(plMe[0]*Math.PI/180)):999;
-  return L.slice().sort((a,b)=>placeSort==="den"?(faithKey(a)||"").localeCompare(faithKey(b)||"")||plName(a).localeCompare(plName(b)):placeSort==="me"&&plMe?(dMe(a)-dMe(b)):placeSort==="near"?(plWalk(a)-plWalk(b))||plName(a).localeCompare(plName(b)):placeSort==="num"?(lmSortNo(a)-lmSortNo(b))||plName(a).localeCompare(plName(b)):plName(a).localeCompare(plName(b))); }
+  return L.slice().sort((a,b)=>(PSC&&(placeSort==="az"||!placeSort))?((PSC.get(b)-PSC.get(a))||plName(a).localeCompare(plName(b))):placeSort==="den"?(faithKey(a)||"").localeCompare(faithKey(b)||"")||plName(a).localeCompare(plName(b)):placeSort==="me"&&plMe?(dMe(a)-dMe(b)):placeSort==="near"?(plWalk(a)-plWalk(b))||plName(a).localeCompare(plName(b)):placeSort==="num"?(lmSortNo(a)-lmSortNo(b))||plName(a).localeCompare(plName(b)):plName(a).localeCompare(plName(b))); }
 let plMe=null;
 function ppSuggestHtml(){ const k=ppKind; const lab=k==="all"?"":k.startsWith("s:")?(PPSCH.find(x=>"s:"+x[0]===k)||[,""])[1]:k.startsWith("t:")?(PPTH.find(x=>"t:"+x[0]===k)||[,""])[1]:(PPKINDS.find(x=>x[0]===k)||[,""])[1];
   const ask=k==="all"?"Know someone who belongs here?":k.startsWith("s:")?`Know someone else who went to ${lab}?`:k.startsWith("t:")?`Know someone else who fits \u201c${lab}\u201d?`:`Know someone else for \u201c${lab}\u201d?`;
@@ -6105,7 +6133,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T07:35:22";
+const PAGE_VERSION="2026-12-25T07:53:20";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
