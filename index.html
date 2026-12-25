@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 9:02 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 9:09 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2239,7 +2239,7 @@ function acadDays(x){
 }
 let evDay="", evMon=null, evQ="", evAhead=14, evBack=14;   // the list shows the last evBack days and the next evAhead days; the buttons add two weeks either way
 const evQs=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-const evMatch=x=>{ const q=evQ.trim().toLowerCase(); if(!q) return true; const t=((x.n||"")+" "+(x.wh||"")+" "+(x.w||"")+" "+(x.tm||"")+" "+(x.cost||"")).replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").toLowerCase(); return q.split(/\s+/).every(w=>t.includes(w)); };
+const evMatch=x=>{ const q=evQ.trim().toLowerCase(); if(!q) return true; const t=((x.n||"")+" "+(x.wh||"")+" "+(x.w||"")+" "+(x.tm||"")+" "+(x.cost||"")).replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").toLowerCase(); return wsMatch(t,q); };
 function renderEvents(){ EVCAL=[];
   const now=new Date(); const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const fmt=d=>evDate(d).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
@@ -3095,7 +3095,7 @@ function listTools(pn,key,firstLabel,keepNatural){ const items=[...pn.querySelec
   const groups=[]; { let g=null; orig.forEach(it=>{ if(g&&endOf(g[g.length-1]).nextElementSibling===it) g.push(it); else { g=[it]; groups.push(g); } }); }
   const order=()=>{ groups.forEach(gr=>{ const par=gr[0].parentNode, marker=document.createComment("m"); par.insertBefore(marker,gr[0]); const mins=it=>{ const m=it.textContent.match(/(\d+)(?:\s*–\s*\d+)?\s*minute walk/); return m?+m[1]:0; }; const L=st.az?gr.slice().sort((a,b)=>nm(a).localeCompare(nm(b))):keepNatural?gr:gr.slice().sort((a,b)=>mins(a)-mins(b)); L.forEach(it=>{ par.insertBefore(it,marker); it._tail.forEach(t=>par.insertBefore(t,marker)); }); marker.remove(); }); };
   const apply=()=>{ const words=st.q.trim().toLowerCase().split(/\s+/).filter(Boolean); let n=0;
-    orig.forEach(it=>{ const ok=(!st.free||ltFree(key,nm(it)))&&(st.pick?nm(it)===st.pick:(!words.length||words.every(w=>it.textContent.toLowerCase().includes(w)))); it.style.display=ok?"":"none"; it._tail.forEach(t=>t.style.display=ok?"":"none"); if(ok) n++; });
+    orig.forEach(it=>{ const ok=(!st.free||ltFree(key,nm(it)))&&(st.pick?nm(it)===st.pick:(!words.length||wsMatch(ofSpaced(it),st.q))); it.style.display=ok?"":"none"; it._tail.forEach(t=>t.style.display=ok?"":"none"); if(ok) n++; });
     pn.querySelectorAll(".sechead").forEach(hd=>{ let s=hd.nextElementSibling, any=false; while(s&&!s.classList.contains("sechead")){ if(s.classList.contains("qitem")&&s.style.display!=="none") any=true; s=s.nextElementSibling; } hd.style.display=any?"":"none"; });
     none.hidden=!!n||!words.length; none.textContent=`Nothing matches "${st.q}". Try a different word.`; { const xr=box.querySelector(".lxref"), xq=xrQ(st.q); const pc=key==="food"&&xq&&!st.pick?placesCountFor(xq):0; xr.hidden=!pc; xr.innerHTML=pc?`📍 ${pc} ${pc===1?"place":"places"} in Places to see & things to do ${pc===1?"matches":"match"} “${xq}”. <a href="#" data-xplaces="${xq}">See ${pc===1?"it":"them"}</a>`:""; }
     if(!words.length||document.activeElement!==inp){ sug.innerHTML=""; } else { const M=orig.filter(it=>it.style.display!=="none").slice(0,6);
@@ -4061,6 +4061,12 @@ const OF_SYN={"id":["id","photo id","id card"],"pe":["pe","kinesiology","physica
 const OF_RE=new Map(); function ofWordRe(w){ let r=OF_RE.get(w); if(!r){ const e=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"[^a-z0-9]+"); r=new RegExp("(?:^|[^a-z0-9])"+e+(w.length>=4&&!/ /.test(w)?"":"(?:s|es)?(?![a-z0-9])")); OF_RE.set(w,r); } return r; }
 function ofSpaced(el){ return String(el.innerHTML||"").replace(/<[^>]+>/g," ").replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/&#39;|&rsquo;/g,"'"); }
 function ofTextMatch(text,q){ const t=String(text||"").toLowerCase(), k=String(q||"").trim().toLowerCase(); if(!k) return true; if(OF_SYN[k]) return OF_SYN[k].some(a=>ofWordRe(a).test(t)); return k.split(/\s+/).every(w=>(OF_SYN[w]||(w.length>=5&&/s$/.test(w)?[w,w.replace(/(es|s)$/,""),w.slice(0,-1)]:[w])).some(a=>ofWordRe(a).test(t))); }
+/* One matching rule for the section searches (Food, Places to study, Events, Degrees, Find a person): a word matches the start of a word, never the middle (so "art" finds Art and Artist, not Start or Party), and plurals also find the singular. */
+const WS_SYN={"wifi":["wifi","wi fi"],"wi fi":["wifi","wi fi"]};
+function wsMatch(text,q,opt){ const t=String(text||"").toLowerCase(), k=String(q||"").toLowerCase().replace(/[^a-z0-9\u00c0-\u024f'&]+/g," ").trim(); if(!k) return true; const pa=!(opt&&opt.strict);
+  const re=w=>{ const key=(pa?"P|":"W|")+w; let r=OF_RE.get(key); if(!r){ const e=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"[^a-z0-9]+"); r=new RegExp("(?:^|[^a-z0-9])"+e+(pa||(w.length>=4&&!/ /.test(w))?"":"(?:s|es)?(?![a-z0-9])")); OF_RE.set(key,r); } return r; };
+  if(WS_SYN[k]) return WS_SYN[k].some(a=>re(a).test(t));
+  return k.split(" ").every(w=>(WS_SYN[w]||(w.length>=5&&/s$/.test(w)?[w,w.replace(/(es|s)$/,""),w.slice(0,-1)]:[w])).some(a=>re(a).test(t))); }
 function ofFilter(){ const q=ofQ.trim().toLowerCase(), it=[...document.querySelectorAll("#ofList .ofcard")]; let n=0; document.querySelectorAll("#ofList .ofmap").forEach(m=>m.hidden=!!q);
   it.forEach(e=>{ const ok=!q||ofTextMatch(ofSpaced(e),q); e.hidden=!ok; if(ok) n++; });
   document.querySelectorAll("#ofList .ofcampus").forEach(hd=>{ let el=hd.nextElementSibling, any=false; while(el&&!el.classList.contains("ofcampus")){ if(el.classList.contains("ofcard")&&!el.hidden) any=true; el=el.nextElementSibling; } hd.hidden=!any; }); const nn=document.getElementById("ofN"); if(nn) nn.textContent=q?`${n} found`:`${n} listed, A to Z`; const z=document.getElementById("ofNone"); if(z) z.hidden=n>0; }
@@ -4576,7 +4582,7 @@ const DEG_GROUPS=[{id:"health",ic:"🩺",name:"Health care and helping people",i
  {n:"Liberal arts and general studies degrees",w:"Broad associate degrees that cover many subjects instead of one major.",at:[["laney","Humanities: AA<br>Language Arts: AA<br>Social Sciences: AA"],["coa","Liberal Arts (Arts & Humanities, Social & Behavioral Sciences, Natural Sciences): AA<br>Humanities: AA"],["bcc","Liberal Arts (Arts and Humanities, Social and Behavioral Sciences): AA"],["mer","Liberal Arts (Arts and Humanities, Cross-Cultural Studies): AA<br>Social and Behavioral Sciences: AA"]],src:["Peralta Degrees and Certificates","https://www.peralta.edu/admissions/degrees-certificates"]},
  {n:"Languages, interpreting and English for speakers of other languages",w:"Learning languages, interpreting between them, and English classes for people whose first language isn't English. Many ESOL certificates are noncredit, which means free.",at:[["laney","Spanish: AA-T<br>Chinese: AA, CA<br>Translation & Interpreting: Spanish: CA<br>Indigenous Languages & Cultures: Mam: CA<br>Spanish for Bilingual/Heritage Speakers: CA<br>Many ESOL levels: CP or CCy"],["coa","ESOL levels: CP, CCy"],["bcc","Spanish: AA-T<br>Spanish Language for Heritage Speakers: AA, CA<br>American Sign Language: AA, CA<br>ESOL levels: CP, NC"],["mer","Bridge to Credit ESOL: CP1"]],src:["Peralta Degrees and Certificates","https://www.peralta.edu/admissions/degrees-certificates"]}
 ]}];
-function degGroupHtml(g,q){ const it=g.items.filter(x=>!q||(x.n+" "+x.w).toLowerCase().includes(q)); if(!it.length) return "";
+function degGroupHtml(g,q){ const it=g.items.filter(x=>!q||wsMatch((x.n+" "+x.w).replace(/<[^>]*>/g," "),q)); if(!it.length) return "";
   return `<p class="evsemhead" id="degg_${g.id}">${g.ic} ${g.name}</p>`+it.map(x=>`<div class="qitem"><div class="qi"><b>${x.n}</b><span class="qm"><b class="flab">What it is:</b> ${x.w}</span><span class="qm" style="margin-top:4px"><b class="flab">Where you can get it:</b></span>${x.at.map(([c,a])=>`<span class="qm"><b>${CAMP_IC[c]||"🏫"} ${CAMPUS[c].full}:</b>${/<br>/.test(a)?"<br>":" "}${a}</span>`).join("")}${x.note?`<span class="qm"><i>${x.note}</i></span>`:""}<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(x.src[1])}</span><a href="${x.src[1]}" target="_blank" rel="noopener">${x.src[0]}</a></span></div></div>`).join(""); }
 function degHtml(){ const D=degParse(), q=degQ.trim().toLowerCase();
   const ic=c=>CAMP_IC[c]||"🏫", nm=c=>c==="laney"?"Laney":CAMPUS[c].sh;
@@ -4591,7 +4597,7 @@ function degHtml(){ const D=degParse(), q=degQ.trim().toLowerCase();
   const only=degView==="college"?(degC||fromC):"";
   if(degView!=="topic") h+=`<p class="evsemhead">${only?`${ic(only)} Every subject at ${CAMPUS[only].full}, A to Z`:"🔤 Every subject, A to Z"}</p>`;
   let n=gh?1:0;
-  if(degView!=="topic") D.forEach(x=>{ const cs=DEG_ORDER.filter(c=>x.by[c]&&(!only||c===only)); const hit=!q||x.name.toLowerCase().includes(q)||x.code.toLowerCase()===q||cs.some(c=>x.by[c].some(p=>p.n.toLowerCase().includes(q))); if(!hit||!cs.length) return; n++;
+  if(degView!=="topic") D.forEach(x=>{ const cs=DEG_ORDER.filter(c=>x.by[c]&&(!only||c===only)); const hit=!q||wsMatch(x.name,q)||x.code.toLowerCase()===q||cs.some(c=>x.by[c].some(p=>wsMatch(p.n,q))); if(!hit||!cs.length) return; n++;
     const all=DEG_ORDER.filter(c=>x.by[c]);
     const where=only?(all.length===1?`<b>Only at ${CAMPUS[only].full}</b>`:`Also at ${all.filter(c=>c!==only).map(nm).join(", ")}`):cs.length===4?"At all four colleges":cs.length===1?`<b>Only at ${CAMPUS[cs[0]].full}</b>`:"At "+cs.map(nm).join(", ");
     // programs at more than one college
@@ -4690,7 +4696,7 @@ function renderPeople(){ const cs=campusList();
   <p class="qhint">${cs.map(c=>c==="laney"?`<a href="https://laney.edu/staff-directory" target="_blank" rel="noopener">Laney's Faculty &amp; Staff Directory</a>`:`<a href="${CAMPUS[c].dir}" target="_blank" rel="noopener">${CAMPUS[c].dirName.replace(/&/g,"&amp;")}</a>`).join("<br>")}</p>`; }
 const psFold=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’'.]/g,"").replace(/[-–,()]/g," ").replace(/\s+/g," ");
 function psFilter(){ const q=psFold(psQ).trim(), it=[...document.querySelectorAll("#psList .pscard")]; let n=0;
-  it.forEach(e=>{ const ok=!q||q.split(/\s+/).every(w=>e.dataset.s.includes(w)); e.hidden=!ok; if(ok) n++; });
+  it.forEach(e=>{ const ok=!q||wsMatch(e.dataset.s,q,{prefixAll:1}); e.hidden=!ok; if(ok) n++; });
   document.querySelectorAll("#psList .pscampus").forEach(hd=>{ let el=hd.nextElementSibling, any=false; while(el&&!el.classList.contains("pscampus")){ if(el.classList.contains("pscard")&&!el.hidden) any=true; el=el.nextElementSibling; } hd.hidden=!any; });
   document.querySelectorAll("#psList .psdh").forEach(hd=>{ let el=hd.nextElementSibling, any=false; while(el&&!el.classList.contains("psdh")){ if(!el.hidden) any=true; el=el.nextElementSibling; } hd.hidden=!any; });
   const nn=document.getElementById("psN"); if(nn) nn.textContent=q?`${n} found`:`${n} ${n===1?"person":"people"}`; const z=document.getElementById("psNone"); if(z) z.hidden=n>0; }
@@ -4846,7 +4852,7 @@ const archOf=x=>{ if(!(x.lm||x.lmAlso||x.alaLm||x.bkm)) return ""; const d=Strin
 const lmKindOk=x=>(lmKind==="arch"&&archOf(x)&&(archSel==="all"||archOf(x)===archSel))||lmKind==="all"||(lmKind==="oak"&&lmNo(x)>0)||(lmKind==="ala"&&x.alm)||(lmKind==="bk"&&x.lmCity==="Berkeley")||(lmKind==="pie"&&x.lmCity==="Piedmont")||(lmKind==="eme"&&x.lmCity==="Emeryville")||(lmKind==="alb"&&x.lmCity==="Albany")||(lmKind==="sle"&&x.lmCity==="San Leandro")||(lmKind==="ca"&&x.chl)||(lmKind==="nat"&&x.nhl)||(lmKind==="nr"&&x.nr)||(lmKind==="sign"&&x.sign)||(lmKind==="hp"&&x.hp)||(lmKind==="pd"&&x.pd);
 function placeMatches(){ const L0=placeMatches0(); return plOnly||plMode!=="visit"?L0:L0.filter(x=>rndCanGo(x)&&(!plMax||((!x.ala||x.at!=null)&&plWalk(x)<=plMax))&&(!plMiles||(plMi(x)!=null&&plMi(x)<=plMiles))); }
 /* Pointers between Search places and the Food search, so a search never says "nothing" when the answer is in the other section */
-function foodHasMatch(q){ const w=String(q||"").trim().toLowerCase().split(/\s+/).filter(Boolean); if(!w.length) return false; try{ return FOOD.some(x=>(!x.camp||x.camp===fromC)&&(t=>w.every(v=>t.includes(v)))([x.n,x.d,x.w,x.gf,(x.tg||[]).map(t=>t[1]).join(" ")].join(" ").replace(/<[^>]*>/g," ").toLowerCase())); }catch(e){ return false; } }
+function foodHasMatch(q){ const w=String(q||"").trim().toLowerCase().split(/\s+/).filter(Boolean); if(!w.length) return false; try{ return FOOD.some(x=>(!x.camp||x.camp===fromC)&&wsMatch([x.n,x.d,x.w,x.gf,(x.tg||[]).map(t=>t[1]).join(" ")].join(" ").replace(/<[^>]*>/g," "),q)); }catch(e){ return false; } }
 function placesCountFor(q){ const sv=[placeGrp,placeQ,plOnly,plFree,plForce]; let n=0; try{ placeGrp="all"; placeQ=String(q||""); plOnly=""; plFree=false; plForce=""; n=placeMatches0().length; }catch(e){} [placeGrp,placeQ,plOnly,plFree,plForce]=sv; return n; }
 const xrQ=q=>String(q||"").trim().replace(/[<>"&]/g,"");
 document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("[data-xfood],[data-xplaces]"); if(!a) return; ev.preventDefault(); backHere();
@@ -6152,7 +6158,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T09:02:17";
+const PAGE_VERSION="2026-12-25T09:09:35";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6744,7 +6750,7 @@ function campusHits(q){ const c=fromC;
 function officeHits(q){ const w=words(q); const html=withState([[()=>ofGrp,v=>ofGrp=v,"all"],[()=>ofOnly,v=>ofOnly=v,""],[()=>ofQ,v=>ofQ=v,""]],()=>renderOffices()); if(!html) return [];
   return [...offscreen(html).querySelectorAll(".ofcard")].filter(e=>ofTextMatch(ofSpaced(e),q)).map(e=>strip((e.querySelector("b")||e).textContent).replace(/^\W+/,"")); }
 function peopleHits(q){ const w=psFold(q).trim().split(/\s+/).filter(Boolean); const html=withState([[()=>psDept,v=>psDept=v,""]],()=>renderPeople()); if(!html) return 0;
-  return [...offscreen(html).querySelectorAll(".pscard")].filter(e=>hasAll(e.dataset.s||"",w)).length; }
+  return [...offscreen(html).querySelectorAll(".pscard")].filter(e=>wsMatch(e.dataset.s||"",psFold(q),{prefixAll:1})).length; }
 let EVL=null, EVL_DAY=""; function evList(){ const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate()), tIso=isoDay(today); if(EVL&&EVL_DAY===tIso) return EVL;
   const oldest=new Date(today); oldest.setFullYear(oldest.getFullYear()-2);
   EVL=EVENTS.map((x,i)=>({...x,ek:"e",ei:i})).concat(PAST_EVENTS.map(x=>({...x,ek:"p"}))).concat(repeatDates(today).map(x=>({...x,ek:"r",ei:x.rep}))).concat(ACAD.flatMap(acadDays)).concat(exhibitDates(today))
@@ -6752,12 +6758,12 @@ let EVL=null, EVL_DAY=""; function evList(){ const now=new Date(), today=new Dat
     .map(x=>({x,t:((x.n||"")+" "+(x.wh||"")+" "+(x.w||"")+" "+(x.tm||"")+" "+(x.cost||"")).replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").toLowerCase()}));
   EVL_DAY=tIso; return EVL; }
 function eventHits(q){ const w=words(q); if(!w.length) return []; let L=[]; try{ L=evList(); }catch(e){ return []; } const tIso=isoDay(new Date());
-  const H=L.filter(o=>w.every(v=>o.t.includes(v))).map(o=>o.x); const up=H.filter(x=>x.d>=tIso).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0), past=H.filter(x=>x.d<tIso).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+  const H=L.filter(o=>wsMatch(o.t,q)).map(o=>o.x); const up=H.filter(x=>x.d>=tIso).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0), past=H.filter(x=>x.d<tIso).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
   const seen=new Set(); return up.concat(past).map(x=>strip(x.n).replace(/^\W+/,"")).filter(n=>n&&!seen.has(n)&&seen.add(n)); }
 function degreeHits(q){ const html=withState([[()=>degQ,v=>degQ=v,q]],()=>degHtml()); if(!html) return [];
   return [...offscreen(html).querySelectorAll(".qitem")].filter(e=>e.id!=="degTop"&&/What it is:/.test(e.textContent)).map(e=>strip((e.querySelector("b")||e).textContent).replace(/^\W+/,"")).filter(Boolean); }
-function foodHits(q){ const w=words(q); try{ return FOOD.filter(x=>(!x.camp||x.camp===fromC)&&hasAll(strip([x.n,x.d,x.w,x.gf,(x.tg||[]).map(t=>t[1]).join(" ")].join(" ")).toLowerCase(),w)).map(x=>strip(x.n)); }catch(e){ return []; } }
-function studyHits(q){ const w=words(q); try{ if(fromC==="laney") return STUDY.filter(x=>hasAll(strip([x.n,x.w,x.d].join(" ")).toLowerCase(),w)).map(x=>strip(x.n)); return []; }catch(e){ return []; } }
+function foodHits(q){ const w=words(q); try{ return FOOD.filter(x=>(!x.camp||x.camp===fromC)&&wsMatch(strip([x.n,x.d,x.w,x.gf,(x.tg||[]).map(t=>t[1]).join(" ")].join(" ")),q)).map(x=>strip(x.n)); }catch(e){ return []; } }
+function studyHits(q){ const w=words(q); try{ if(fromC==="laney") return STUDY.filter(x=>wsMatch(strip([x.n,x.w,x.d].join(" ")),q)).map(x=>strip(x.n)); return []; }catch(e){ return []; } }
 function placeHits(q){ const sv=[placeGrp,placeQ,plOnly,plFree,plForce]; let L=[]; try{ placeGrp="all"; placeQ=q; plOnly=""; plFree=false; plForce=""; L=placeMatches0(); }catch(e){} [placeGrp,placeQ,plOnly,plFree,plForce]=sv; return L; }
 const camName=()=>CAMPUS[fromC]?CAMPUS[fromC].full:"Laney College";
 function row(ic,title,items,more,act,extra){ if(!items.length&&!extra) return ""; return `<div class="qitem" style="margin-top:8px"><div class="qi"><b>${ic} ${title}</b>${items.slice(0,3).map(it=>`<span class="qm nomark"><a href="#" ${it.a}>${esc(it.t)}</a>${it.s?`<span class="qhint" style="display:block;margin:0">${esc(it.s)}</span>`:""}</span>`).join("")}${extra||""}${more?`<span class="qm nomark"><a href="#" ${act}><b>${more}</b></a></span>`:""}</div></div>`; }
