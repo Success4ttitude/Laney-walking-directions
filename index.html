@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 11:10 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 11:20 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -4934,8 +4934,8 @@ let factPick=null;
 const NO_DIR_FACT=["Peralta Student Health Clinic"];
 document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("[data-gohelp]"); if(!a) return; ev.preventDefault(); ev.stopPropagation(); backHere(); breakKind="places"; placeGrp="help"; plFree=false; placeQ=""; plForce=""; siteSel="off"; const b=document.querySelector('[data-q="apps"]'); if(b&&b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ const c=[...document.querySelectorAll(".plcard")].find(x=>x.textContent.includes(a.dataset.gohelp)); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },400); },true);
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-showmap]"); if(!b) return; ev.preventDefault(); const k=+b.dataset.showmap, card=b.closest(".plcard"), box=card&&card.querySelector(`[data-mapfor="${k}"]`); if(!box) return; if(box.innerHTML){ box.innerHTML=""; b.textContent="Show on a map"; } else { box.innerHTML=plMapHtml(NEARBY[k]); b.textContent="Hide the map"; } });
-function factPool(){ const out=[];
-  for(const o of toSel.options){ if(!o.value) continue; const k=o.dataset.office||(!o.dataset.room?PL[o.value.split("~")[0]].n:null); if(k&&OFFICE_INFO[k]) out.push({k,val:o.value,label:o.textContent}); }
+function factPool(once){ const out=[], seenK=new Set();   // once: for Did you know, each office fact only once, even when the office is listed twice or shares its fact with another name
+  for(const o of toSel.options){ if(!o.value) continue; const k=o.dataset.office||(!o.dataset.room?PL[o.value.split("~")[0]].n:null); if(k&&OFFICE_INFO[k]&&!(once&&(seenK.has(k)||seenK.has("t:"+OFFICE_INFO[k].t)))){ seenK.add(k); seenK.add("t:"+OFFICE_INFO[k].t); out.push({k,val:o.value,label:o.textContent}); } }
   return out; }
 function renderFact(){
   const pool=factPool(); if(!pool.length) return "";
@@ -5649,7 +5649,7 @@ const gemPerson=i=>{ const t=(GEMS[i][2]||"").split(" || ")[0]; return t?(nbIx()
 const gemPSubs=i=>{ const p=gemPerson(i), pk=(p&&p.pk)||[]; const s=DYK_PSUB.map(x=>x[0]).filter(k=>pk.includes(k)); return s.length?s:["history"]; };
 const gemOSub=i=>{ const t=(GEMS[i][2]||"").split(" || ")[0]; if(t.startsWith("fd:")) return "food"; if(t.startsWith("ev:")) return "fun"; const x=t&&nbIx().nm.get(t); const g=x?placeGroup(x):""; return {lm:"hist",mus:"mus",lake:"lake",ala:"ala",help:"help",pc:"help",show:"fun",comm:"fun",mkt:"food",go:"ala"}[g]||"fun"; };
 function dykGemKey(i){ const c=gemCat(i); if(c==="faith") return "faith"; return ppGem(i)?"people":c; }
-function dykPool(sel){ sel=sel||dykSel; const out=[]; if(sel.includes("laney")) factPool().forEach(f=>out.push("f:"+f.val)); ["coa","bcc","mer"].forEach(c=>{ if(sel.includes(c)) campFacts(c).forEach(o=>out.push("c:"+c+"|"+o.k)); });
+function dykPool(sel){ sel=sel||dykSel; const out=[]; if(sel.includes("laney")) factPool(1).forEach(f=>out.push("f:"+f.val)); ["coa","bcc","mer"].forEach(c=>{ if(sel.includes(c)) campFacts(c).forEach(o=>out.push("c:"+c+"|"+o.k)); });
   GEMS.forEach((g,i)=>{ if(g[3]&&isoDay(new Date())>g[3]) return; const k=dykGemKey(i);
     if(k==="faith"){ if(sel===dykSel&&dykFaith&&(!dykFaiths.length||dykFaiths.includes(g[5]))) out.push("g:"+i); return; }
     if(!sel.includes(k)) return;
@@ -6155,7 +6155,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T11:10:14";
+const PAGE_VERSION="2026-12-25T11:20:14";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
