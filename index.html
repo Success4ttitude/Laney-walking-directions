@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 8:37 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 8:44 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -4056,8 +4056,13 @@ function renderOffices(){ const cs=ofOnly?[ofOnlyC||"laney"]:campusList();
   <div class="plsort"><span class="evdlab">Show:</span> ${OF_GRP.filter(([k])=>lan||k!=="out").map(([k,t])=>`<button type="button" class="chip${!ofOnly&&ofGrp===k?" on":""}" data-ofg="${k}" aria-pressed="${!ofOnly&&ofGrp===k}">${t}</button>`).join(" ")}</div>
   ${ofOnly?`<p class="qhint"><button type="button" class="linkbtn" data-ofg="all">Show all offices & buildings</button></p>`:`<p class="qhint" id="ofN">${n} listed, A to Z</p>`}
   <div id="ofList">${h}</div><p class="qhint" id="ofNone" hidden>Nothing matches that word.</p>`; }
+/* Offices search: short words match whole words only (so "art" doesn't match "start"), longer words match the start of a word, and a few everyday words point to the right office. */
+const OF_SYN={"id":["id","photo id","id card"],"pe":["pe","kinesiology","physical education","gym"],"er":["emergency"],"gym":["gym","gymnasium","kinesiology","athletics"],"bathroom":["restroom"],"bathrooms":["restroom"],"money":["financial aid","cashier"],"therapy":["wellness","counseling","mental health"],"therapist":["wellness","counseling","mental health"]};
+const OF_RE=new Map(); function ofWordRe(w){ let r=OF_RE.get(w); if(!r){ const e=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"[^a-z0-9]+"); r=new RegExp("(?:^|[^a-z0-9])"+e+(w.length>=4&&!/ /.test(w)?"":"(?:s|es)?(?![a-z0-9])")); OF_RE.set(w,r); } return r; }
+function ofSpaced(el){ return String(el.innerHTML||"").replace(/<[^>]+>/g," ").replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/&#39;|&rsquo;/g,"'"); }
+function ofTextMatch(text,q){ const t=String(text||"").toLowerCase(), k=String(q||"").trim().toLowerCase(); if(!k) return true; if(OF_SYN[k]) return OF_SYN[k].some(a=>ofWordRe(a).test(t)); return k.split(/\s+/).every(w=>(OF_SYN[w]||(w.length>=5&&/s$/.test(w)?[w,w.replace(/(es|s)$/,""),w.slice(0,-1)]:[w])).some(a=>ofWordRe(a).test(t))); }
 function ofFilter(){ const q=ofQ.trim().toLowerCase(), it=[...document.querySelectorAll("#ofList .ofcard")]; let n=0; document.querySelectorAll("#ofList .ofmap").forEach(m=>m.hidden=!!q);
-  it.forEach(e=>{ const ok=!q||q.split(/\s+/).every(w=>e.textContent.toLowerCase().includes(w)); e.hidden=!ok; if(ok) n++; });
+  it.forEach(e=>{ const ok=!q||ofTextMatch(ofSpaced(e),q); e.hidden=!ok; if(ok) n++; });
   document.querySelectorAll("#ofList .ofcampus").forEach(hd=>{ let el=hd.nextElementSibling, any=false; while(el&&!el.classList.contains("ofcampus")){ if(el.classList.contains("ofcard")&&!el.hidden) any=true; el=el.nextElementSibling; } hd.hidden=!any; }); const nn=document.getElementById("ofN"); if(nn) nn.textContent=q?`${n} found`:`${n} listed, A to Z`; const z=document.getElementById("ofNone"); if(z) z.hidden=n>0; }
 function ofShow(k,c,jump){ backHere(); quick="apps"; breakKind="offices"; ofOnly=k; ofOnlyC=c||""; ofQ=""; renderQuick(); const go=()=>{ const c=document.querySelector(".ofcard"); if(c) c.scrollIntoView({behavior:jump?"auto":"smooth",block:"start"}); }; if(jump) go(); else setTimeout(go,300); }
 document.addEventListener("click",ev=>{ const t=ev.target.closest&&ev.target.closest("[data-ofgo],[data-ofcard],[data-ofg]"); if(!t) return; ev.preventDefault();
@@ -6147,7 +6152,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T08:37:26";
+const PAGE_VERSION="2026-12-25T08:44:29";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6737,7 +6742,7 @@ function campusHits(q){ const c=fromC;
   if(c==="laney"){ const R=(searchFor(q,true)||[]).filter(e=>e.k!=="g"&&e.k!=="person"); return R.map(e=>({label:strip(e.label),sub:strip(e.sub||""),e})); }
   const L=c==="bcc"?bccPlaces():cmPlaces(c); return (cmFind(c,L,q)||[]).filter(r=>!r.go).map(r=>({label:strip(r.label),sub:strip(r.sub||""),r})); }
 function officeHits(q){ const w=words(q); const html=withState([[()=>ofGrp,v=>ofGrp=v,"all"],[()=>ofOnly,v=>ofOnly=v,""],[()=>ofQ,v=>ofQ=v,""]],()=>renderOffices()); if(!html) return [];
-  return [...offscreen(html).querySelectorAll(".ofcard")].filter(e=>hasAll(e.textContent.toLowerCase(),w)).map(e=>strip((e.querySelector("b")||e).textContent).replace(/^\W+/,"")); }
+  return [...offscreen(html).querySelectorAll(".ofcard")].filter(e=>ofTextMatch(ofSpaced(e),q)).map(e=>strip((e.querySelector("b")||e).textContent).replace(/^\W+/,"")); }
 function peopleHits(q){ const w=psFold(q).trim().split(/\s+/).filter(Boolean); const html=withState([[()=>psDept,v=>psDept=v,""]],()=>renderPeople()); if(!html) return 0;
   return [...offscreen(html).querySelectorAll(".pscard")].filter(e=>hasAll(e.dataset.s||"",w)).length; }
 function eventHits(q){ const html=withState([[()=>evQ,v=>evQ=v,q],[()=>evDay,v=>evDay=v,""]],()=>renderEvents()); if(!html) return [];
