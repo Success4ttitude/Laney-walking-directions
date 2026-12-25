@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 8:44 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 9:02 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -6152,7 +6152,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T08:44:29";
+const PAGE_VERSION="2026-12-25T09:02:17";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6745,8 +6745,15 @@ function officeHits(q){ const w=words(q); const html=withState([[()=>ofGrp,v=>of
   return [...offscreen(html).querySelectorAll(".ofcard")].filter(e=>ofTextMatch(ofSpaced(e),q)).map(e=>strip((e.querySelector("b")||e).textContent).replace(/^\W+/,"")); }
 function peopleHits(q){ const w=psFold(q).trim().split(/\s+/).filter(Boolean); const html=withState([[()=>psDept,v=>psDept=v,""]],()=>renderPeople()); if(!html) return 0;
   return [...offscreen(html).querySelectorAll(".pscard")].filter(e=>hasAll(e.dataset.s||"",w)).length; }
-function eventHits(q){ const html=withState([[()=>evQ,v=>evQ=v,q],[()=>evDay,v=>evDay=v,""]],()=>renderEvents()); if(!html) return [];
-  const d=offscreen(html); return [...d.querySelectorAll(".qitem")].filter(e=>!e.closest(".evdshow")).map(e=>strip((e.querySelector("b")||e).textContent).replace(/^\W+/,"")).filter(Boolean); }
+let EVL=null, EVL_DAY=""; function evList(){ const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate()), tIso=isoDay(today); if(EVL&&EVL_DAY===tIso) return EVL;
+  const oldest=new Date(today); oldest.setFullYear(oldest.getFullYear()-2);
+  EVL=EVENTS.map((x,i)=>({...x,ek:"e",ei:i})).concat(PAST_EVENTS.map(x=>({...x,ek:"p"}))).concat(repeatDates(today).map(x=>({...x,ek:"r",ei:x.rep}))).concat(ACAD.flatMap(acadDays)).concat(exhibitDates(today))
+    .filter(x=>evDate(x.d)>=oldest&&(x.ek==="a"||x.d<tIso||evState(x)!=="hide")).filter(x=>!usHideEv(x))
+    .map(x=>({x,t:((x.n||"")+" "+(x.wh||"")+" "+(x.w||"")+" "+(x.tm||"")+" "+(x.cost||"")).replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").toLowerCase()}));
+  EVL_DAY=tIso; return EVL; }
+function eventHits(q){ const w=words(q); if(!w.length) return []; let L=[]; try{ L=evList(); }catch(e){ return []; } const tIso=isoDay(new Date());
+  const H=L.filter(o=>w.every(v=>o.t.includes(v))).map(o=>o.x); const up=H.filter(x=>x.d>=tIso).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0), past=H.filter(x=>x.d<tIso).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+  const seen=new Set(); return up.concat(past).map(x=>strip(x.n).replace(/^\W+/,"")).filter(n=>n&&!seen.has(n)&&seen.add(n)); }
 function degreeHits(q){ const html=withState([[()=>degQ,v=>degQ=v,q]],()=>degHtml()); if(!html) return [];
   return [...offscreen(html).querySelectorAll(".qitem")].filter(e=>e.id!=="degTop"&&/What it is:/.test(e.textContent)).map(e=>strip((e.querySelector("b")||e).textContent).replace(/^\W+/,"")).filter(Boolean); }
 function foodHits(q){ const w=words(q); try{ return FOOD.filter(x=>(!x.camp||x.camp===fromC)&&hasAll(strip([x.n,x.d,x.w,x.gf,(x.tg||[]).map(t=>t[1]).join(" ")].join(" ")).toLowerCase(),w)).map(x=>strip(x.n)); }catch(e){ return []; } }
@@ -6758,12 +6765,13 @@ let T=null, CAMPRES=[];
 let LASTQ=""; function run(inId,outId){ const inp=document.getElementById(inId||"asQ"), out=document.getElementById(outId||"asRes"); if(!inp||!out) return; LASTQ=inp.value; const q=inp.value.trim(); if(!q){ out.innerHTML=""; return; } const qa=esc(q);
   let h="";
   CAMPRES=campusHits(q); h+=row("📍",`On campus at ${esc(camName())} (walking directions)`,CAMPRES.map((x,i)=>({t:x.label,s:x.sub,a:`data-asc="${i}"`})),CAMPRES.length>3?`See all ${CAMPRES.length} in the directions box`:"",`data-asdir="${qa}"`);
+  if(q.length<2){ const pl1=placeHits(q); h+=row("🗺️","Places to see & things to do",pl1.map(x=>({t:strip(x.n),a:`data-aspl="${esc(x.n)}"`})),pl1.length?`See all ${pl1.length} in Places`:"",`data-xplaces="${qa}"`); out.innerHTML=h||`<p class="qhint" style="margin-top:8px">Keep typing to search the whole app.</p>`; return; }
   const of=officeHits(q); h+=row("🏢","Offices & buildings",of.map(t=>({t,a:`data-asof="${qa}"`})),of.length?`See ${of.length===1?"it":"all "+of.length} in Offices & buildings`:"",`data-asof="${qa}"`);
   if(RESTROOM_W.test(q.toLowerCase())) h+=row("🚻","Restrooms",[],"",``,`<span class="qm nomark"><a href="#" data-asq="restroom"><b>Open Need a restroom?</b></a></span>`);
   const fd=foodHits(q); h+=row("🍽️","Food & water",fd.map(t=>({t,a:`data-xfood="${qa}"`})),fd.length?`See ${fd.length===1?"it":"all "+fd.length} in Food & water`:"",`data-xfood="${qa}"`);
   const st=studyHits(q); h+=row("📖","Places to study",st.map(t=>({t,a:`data-asst="${qa}"`})),st.length?`See ${st.length===1?"it":"all "+st.length} in Places to study`:"",`data-asst="${qa}"`);
   const pl=placeHits(q); h+=row("🗺️","Places to see & things to do",pl.map(x=>({t:strip(x.n),a:`data-aspl="${esc(x.n)}"`})),pl.length?`See ${pl.length===1?"it":"all "+pl.length} in Places`:"",`data-xplaces="${qa}"`);
-  const ev=eventHits(q); h+=row("📅","Events",ev.map(t=>({t,a:`data-asev="${qa}"`})),ev.length?`See ${ev.length===1?"it":"all "+ev.length} in Events`:"",`data-asev="${qa}"`);
+  const ev=eventHits(q); h+=row("📅","Events",ev.map(t=>({t,a:`data-asev="${qa}"`})),ev.length?`See ${ev.length===1?"it":"them"} in Events (upcoming and past)`:"",`data-asev="${qa}"`);
   const dg=degreeHits(q); h+=row("🎓","Degrees & certificates",dg.map(t=>({t,a:`data-asdeg="${qa}"`})),dg.length?`See ${dg.length===1?"it":"all "+dg.length} in Compare degrees`:"",`data-asdeg="${qa}"`);
   const pp=peopleHits(q); if(pp) h+=row("👥","Find a person",[],"",``,`<span class="qm nomark"><a href="#" data-asps="${qa}"><b>${pp} ${pp===1?"person matches":"people match"} \u201c${qa}\u201d. See ${pp===1?"them":"them"} in Find a person</b></a></span>`);
   out.innerHTML=h||`<p class="qhint" style="margin-top:8px">Nothing in the app matches \u201c${qa}\u201d. Try a different word.</p>`; }
