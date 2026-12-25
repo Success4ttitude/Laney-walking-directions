@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 9:18 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 9:30 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2341,7 +2341,7 @@ function alRe(text){ if(!ALINK||!ALINK.re) return null; alIdx(); const idx=ALINK
       const ps=i>0&&!(i===0)?i-1:i, pre=i>0?s[i-1]:"", name=s.slice(i,bestE);
       out+=s.slice(last,ps)+fn(pre+name,pre,name); last=bestE; i=bestE+1; }
     return out+s.slice(last); }}; }
-function autoLink(html,selfName){ if(!html) return html; if(!ALINK) alinkBuild(); if(!ALINK.re) return html; const sn=selfName||"", used=new Set([sn, sn.split(", ")[0], sn.split(", ")[0].replace(/\s*\(.*\)$/,""), ALINK.m.get(sn)].filter(Boolean));
+function autoLink(html,selfName){ if(!html) return html; if(!ALINK) alinkBuild(); if(!ALINK.re) return html; const sn=selfName||"", sh=sn.split(", ")[0].replace(/\s*\(.*\)$/,""), used=new Set([sn, sn.split(", ")[0], sh, ALINK.m.get(sn), ALINK.m.get(sh)].filter(Boolean)); if(sn){ ["lmq:","pqx:"].forEach(p=>used.add(p+sn)); used.add("ppq:"+sn.split(",")[0]); }   // a card never links to itself, even by another name for it
   let out="", inA=0; html.split(/(<[^>]+>)/).forEach(part=>{ if(part.startsWith("<")){ if(/^<a[\s>]/i.test(part)) inA++; else if(/^<\/a>/i.test(part)) inA=Math.max(0,inA-1); out+=part; return; }
     if(inA){ out+=part; return; }
     const are=alRe(part); if(!are){ out+=part; return; }
@@ -2364,9 +2364,9 @@ function linkTextIn(el){ if(!el||el.dataset.al||(el.closest&&el.closest("[data-n
   const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("a,button,select,option,label,textarea,input,b.flab,.flab,summary")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}); const nodes=[]; while(tw.nextNode()) nodes.push(tw.currentNode);
   const used=new Set();
   nodes.forEach(n=>{ const t=n.nodeValue; if(!t||t.length<6) return; let html=t.replace(/&/g,"&amp;").replace(/</g,"&lt;"), changed=false;
-    const sub=(R,mk)=>{ if(!R.re) return; html=html.replace(R.re,(all,pre,name)=>{ const key=name.replace(/\s+/g," "); const go=R.m.get(key); const tl=title.toLowerCase(), kl=key.toLowerCase(); const t2=tl.replace(/^\W+/,"").trim(), tg=(go||"").replace(/^[a-z0-9]+:/,"").toLowerCase(); if(!go||used.has(go)||(title&&(kl===t2||tg===t2||t2.endsWith(tg)||t2.includes(tg+",")||t2.includes(tg+" (")))) return all; used.add(go); changed=true; return pre+mk(go,name); }); };
+    const sub=(R,mk)=>{ if(!R.re) return; html=html.replace(R.re,(all,pre,name)=>{ const key=name.replace(/\s+/g," "); const go=R.m.get(key); const tl=title.toLowerCase(), kl=key.toLowerCase(); const t2=tl.replace(/^\W+/,"").trim(), tg=(go||"").replace(/^[a-z0-9]+:/,"").toLowerCase(), t3=t2.split(", ")[0].replace(/\s*\(.*\)$/,""); if(!go||used.has(go)||(title&&(tg===t3||tg===t2.split(",")[0]))||(title&&(kl===t2||tg===t2||t2.endsWith(tg)||t2.includes(tg+",")||t2.includes(tg+" (")))) return all; used.add(go); changed=true; return pre+mk(go,name); }); };
     sub(OFLINK,(go,name)=>go.startsWith("occ:")?`<a href="#" data-ofcardc="${go.slice(4).replace(/"/g,"&quot;")}">${name}</a>`:`<a href="#" data-go2="${go.replace(/"/g,"&quot;")}">${name}</a>`);
-    sub({m:ALINK.m,re:alRe(html)},(go,name)=>`<a href="#" data-go2="${go.replace(/"/g,"&quot;")}">${name}</a>`);
+    { let inA=0; html=html.split(/(<[^>]+>)/).map(part=>{ if(part.startsWith("<")){ if(/^<a[\s>]/i.test(part)) inA++; else if(/^<\/a>/i.test(part)) inA=Math.max(0,inA-1); return part; } if(inA||!part) return part; const keep=html; html=part; sub({m:ALINK.m,re:alRe(part)},(go,name)=>`<a href="#" data-go2="${go.replace(/"/g,"&quot;")}">${name}</a>`); const r=html; html=keep; return r; }).join(""); }   // only plain words get links, never the inside of a link just made
     if(changed){ const span=document.createElement("span"); span.innerHTML=html; n.replaceWith(...span.childNodes); } }); }
 const LINK_SEL=".qitem .qm.nomark, .qitem .qm, .fgrp, .wk2, #cardSheet p, .msheet p, .minside li, details.dyk li";
 // Add the card links only when a piece of text comes near the screen, so opening a big list doesn't make the phone link thousands of hidden lines first.
@@ -6152,7 +6152,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T09:18:11";
+const PAGE_VERSION="2026-12-25T09:30:00";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6762,7 +6762,7 @@ function placeHits(q){ const sv=[placeGrp,placeQ,plOnly,plFree,plForce]; let L=[
 const camName=()=>CAMPUS[fromC]?CAMPUS[fromC].full:"Laney College";
 function row(ic,title,items,more,act,extra){ if(!items.length&&!extra) return ""; return `<div class="qitem" style="margin-top:8px"><div class="qi"><b>${ic} ${title}</b>${items.slice(0,3).map(it=>`<span class="qm nomark"><a href="#" ${it.a}>${esc(it.t)}</a>${it.s?`<span class="qhint" style="display:block;margin:0">${esc(it.s)}</span>`:""}</span>`).join("")}${extra||""}${more?`<span class="qm nomark"><a href="#" ${act}><b>${more}</b></a></span>`:""}</div></div>`; }
 let T=null, CAMPRES=[];
-let LASTQ=""; function run(inId,outId){ const inp=document.getElementById(inId||"asQ"), out=document.getElementById(outId||"asRes"); if(!inp||!out) return; LASTQ=inp.value; const q=inp.value.trim(); if(!q){ out.innerHTML=""; return; } const qa=esc(q);
+let LASTQ=""; function run(inId,outId){ const inp=document.getElementById(inId||"asQ2"), out=document.getElementById(outId||"asRes2"); if(!inp||!out) return; LASTQ=inp.value; const q=inp.value.trim(); if(!q){ out.innerHTML=""; return; } const qa=esc(q);
   let h="";
   CAMPRES=campusHits(q); h+=row("📍",`On campus at ${esc(camName())} (walking directions)`,CAMPRES.map((x,i)=>({t:x.label,s:x.sub,a:`data-asc="${i}"`})),CAMPRES.length>3?`See all ${CAMPRES.length} in the directions box`:"",`data-asdir="${qa}"`);
   if(q.length<2){ const pl1=placeHits(q); h+=row("🗺️","Places to see & things to do",pl1.map(x=>({t:strip(x.n),a:`data-aspl="${esc(x.n)}"`})),pl1.length?`See all ${pl1.length} in Places`:"",`data-xplaces="${qa}"`); out.innerHTML=h||`<p class="qhint" style="margin-top:8px">Keep typing to search the whole app.</p>`; return; }
@@ -6776,7 +6776,7 @@ let LASTQ=""; function run(inId,outId){ const inp=document.getElementById(inId||
   const pp=peopleHits(q); if(pp) h+=row("👥","Find a person",[],"",``,`<span class="qm nomark"><a href="#" data-asps="${qa}"><b>${pp} ${pp===1?"person matches":"people match"} \u201c${qa}\u201d. See ${pp===1?"them":"them"} in Find a person</b></a></span>`);
   out.innerHTML=h||`<p class="qhint" style="margin-top:8px">Nothing in the app matches \u201c${qa}\u201d. Try a different word.</p>`; }
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#asTop")){ e.preventDefault(); window.__asOpen&&window.__asOpen(); } const b=e.target.closest&&e.target.closest("[data-asback]"); if(b){ e.preventDefault(); window.__asOpen&&window.__asOpen(b.dataset.asback); } });
-document.addEventListener("input",e=>{ if(e.target&&e.target.id==="asQ"){ clearTimeout(T); T=setTimeout(()=>run("asQ","asRes"),300); } else if(e.target&&e.target.id==="asQ2"){ clearTimeout(T); T=setTimeout(()=>run("asQ2","asRes2"),300); } });
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="asQ2"){ clearTimeout(T); T=setTimeout(()=>run("asQ2","asRes2"),300); } });
 window.__asOpen=q=>openSearchSheet(q==null?LASTQ:q);
 function openSearchSheet(q){ let d=document.getElementById("cardSheet"); if(!d){ d=document.createElement("div"); d.id="cardSheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); document.body.appendChild(d); }
   d.innerHTML=`<div class="cs-bar"><button type="button" class="btn ghost cs-x" data-csclose="1">✕ Close</button></div><div class="cs-body"><div class="qitem"><div class="qi"><label for="asQ2" class="evdlab" style="font-size:16px">🔎 Search the whole app</label><input id="asQ2" class="sin" type="search" autocomplete="off" placeholder="Try a word, like food, counseling, hospital or bus" style="width:100%;box-sizing:border-box;margin-top:6px"><div id="asRes2" aria-live="polite" data-nolink="1"></div></div></div></div>`;
@@ -6796,7 +6796,6 @@ document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closes
   if(d.asdeg!=null){ quick="campus"; breakKind="degrees"; degQ=d.asdeg; renderQuick(); setTimeout(()=>{ const t=document.getElementById("degTop")||document.getElementById("qpanel"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); },250); return; }
   if(d.asps!=null){ quick="campus"; breakKind="people"; psQ=d.asps; psDept=""; renderQuick(); setTimeout(()=>{ try{ psFilter(); }catch(er){} const p=document.getElementById("qpanel"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },300); return; }
 });
-document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-fromc]")) setTimeout(()=>{ const i=document.getElementById("asQ"); if(i&&i.value.trim()) run(); },50); });
 })();
 </script>
 <script>
