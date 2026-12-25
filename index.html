@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 8:26 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 8:37 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -6147,7 +6147,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T08:26:55";
+const PAGE_VERSION="2026-12-25T08:37:26";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6750,7 +6750,7 @@ function placeHits(q){ const sv=[placeGrp,placeQ,plOnly,plFree,plForce]; let L=[
 const camName=()=>CAMPUS[fromC]?CAMPUS[fromC].full:"Laney College";
 function row(ic,title,items,more,act,extra){ if(!items.length&&!extra) return ""; return `<div class="qitem" style="margin-top:8px"><div class="qi"><b>${ic} ${title}</b>${items.slice(0,3).map(it=>`<span class="qm nomark"><a href="#" ${it.a}>${esc(it.t)}</a>${it.s?`<span class="qhint" style="display:block;margin:0">${esc(it.s)}</span>`:""}</span>`).join("")}${extra||""}${more?`<span class="qm nomark"><a href="#" ${act}><b>${more}</b></a></span>`:""}</div></div>`; }
 let T=null, CAMPRES=[];
-function run(){ const inp=document.getElementById("asQ"), out=document.getElementById("asRes"); if(!inp||!out) return; const q=inp.value.trim(); if(!q){ out.innerHTML=""; return; } const qa=esc(q);
+let LASTQ=""; function run(inId,outId){ const inp=document.getElementById(inId||"asQ"), out=document.getElementById(outId||"asRes"); if(!inp||!out) return; LASTQ=inp.value; const q=inp.value.trim(); if(!q){ out.innerHTML=""; return; } const qa=esc(q);
   let h="";
   CAMPRES=campusHits(q); h+=row("📍",`On campus at ${esc(camName())} (walking directions)`,CAMPRES.map((x,i)=>({t:x.label,s:x.sub,a:`data-asc="${i}"`})),CAMPRES.length>3?`See all ${CAMPRES.length} in the directions box`:"",`data-asdir="${qa}"`);
   const of=officeHits(q); h+=row("🏢","Offices & buildings",of.map(t=>({t,a:`data-asof="${qa}"`})),of.length?`See ${of.length===1?"it":"all "+of.length} in Offices & buildings`:"",`data-asof="${qa}"`);
@@ -6762,8 +6762,13 @@ function run(){ const inp=document.getElementById("asQ"), out=document.getElemen
   const dg=degreeHits(q); h+=row("🎓","Degrees & certificates",dg.map(t=>({t,a:`data-asdeg="${qa}"`})),dg.length?`See ${dg.length===1?"it":"all "+dg.length} in Compare degrees`:"",`data-asdeg="${qa}"`);
   const pp=peopleHits(q); if(pp) h+=row("👥","Find a person",[],"",``,`<span class="qm nomark"><a href="#" data-asps="${qa}"><b>${pp} ${pp===1?"person matches":"people match"} \u201c${qa}\u201d. See ${pp===1?"them":"them"} in Find a person</b></a></span>`);
   out.innerHTML=h||`<p class="qhint" style="margin-top:8px">Nothing in the app matches \u201c${qa}\u201d. Try a different word.</p>`; }
-document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#asTop")){ const c=document.getElementById("allSearch"), i=document.getElementById("asQ"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); if(i) setTimeout(()=>i.focus({preventScroll:true}),350); } });
-document.addEventListener("input",e=>{ if(e.target&&e.target.id==="asQ"){ clearTimeout(T); T=setTimeout(run,300); } });
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#asTop")){ e.preventDefault(); window.__asOpen&&window.__asOpen(); } const b=e.target.closest&&e.target.closest("[data-asback]"); if(b){ e.preventDefault(); window.__asOpen&&window.__asOpen(b.dataset.asback); } });
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="asQ"){ clearTimeout(T); T=setTimeout(()=>run("asQ","asRes"),300); } else if(e.target&&e.target.id==="asQ2"){ clearTimeout(T); T=setTimeout(()=>run("asQ2","asRes2"),300); } });
+window.__asOpen=q=>openSearchSheet(q==null?LASTQ:q);
+function openSearchSheet(q){ let d=document.getElementById("cardSheet"); if(!d){ d=document.createElement("div"); d.id="cardSheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); document.body.appendChild(d); }
+  d.innerHTML=`<div class="cs-bar"><button type="button" class="btn ghost cs-x" data-csclose="1">✕ Close</button></div><div class="cs-body"><div class="qitem"><div class="qi"><label for="asQ2" class="evdlab" style="font-size:16px">🔎 Search the whole app</label><input id="asQ2" class="sin" type="search" autocomplete="off" placeholder="Try a word, like food, counseling, hospital or bus" style="width:100%;box-sizing:border-box;margin-top:6px"><div id="asRes2" aria-live="polite" data-nolink="1"></div></div></div></div>`;
+  d.hidden=false; d.scrollTop=0; document.body.style.overflow="hidden"; const i=d.querySelector("#asQ2"); i.value=q||""; if(i.value.trim()) run("asQ2","asRes2"); setTimeout(()=>i.focus({preventScroll:true}),50); }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#cardSheet [data-xfood],#cardSheet [data-xplaces],#cardSheet [data-asc],#cardSheet [data-asdir],#cardSheet [data-asof],#cardSheet [data-asq],#cardSheet [data-asst],#cardSheet [data-asev],#cardSheet [data-asdeg],#cardSheet [data-asps]"); if(t&&document.getElementById("asQ2")) cardSheetClose(); },true);
 const openPanel=(qk,after)=>{ const b=document.querySelector(`[data-q="${qk}"]`); if(!b) return; if(b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ if(after) after(); const p=document.getElementById("qpanel"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },300); };
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-asc],[data-asdir],[data-asof],[data-asq],[data-asst],[data-aspl],[data-asev],[data-asdeg],[data-asps]"); if(!a) return; e.preventDefault();
   const d=a.dataset;
@@ -6773,7 +6778,7 @@ document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closes
   if(d.asof!=null){ quick="apps"; breakKind="offices"; ofOnly=""; ofOnlyC=""; ofGrp="all"; ofQ=d.asof; renderQuick(); setTimeout(()=>{ try{ ofFilter(); }catch(er){} const p=document.getElementById("qpanel"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },250); return; }
   if(d.asq!=null){ openPanel(d.asq); return; }
   if(d.asst!=null){ LT.study.q=d.asst; LT.study.pick=""; siteSel="both"; openPanel("study"); return; }
-  if(d.aspl!=null){ const x=NEARBY.find(y=>y.n===d.aspl); if(x) setTimeout(()=>placeSheet(x),0); return; }
+  if(d.aspl!=null){ const x=NEARBY.find(y=>y.n===d.aspl), fromSheet=!!a.closest("#cardSheet"), q0=LASTQ; if(x) setTimeout(()=>{ placeSheet(x); if(fromSheet){ const bar=document.querySelector("#cardSheet .cs-bar"); if(bar) bar.insertAdjacentHTML("afterbegin",`<button type="button" class="btn ghost" data-asback="${esc(q0)}" style="margin-right:auto">← Back to search</button>`); } },0); return; }
   if(d.asev!=null){ breakKind="events"; evQ=d.asev; evDay=""; openPanel("apps"); return; }
   if(d.asdeg!=null){ quick="campus"; breakKind="degrees"; degQ=d.asdeg; renderQuick(); setTimeout(()=>{ const t=document.getElementById("degTop")||document.getElementById("qpanel"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); },250); return; }
   if(d.asps!=null){ quick="campus"; breakKind="people"; psQ=d.asps; psDept=""; renderQuick(); setTimeout(()=>{ try{ psFilter(); }catch(er){} const p=document.getElementById("qpanel"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },300); return; }
