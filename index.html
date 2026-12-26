@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 8:46 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 8:57 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -674,8 +674,14 @@
     <p class="qhint" style="margin:0 0 8px">Your own list of addresses, with walking directions from wherever you are. <b>It's saved only on this phone.</b> Nobody else can see it, and it isn't part of the app that other people get.</p>
     <div id="mpBody"></div>
   </div>
+
+  <div class="card" id="myNotes" hidden>
+    <h2 id="mnTitle">📜 My notes</h2>
+    <p class="qhint" style="margin:0 0 8px">Only on this phone. This section shows up only where you've added your own notes. It isn't part of the app other people get.</p>
+    <div id="mnBody"></div>
+  </div>
   <div class="card" id="mapMode" hidden data-nolink="1">
-    <h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📍 Mapping mode</span><button type="button" id="mmFold" aria-expanded="true" aria-label="Fold up Mapping mode" style="background:none;border:0;padding:8px 12px;font-size:16px;line-height:1;color:var(--muted,#888);cursor:pointer">▼</button></h2>
+    <h2>📍 Mapping mode</h2>
     <div id="mmBody">
     <p class="qhint" style="margin:0 0 8px">Stand in front of a door, water fountain, stairs or elevator, say what it is, and press the button. <b>Your marks are saved only on this phone</b> until you copy them. The location is read only when you press the button.</p>
     <label for="mmName" style="display:block;font-weight:700;margin:6px 0 4px">What are you in front of?</label>
@@ -688,14 +694,7 @@
     <p id="mmStat" role="status" aria-live="polite" style="margin:8px 0 0"></p>
     <div id="mmList" style="margin-top:8px"></div>
     <div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" id="mmCopy">📋 Copy my marks</button><button type="button" class="btn ghost" id="mmShare" hidden>Share my marks</button></div>
-    <p style="margin:12px 0 0"><button type="button" class="linkbtn" id="mmOff">Turn off mapping mode on this phone</button></p>
     </div>
-  </div>
-
-  <div class="card" id="myNotes" hidden>
-    <h2 id="mnTitle">📜 My notes</h2>
-    <p class="qhint" style="margin:0 0 8px">Only on this phone. This section shows up only where you've added your own notes. It isn't part of the app other people get.</p>
-    <div id="mnBody"></div>
   </div>
 </main>
 
@@ -6172,7 +6171,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T20:46:38";
+const PAGE_VERSION="2026-12-25T20:57:02";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6822,7 +6821,7 @@ document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closes
 /* Hide or show My places and My family with one small triangle, so the app can be shown to others looking like theirs. The triangle appears only on a phone that has its own places or notes. The choice is kept on this phone. */
 (function(){
 const KEY="laney_minehidden";
-function has(){ if(location.hash==="#restore") return true; try{ const p=JSON.parse(localStorage.getItem("laney_myplaces")||"[]"); return (Array.isArray(p)&&p.length>0)||!!localStorage.getItem("laney_mynotes"); }catch(e){ return false; } }
+function has(){ if(location.hash==="#restore") return true; try{ const p=JSON.parse(localStorage.getItem("laney_myplaces")||"[]"); return (Array.isArray(p)&&p.length>0)||!!localStorage.getItem("laney_mynotes")||localStorage.getItem("laney_mapmode")==="1"; }catch(e){ return false; } }
 function hidden(){ try{ return localStorage.getItem(KEY)==="1"; }catch(e){ return false; } }
 window.mineSync=function(){ const t=document.getElementById("mineTog"), b=document.getElementById("mineBtn"); if(!t||!b) return;
   const on=has(), h=on&&hidden(); t.hidden=!on; document.documentElement.classList.toggle("mineHidden",h);
@@ -6830,7 +6829,7 @@ window.mineSync=function(){ const t=document.getElementById("mineTog"), b=docume
 document.addEventListener("click",e=>{ if(!(e.target.closest&&e.target.closest("#mineBtn"))) return;
   try{ if(hidden()) localStorage.removeItem(KEY); else localStorage.setItem(KEY,"1"); }catch(err){}
   window.mineSync(); });
-const st=document.createElement("style"); st.textContent=".mineHidden #myPlaces,.mineHidden #myNotes{display:none!important}"; document.head.appendChild(st);
+const st=document.createElement("style"); st.textContent=".mineHidden #myPlaces,.mineHidden #myNotes,.mineHidden #mapMode{display:none!important}"; document.head.appendChild(st);
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",window.mineSync); else window.mineSync();
 })();
 </script>
@@ -6873,21 +6872,14 @@ load(); if(document.readyState==="loading") document.addEventListener("DOMConten
 })();
 </script>
 <script>
-/* Mapping mode: Joyce marks doors, fountains, stairs and elevators on campus. Turn on by opening the app with #mapping at the end of the address. Marks stay on this phone (localStorage) until copied. Location is read only when the button is pressed. */
+/* Mapping mode: Joyce marks doors, fountains, stairs and elevators on campus. Already on for Joyce's phone; there is no way for others to turn it on. Marks stay on this phone (localStorage) until copied. Location is read only when the button is pressed. */
 (function(){
   const K="laney_marks", KM="laney_mapmode";
   const $=id=>document.getElementById(id);
   try{ if(/[?&]joyce=1\b/.test(location.search)||localStorage.getItem("laney_joyce")==="1") localStorage.setItem(KM,"1"); }catch(e){}
-  try{ if(location.hash==="#mapping"){ localStorage.setItem(KM,"1"); history.replaceState(null,"",location.pathname+location.search); } }catch(e){}
   let on=false; try{ on=localStorage.getItem(KM)==="1"; }catch(e){}
   const card=$("mapMode"); if(!card) return;
   card.hidden=!on;
-  /* Turn on from inside the app: type "mapping mode on" in any box (works in Home Screen apps with no address bar). "mapping mode off" hides it. */
-  document.addEventListener("input",e=>{ const t=e.target; if(!t||t.id==="mmName"||typeof t.value!=="string") return;
-    const v=t.value.trim().toLowerCase().replace(/\s+/g," ");
-    if(v==="mapping mode on"){ try{ localStorage.setItem(KM,"1"); }catch(x){} card.hidden=false; fold(false); try{ localStorage.removeItem(KF); }catch(x){} t.value=""; t.dispatchEvent(new Event("input",{bubbles:true})); if(t.blur) t.blur(); setTimeout(()=>{ card.scrollIntoView({behavior:"smooth",block:"start"}); stat("Mapping mode is on for this phone."); },150); }
-    else if(v==="mapping mode off"){ try{ localStorage.removeItem(KM); }catch(x){} card.hidden=true; t.value=""; t.dispatchEvent(new Event("input",{bubbles:true})); }
-  });
   const load=()=>{ try{ return JSON.parse(localStorage.getItem(K)||"[]"); }catch(e){ return []; } };
   const save=a=>{ try{ localStorage.setItem(K,JSON.stringify(a)); return true; }catch(e){ return false; } };
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -6920,11 +6912,7 @@ load(); if(document.readyState==="loading") document.addEventListener("DOMConten
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>fallback(t)); else fallback(t);
     function fallback(t){ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.top="0"; document.body.appendChild(ta); ta.focus(); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ stat("Couldn't copy. Press and hold the text below to copy it.",1); } setTimeout(()=>ta.remove(),100); } });
   if(navigator.share){ $("mmShare").hidden=false; $("mmShare").addEventListener("click",()=>{ if(!load().length){ stat("No marks to share yet.",1); return; } navigator.share({title:"My map marks",text:text()}).catch(()=>{}); }); }
-  const KF="laney_mapfold";
-  function fold(f){ $("mmBody").hidden=f; const b=$("mmFold"); b.textContent=f?"▶":"▼"; b.setAttribute("aria-expanded",String(!f)); b.setAttribute("aria-label",f?"Open Mapping mode":"Fold up Mapping mode"); }
-  let fd=false; try{ fd=localStorage.getItem(KF)==="1"; }catch(e){} fold(fd);
-  $("mmFold").addEventListener("click",()=>{ const f=!$("mmBody").hidden; fold(f); try{ f?localStorage.setItem(KF,"1"):localStorage.removeItem(KF); }catch(e){} });
-  $("mmOff").addEventListener("click",()=>{ if(!confirm("Turn off mapping mode on this phone? Your marks stay saved, and they'll be here when you turn it back on.")) return; try{ localStorage.removeItem(KM); }catch(e){} card.hidden=true; });
+  try{ localStorage.removeItem("laney_mapfold"); }catch(e){}
   draw();
 })();
 </script>
