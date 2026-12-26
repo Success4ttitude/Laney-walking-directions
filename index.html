@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 8:34 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 8:46 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -675,7 +675,8 @@
     <div id="mpBody"></div>
   </div>
   <div class="card" id="mapMode" hidden data-nolink="1">
-    <h2>📍 Mapping mode</h2>
+    <h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📍 Mapping mode</span><button type="button" id="mmFold" aria-expanded="true" aria-label="Fold up Mapping mode" style="background:none;border:0;padding:8px 12px;font-size:16px;line-height:1;color:var(--muted,#888);cursor:pointer">▼</button></h2>
+    <div id="mmBody">
     <p class="qhint" style="margin:0 0 8px">Stand in front of a door, water fountain, stairs or elevator, say what it is, and press the button. <b>Your marks are saved only on this phone</b> until you copy them. The location is read only when you press the button.</p>
     <label for="mmName" style="display:block;font-weight:700;margin:6px 0 4px">What are you in front of?</label>
     <input id="mmName" type="text" autocomplete="off" placeholder="For example: G-201 Math Lab door" style="width:100%;box-sizing:border-box;font-size:17px;padding:10px;border:1px solid #bbb;border-radius:10px">
@@ -688,6 +689,7 @@
     <div id="mmList" style="margin-top:8px"></div>
     <div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" id="mmCopy">📋 Copy my marks</button><button type="button" class="btn ghost" id="mmShare" hidden>Share my marks</button></div>
     <p style="margin:12px 0 0"><button type="button" class="linkbtn" id="mmOff">Turn off mapping mode on this phone</button></p>
+    </div>
   </div>
 
   <div class="card" id="myNotes" hidden>
@@ -6170,7 +6172,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T20:34:38";
+const PAGE_VERSION="2026-12-25T20:46:38";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6879,8 +6881,13 @@ load(); if(document.readyState==="loading") document.addEventListener("DOMConten
   try{ if(location.hash==="#mapping"){ localStorage.setItem(KM,"1"); history.replaceState(null,"",location.pathname+location.search); } }catch(e){}
   let on=false; try{ on=localStorage.getItem(KM)==="1"; }catch(e){}
   const card=$("mapMode"); if(!card) return;
-  if(!on){ card.hidden=true; return; }
-  card.hidden=false;
+  card.hidden=!on;
+  /* Turn on from inside the app: type "mapping mode on" in any box (works in Home Screen apps with no address bar). "mapping mode off" hides it. */
+  document.addEventListener("input",e=>{ const t=e.target; if(!t||t.id==="mmName"||typeof t.value!=="string") return;
+    const v=t.value.trim().toLowerCase().replace(/\s+/g," ");
+    if(v==="mapping mode on"){ try{ localStorage.setItem(KM,"1"); }catch(x){} card.hidden=false; fold(false); try{ localStorage.removeItem(KF); }catch(x){} t.value=""; t.dispatchEvent(new Event("input",{bubbles:true})); if(t.blur) t.blur(); setTimeout(()=>{ card.scrollIntoView({behavior:"smooth",block:"start"}); stat("Mapping mode is on for this phone."); },150); }
+    else if(v==="mapping mode off"){ try{ localStorage.removeItem(KM); }catch(x){} card.hidden=true; t.value=""; t.dispatchEvent(new Event("input",{bubbles:true})); }
+  });
   const load=()=>{ try{ return JSON.parse(localStorage.getItem(K)||"[]"); }catch(e){ return []; } };
   const save=a=>{ try{ localStorage.setItem(K,JSON.stringify(a)); return true; }catch(e){ return false; } };
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -6913,6 +6920,10 @@ load(); if(document.readyState==="loading") document.addEventListener("DOMConten
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>fallback(t)); else fallback(t);
     function fallback(t){ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.top="0"; document.body.appendChild(ta); ta.focus(); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ stat("Couldn't copy. Press and hold the text below to copy it.",1); } setTimeout(()=>ta.remove(),100); } });
   if(navigator.share){ $("mmShare").hidden=false; $("mmShare").addEventListener("click",()=>{ if(!load().length){ stat("No marks to share yet.",1); return; } navigator.share({title:"My map marks",text:text()}).catch(()=>{}); }); }
+  const KF="laney_mapfold";
+  function fold(f){ $("mmBody").hidden=f; const b=$("mmFold"); b.textContent=f?"▶":"▼"; b.setAttribute("aria-expanded",String(!f)); b.setAttribute("aria-label",f?"Open Mapping mode":"Fold up Mapping mode"); }
+  let fd=false; try{ fd=localStorage.getItem(KF)==="1"; }catch(e){} fold(fd);
+  $("mmFold").addEventListener("click",()=>{ const f=!$("mmBody").hidden; fold(f); try{ f?localStorage.setItem(KF,"1"):localStorage.removeItem(KF); }catch(e){} });
   $("mmOff").addEventListener("click",()=>{ if(!confirm("Turn off mapping mode on this phone? Your marks stay saved, and they'll be here when you turn it back on.")) return; try{ localStorage.removeItem(KM); }catch(e){} card.hidden=true; });
   draw();
 })();
