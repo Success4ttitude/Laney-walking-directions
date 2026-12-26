@@ -433,14 +433,14 @@
 .uctip{background:rgba(255,255,255,.92);border:1px solid #cfd8d0;border-radius:6px;padding:0 4px;font-size:11px;color:#333;box-shadow:none}.uctip:before{display:none}.uctipb{font-weight:700;color:#1d1d1d}
 .lmph img[src$=".svg"]{object-fit:contain!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;background:#f3efe2}
 .plcard{content-visibility:auto;contain-intrinsic-size:auto 160px}
-</style>
+.degab{font:inherit;color:var(--green2);background:none;border:0;border-bottom:1px dotted currentColor;padding:0 1px;margin:0;cursor:pointer;line-height:inherit}.degabtip{position:absolute;z-index:9999;background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ccc);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.18)}</style>
 </head>
 <body>
 <header>
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 26, 2026, 10:02 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 26, 2026, 10:09 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -4612,8 +4612,22 @@ const DEG_GROUPS=[{id:"health",ic:"🩺",name:"Health care and helping people",i
 const DEG_TOPIC_PAGE={"Business Administration for transfer":{laney:"BUS",coa:"BUS",bcc:"BUS",mer:"BUS"},"Accounting and bookkeeping":{laney:"BUS",coa:"BUS",bcc:"BUS",mer:"BUS"},"Business administration and general business":{laney:"BUS",bcc:"BUS",mer:"BUS"},"Starting your own business":{laney:"BUS",coa:"BUS",bcc:"BUS",mer:"BUS"},"Marketing, sales and digital marketing":{laney:"BUS",mer:"BUS"},"Computer programming and computer science":{laney:"CIS",bcc:"CIS",mer:"CIS"},"Databases and data analytics":{laney:"CIS",coa:"CIS"},"Computer skills, help desk and web publishing":{coa:"CIS",bcc:"CIS"},"Video, film and broadcast":{laney:"MEDIA",bcc:"MMART"},"Graphic design, digital imaging and web design":{laney:"GRART",bcc:"MMART"},"Photography":{laney:"PHOTO"},"Becoming a teacher":{bcc:"EDU"}};
 function degTopicLink(x,c){ const m=DEG_TOPIC_PAGE[x.n]; if(m){ const v=m[c]; if(!v) return ""; return /^https?:/.test(v)?v:((DEG_PAGE[c]||{})[v]||""); }
   if(x.at.length===1&&x.at[0][0]===c){ const dom={laney:"laney.edu",coa:"alameda.edu",bcc:"berkeleycitycollege.edu",mer:"merritt.edu"}[c]; try{ if(new URL(x.src[1]).hostname.endsWith(dom)) return x.src[1]; }catch(e){} } return ""; }
+// Tap an award code (AA, AS-T, CA...) to see what it means, right where you are.
+const DEG_AB={"AA":"Associate in Arts degree.","AS":"Associate in Science degree.","AA-T":"Associate in Arts for Transfer. It's made for students who plan to transfer to a Cal State (CSU) university in that major.","AS-T":"Associate in Science for Transfer. It's made for students who plan to transfer to a Cal State (CSU) university in that major.","CA":"Certificate of Achievement.","CP":"Certificate of Proficiency.","CCy":"Noncredit Certificate of Competency. Noncredit classes are free.","CP1":"Noncredit Certificate of Competency. Noncredit classes are free.","CP2":"Noncredit Certificate of Completion."};
+["NC","CC","CCt","CCT","CAccom"].forEach(k=>DEG_AB[k]="Peralta's page doesn't explain this code (not confirmed). Ask Counseling what it means.");
+const degAbRe=/(?<![\w\/-])(AA-T|AS-T|CAccom|CCy|CCt|CCT|CP1|CP2|AA|AS|CA|CP|CC|NC)(?![\w\/-])/g;
+function degAb(t){ return String(t).replace(degAbRe,m=>`<button type="button" class="degab" data-ab="${m}" aria-expanded="false" aria-label="${m}: what it means">${m}</button>`); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".degab"); const old=document.getElementById("degabTip");
+  if(old){ const was=old.dataset.for; old.remove(); document.querySelectorAll(".degab[aria-expanded=true]").forEach(x=>x.setAttribute("aria-expanded","false")); if(b&&was===b.dataset.uid) return; }
+  if(!b) return; e.preventDefault(); if(!b.dataset.uid) b.dataset.uid="ab"+Math.random().toString(36).slice(2,8);
+  const tip=document.createElement("div"); tip.id="degabTip"; tip.className="degabtip"; tip.setAttribute("role","status"); tip.dataset.for=b.dataset.uid;
+  tip.innerHTML=`<b>${b.dataset.ab}</b>: ${DEG_AB[b.dataset.ab]||""}`; document.body.appendChild(tip); b.setAttribute("aria-expanded","true");
+  const r=b.getBoundingClientRect(), w=Math.min(280,window.innerWidth-24); tip.style.width=w+"px";
+  let x=r.left+window.scrollX; x=Math.max(12+window.scrollX,Math.min(x,window.scrollX+window.innerWidth-w-12));
+  tip.style.left=x+"px"; tip.style.top=(r.bottom+window.scrollY+6)+"px"; });
+document.addEventListener("scroll",()=>{ const t=document.getElementById("degabTip"); if(t&&!t.dataset.keep){ /* stays with the page */ } },{passive:true});
 function degGroupHtml(g,q){ const it=g.items.filter(x=>!q||wsMatch((x.n+" "+x.w).replace(/<[^>]*>/g," "),q)); if(!it.length) return "";
-  return `<p class="evsemhead" id="degg_${g.id}">${g.ic} ${g.name}</p>`+it.map(x=>`<div class="qitem"><div class="qi"><b>${x.n}</b><span class="qm"><b class="flab">What it is:</b> ${x.w}</span><span class="qm" style="margin-top:4px"><b class="flab">Where you can get it:</b></span>${x.at.map(([c,a])=>{ const pg=degTopicLink(x,c); return `<span class="qm">${pg?`<b>${CAMP_IC[c]||"🏫"} <a href="${pg}" target="_blank" rel="noopener" data-ic="1" style="color:var(--green2)">${CAMPUS[c].full}</a>:</b>`:`<b class="flab" style="color:inherit">${CAMP_IC[c]||"🏫"} ${CAMPUS[c].full}:</b>`}${/<br>/.test(a)?"<br>":" "}${a}</span>`; }).join("")}${x.note?`<span class="qm"><i>${x.note}</i></span>`:""}<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(x.src[1])}</span><a href="${x.src[1]}" target="_blank" rel="noopener">${x.src[0]}</a></span></div></div>`).join(""); }
+  return `<p class="evsemhead" id="degg_${g.id}">${g.ic} ${g.name}</p>`+it.map(x=>`<div class="qitem"><div class="qi"><b>${x.n}</b><span class="qm"><b class="flab">What it is:</b> ${x.w}</span><span class="qm" style="margin-top:4px"><b class="flab">Where you can get it:</b></span>${x.at.map(([c,a])=>{ const pg=degTopicLink(x,c); return `<span class="qm">${pg?`<b>${CAMP_IC[c]||"🏫"} <a href="${pg}" target="_blank" rel="noopener" data-ic="1" style="color:var(--green2)">${CAMPUS[c].full}</a>:</b>`:`<b class="flab" style="color:inherit">${CAMP_IC[c]||"🏫"} ${CAMPUS[c].full}:</b>`}${/<br>/.test(a)?"<br>":" "}${degAb(a)}</span>`; }).join("")}${x.note?`<span class="qm"><i>${x.note}</i></span>`:""}<span class="qm nomark lkrow"><span class="lkb" aria-hidden="true">${linkIcon(x.src[1])}</span><a href="${x.src[1]}" target="_blank" rel="noopener">${x.src[0]}</a></span></div></div>`).join(""); }
 function degHtml(){ const D=degParse(), q=degQ.trim().toLowerCase();
   const ic=c=>CAMP_IC[c]||"🏫", nm=c=>c==="laney"?"Laney":CAMPUS[c].sh;
   let h=`<div class="qitem" id="degTop"><div class="qi"><b>🎓 Compare degrees and certificates at all four colleges</b>
@@ -4635,7 +4649,7 @@ function degHtml(){ const D=degParse(), q=degQ.trim().toLowerCase();
     const m={}; cs.forEach(c=>x.by[c].forEach(p=>{ const k=degNorm(p.n); (m[k]=m[k]||{n:p.n,cs:[]}).cs.includes(c)||m[k].cs.push(c); }));
     const shared=Object.values(m).filter(v=>v.cs.length>1);
     h+=`<div class="qitem"><div class="qi"><b>${x.name}</b><span class="qm">${where}</span>${shared.length?`<span class="qm"><b class="flab">At more than one college:</b> ${shared.map(v=>`${v.n} (${v.cs.length===4?"all four":v.cs.map(nm).join(", ")})`).join("; ")}</span>`:""}
-    ${cs.map(c=>{ const pg=(DEG_PAGE[c]||{})[x.code]; return `<span class="qm" style="margin-top:6px">${pg?`<b>${ic(c)} <a href="${pg}" target="_blank" rel="noopener" data-ic="1" aria-label="${CAMPUS[c].full} ${x.name} page (opens the college's website)" style="color:var(--green2)">${CAMPUS[c].full}</a></b>`:`<b class="flab" style="color:inherit">${ic(c)} ${CAMPUS[c].full}</b>`}${x.by[c].map(p=>`<br>• ${p.n}${p.a?`: ${p.a}`:" (no award listed)"}${p.note?` <i>${p.note}</i>`:""}`).join("")}</span>`; }).join("")}</div></div>`; });
+    ${cs.map(c=>{ const pg=(DEG_PAGE[c]||{})[x.code]; return `<span class="qm" style="margin-top:6px">${pg?`<b>${ic(c)} <a href="${pg}" target="_blank" rel="noopener" data-ic="1" aria-label="${CAMPUS[c].full} ${x.name} page (opens the college's website)" style="color:var(--green2)">${CAMPUS[c].full}</a></b>`:`<b class="flab" style="color:inherit">${ic(c)} ${CAMPUS[c].full}</b>`}${x.by[c].map(p=>`<br>• ${p.n}${p.a?`: ${degAb(p.a)}`:" (no award listed)"}${p.note?` <i>${p.note}</i>`:""}`).join("")}</span>`; }).join("")}</div></div>`; });
   if(!n) h+=`<p class="qhint">Nothing matches “${q.replace(/</g,"&lt;")}”. Try another word.</p>`;
   h+=`<div class="qitem"><div class="qi"><span class="qm">From <a href="https://www.peralta.edu/admissions/degrees-certificates" target="_blank" rel="noopener">Peralta's Degrees and Certificates page</a> (Dec 2026). Programs can change, so check the college's catalog. Counseling at any college can help you choose.</span>${reportLink(campNm()+" directions: problem with degrees and certificates","What's wrong:\n\n")}</div></div>`;
   return h; }
@@ -6200,7 +6214,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-26T10:02:55";
+const PAGE_VERSION="2026-12-26T10:09:28";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
