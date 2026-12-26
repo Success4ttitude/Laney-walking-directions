@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 26, 2026, 8:48 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 26, 2026, 9:34 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3996,14 +3996,28 @@ function wcFold(T,c){ T.querySelectorAll(".wcfold").forEach(x=>x.remove()); cons
   T.appendChild(d); }
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-wcard]"); if(!a) return; e.preventDefault(); const c=a.dataset.wcard; cardSheet(c==="laney"?"Laney Welcome Center & Photo ID":"Welcome Center",c,"Students from other Peralta colleges"); });
 
+// Address lines in the top tiles stay on one line when they fit; if a line is too wide for the phone, it may wrap, but the street number stays with the street name.
+function fitTileLines(){ const cx=(fitTileLines.c=fitTileLines.c||document.createElement("canvas")).getContext("2d"); const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  document.querySelectorAll(".tile.offc .ts").forEach(ts=>{ const tl=ts.parentElement, tcs=getComputedStyle(tl), avail=tl.clientWidth-parseFloat(tcs.paddingLeft)-parseFloat(tcs.paddingRight);
+    ts.querySelectorAll("span.nw,span.nwfit").forEach(sp=>{ if(!sp.dataset.t) sp.dataset.t=sp.textContent; const t=sp.dataset.t; cx.font=getComputedStyle(sp).font; const fits=x=>cx.measureText(x).width<=avail+1;
+      sp.className="nw"; sp.textContent=t; if(fits(t)) return;
+      const ab=t.replace(/ Drive$/," Dr").replace(/ Street$/," St").replace(/ Parkway$/," Pkwy").replace(/ Avenue$/," Ave");
+      if(ab!==t&&fits(ab)){ sp.textContent=ab; return; }
+      const w=t.split(" "); let h;
+      if(w.length<=2) h=esc(t); else if(w.length===3) h=esc(/^\d/.test(w[0])?w[0]+" "+w[1]:w[0])+(/^\d/.test(w[0])?" "+esc(w[2]):" "+esc(w[1])+"&nbsp;"+esc(w[2]));
+      else h=esc(w[0])+"&nbsp;"+esc(w.slice(1,-2).join(" "))+" "+esc(w[w.length-2])+"&nbsp;"+esc(w[w.length-1]);
+      if(w.length===3&&/^\d/.test(w[0])) h=esc(w[0])+"&nbsp;"+esc(w[1])+" "+esc(w[2]);
+      sp.className="nwfit"; sp.innerHTML=h; }); }); }
+window.addEventListener("resize",()=>{ clearTimeout(fitTileLines.t); fitTileLines.t=setTimeout(fitTileLines,150); });
 function renderTiles(){ document.querySelectorAll(".wcinline").forEach(b=>b.remove()); const top=document.getElementById("campTop"), L=document.getElementById("tilesL"), C=document.getElementById("tilesC"), fp=document.getElementById("fromPer"); if(!top||!L||!C) return;
   footSec(); campView(); top.innerHTML=fromChips("Choose a college:")+'<div style="height:10px"></div>';
   const c=fromC; L.style.display=c!=="laney"?"none":""; C.style.display=c==="laney"?"none":""; C.hidden=false; if(fp){ fp.style.display="none"; fp.innerHTML=""; } if(false){ fp.innerHTML=c==="laney"?`<a href="#" data-go2="oc:Students from other Peralta colleges">From another Peralta college?<br>See what you can use at Laney</a>`:`<a href="#" data-wcardk="${c}">From another Peralta college?<br>See what you can use at ${CAMPUS[c].full}</a>`; }
-  if(c==="laney"){ L.querySelectorAll(".wcfold").forEach(x=>x.remove()); return; }
+  if(c==="laney"){ L.querySelectorAll(".wcfold").forEach(x=>x.remove()); fitTileLines(); return; }
   const nm=CAMPUS[c].full, a=CAMP_ADDR[c], w=(OFFICES_C[c]||[]).find(x=>x.k==="Welcome Center");
-  C.innerHTML=`<div class="tile offc"><span class="tt">Coming from off campus?</span><span class="ts"><span class="nw">${nm}</span><br>${a[0]}<br><span class="nw">${a[1]}</span></span><button type="button" class="btn" data-maps="${nm}, ${a[2]}" data-label="${nm}">Open in Maps</button></div>`
+  C.innerHTML=`<div class="tile offc"><span class="tt">Coming from off campus?</span><span class="ts"><span class="nw">${nm}</span><br><span class="nw">${a[0]}</span><br><span class="nw">${a[1]}</span></span><button type="button" class="btn" data-maps="${nm}, ${a[2]}" data-label="${nm}">Open in Maps</button></div>`
    +(w?`<div class="tile welcome"><span class="tt">New to ${nm}?</span><span class="ts">Start at the<br><span class="nw">${CAMPUS[c].sh}</span> Welcome Center<br>${TILE_W[c].room}<br>${TILE_W[c].mark}</span><a class="tlink" href="#" data-wcard="${c}">📇 Learn more</a><a class="tlink" href="${TILE_W[c].learn}" target="_blank" rel="noopener" data-ic="1"><span aria-hidden="true">${linkIcon(TILE_W[c].learn)}</span> ${TILE_W[c].lab}</a><button type="button" class="tgo" data-campwel="${c}">Get directions</button></div>`:"");
   if(!w) wcFold(C,c);
+  fitTileLines();
 }
 // "Get directions" on a New-to tile: walking steps to the Welcome Center right under the tiles, from where new students usually arrive
 const WEL_START={coa:"AC Transit bus stop on Webster Street",mer:"Bus stop and Peralta shuttle stop (line 54 and the shuttle use the same stop)",bcc:"Main Building entrance (2050 Center St)"};
@@ -6179,7 +6193,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-26T08:48:39";
+const PAGE_VERSION="2026-12-26T09:34:28";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
