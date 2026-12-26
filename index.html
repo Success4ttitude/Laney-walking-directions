@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 26, 2026, 12:02 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 26, 2026, 12:34 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2397,7 +2397,12 @@ new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes){ if(n
 document.addEventListener("toggle",e=>{ const d=e.target; if(!d||d.id!=="laneyDir"||!d.open) return; const box=document.getElementById("laneyDirBody"); if(!box||box.dataset.done) return;
   const by=new Map(); for(const o of toSel.options){ if(!o.value||!o.dataset.office) continue; const b=o.value.split("~")[0]; if(!PL[b]) continue; const t=o.textContent.trim(); const k=o.dataset.office; if(!by.has(b)) by.set(b,new Map()); if(!by.get(b).has(k)&&k!==PL[b].n) by.get(b).set(k,t); }
   const ids=Object.keys(PL).filter(k=>PL[k].g==="b"||by.has(k)).sort((a,b)=>PL[a].n.localeCompare(PL[b].n,undefined,{numeric:true}));
-  box.innerHTML=`<ul class="secl" style="margin:6px 0 0 18px;padding:0">${ids.map(id=>{ const m=by.get(id); const info=OFFICE_INFO[PL[id].n]||OFFICE_INFO["Laney "+PL[id].n]; return `<li style="margin:6px 0"><b>${PL[id].n}</b>: ${m&&m.size?[...m.keys()].sort((a,b)=>a.localeCompare(b)).map(k=>`<a href="#" data-go2="oc:${k.replace(/"/g,"&quot;")}">${k}</a>`).join(", "):info?"see its card":"no offices listed in this app yet"} <a href="#" data-lpick="${id}">(map choices)</a></li>`; }).join("")}</ul><p class="qhint">From the offices and rooms this app lists. Tap a name to see its card.</p>`; box.dataset.done="1";
+  const FP={ACX:[["a-1st-100s","1st floor, Rooms 100 – 120. In the plan, Business & Administrative Services moves to Rooms 109 and 109A."],["a-1st-150s","1st floor, Rooms 140 – 154. In the plan, a Graphic Arts faculty office goes in the back corner of Room 153."],["a-2nd-200s","2nd floor, Rooms 200 – 210. In the plan, the fiscal office moves into Room 201A (the Cashier area)."]],
+    GCX:[["g-2nd-200s","2nd floor, Rooms 200 – 213. In the plan, Math faculty offices go in Rooms 202A, 208 and 212."],["g-2nd-270s","2nd floor, Rooms 266 – 275. In the plan, Language Arts, Business and CIS faculty offices go in Rooms 271 and 272."]],
+    LIB:[["library-1st","1st floor. In the plan, IT moves to Rooms 102 and 111, and the Transfer representatives get an office here."],["library-3rd","3rd floor. In the plan, Counseling moves here, with 11 offices, a waiting area and an open reception desk."]],
+    STU:[["student-center-1st","1st floor. In the plan, the Vice President of Student Services office moves here."],["student-center-4th","4th floor. In the plan, the Undocumented Community Resource Center (UCRC, Room 403), Mental Health offices, ASLC & Clubs, and Wellness are here."]]};
+  const fpHtml=id=>FP[id]?`<details class="dyk" style="margin:4px 0 0"><summary>Floor plan pieces (after the move)</summary>${FP[id].map(([f,c])=>`<p style="margin:8px 0 2px">${c}</p><a href="img/floorplans/${f}.jpg" target="_blank" rel="noopener" data-ic="1"><img src="img/floorplans/${f}.jpg" loading="lazy" alt="Floor plan: ${c.replace(/"/g,"&quot;")}" style="width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff"></a>`).join("")}<p class="qhint" style="margin:6px 0 0">From Laney's Tower move plan (April 2026). Green areas are where offices move in the plan. The moves may not all be finished, so follow posted signs. Tap a picture to see it bigger.</p></details>`:"";
+  box.innerHTML=`<ul class="secl" style="margin:6px 0 0 18px;padding:0">${ids.map(id=>{ const m=by.get(id); const info=OFFICE_INFO[PL[id].n]||OFFICE_INFO["Laney "+PL[id].n]; return `<li style="margin:6px 0"><b>${PL[id].n}</b>: ${m&&m.size?[...m.keys()].sort((a,b)=>a.localeCompare(b)).map(k=>`<a href="#" data-go2="oc:${k.replace(/"/g,"&quot;")}">${k}</a>`).join(", "):info?"see its card":"no offices listed in this app yet"} <a href="#" data-lpick="${id}">(map choices)</a>${fpHtml(id)}</li>`; }).join("")}</ul><p class="qhint">From the offices and rooms this app lists. Tap a name to see its card.</p>`; box.dataset.done="1";
   box.querySelectorAll("[data-lpick]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); openPick(a.dataset.lpick); })); },true);
 function foodBody(x){
   const grp=(lab,lines,notes)=>lines&&lines.length?`<div class="fgrp">${lab?`<b class="flab">${lab}</b>${(lines.length>1||/lgap|<br>/.test(lines[0]||""))&&/hours/.test(lab)?"<br>":" "}`:""}${lines.length>1?lines.map(l=>`<span class="ln">${keepDates(l)}</span>`).join(""):keepDates(lines[0])}${(notes||[]).map(n=>`<div class="fnote">${keepDates(n)}</div>`).join("")}</div>`:"";
@@ -6217,7 +6222,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-26T12:02:42";
+const PAGE_VERSION="2026-12-26T12:34:33";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
