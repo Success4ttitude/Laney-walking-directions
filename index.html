@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 8:13 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 8:23 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -6170,7 +6170,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T20:13:05";
+const PAGE_VERSION="2026-12-25T20:23:13";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6875,6 +6875,7 @@ load(); if(document.readyState==="loading") document.addEventListener("DOMConten
 (function(){
   const K="laney_marks", KM="laney_mapmode";
   const $=id=>document.getElementById(id);
+  try{ if(/[?&]joyce=1\b/.test(location.search)) localStorage.setItem(KM,"1"); }catch(e){}
   try{ if(location.hash==="#mapping"){ localStorage.setItem(KM,"1"); history.replaceState(null,"",location.pathname+location.search); } }catch(e){}
   let on=false; try{ on=localStorage.getItem(KM)==="1"; }catch(e){}
   const card=$("mapMode"); if(!card) return;
