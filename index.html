@@ -440,7 +440,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 25, 2026, 11:20 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 25, 2026, 8:13 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -673,6 +673,21 @@
     <h2>📍 My places</h2>
     <p class="qhint" style="margin:0 0 8px">Your own list of addresses, with walking directions from wherever you are. <b>It's saved only on this phone.</b> Nobody else can see it, and it isn't part of the app that other people get.</p>
     <div id="mpBody"></div>
+  </div>
+  <div class="card" id="mapMode" hidden data-nolink="1">
+    <h2>📍 Mapping mode</h2>
+    <p class="qhint" style="margin:0 0 8px">Stand in front of a door, water fountain, stairs or elevator, say what it is, and press the button. <b>Your marks are saved only on this phone</b> until you copy them. The location is read only when you press the button.</p>
+    <label for="mmName" style="display:block;font-weight:700;margin:6px 0 4px">What are you in front of?</label>
+    <input id="mmName" type="text" autocomplete="off" placeholder="For example: G-201 Math Lab door" style="width:100%;box-sizing:border-box;font-size:17px;padding:10px;border:1px solid #bbb;border-radius:10px">
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <label style="flex:1;min-width:140px">Floor<br><select id="mmFloor" style="width:100%;font-size:16px;padding:8px;border-radius:10px"><option>Outside</option><option>Ground floor</option><option>2nd floor</option><option>3rd floor</option><option>4th floor</option><option>5th floor or higher</option></select></label>
+      <label style="flex:1;min-width:140px">Steps from your last mark<br><input id="mmSteps" type="number" inputmode="numeric" min="0" placeholder="Optional" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #bbb;border-radius:10px"></label>
+    </div>
+    <button type="button" class="btn" id="mmMark" style="width:100%;margin-top:10px;font-size:18px">📍 Mark this spot</button>
+    <p id="mmStat" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+    <div id="mmList" style="margin-top:8px"></div>
+    <div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" id="mmCopy">📋 Copy my marks</button><button type="button" class="btn ghost" id="mmShare" hidden>Share my marks</button></div>
+    <p style="margin:12px 0 0"><button type="button" class="linkbtn" id="mmOff">Turn off mapping mode on this phone</button></p>
   </div>
 
   <div class="card" id="myNotes" hidden>
@@ -6155,7 +6170,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-25T11:20:14";
+const PAGE_VERSION="2026-12-25T20:13:05";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6853,6 +6868,52 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(t.id==="mnRemove"){ if(confirm("Remove “"+(MN&&MN.title||"My notes")+"” from this phone? This can't be undone unless you kept a copy.")){ MN=null; save(); render(); } return; }
 });
 load(); if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",render); else render();
+})();
+</script>
+<script>
+/* Mapping mode: Joyce marks doors, fountains, stairs and elevators on campus. Turn on by opening the app with #mapping at the end of the address. Marks stay on this phone (localStorage) until copied. Location is read only when the button is pressed. */
+(function(){
+  const K="laney_marks", KM="laney_mapmode";
+  const $=id=>document.getElementById(id);
+  try{ if(location.hash==="#mapping"){ localStorage.setItem(KM,"1"); history.replaceState(null,"",location.pathname+location.search); } }catch(e){}
+  let on=false; try{ on=localStorage.getItem(KM)==="1"; }catch(e){}
+  const card=$("mapMode"); if(!card) return;
+  if(!on){ card.hidden=true; return; }
+  card.hidden=false;
+  const load=()=>{ try{ return JSON.parse(localStorage.getItem(K)||"[]"); }catch(e){ return []; } };
+  const save=a=>{ try{ localStorage.setItem(K,JSON.stringify(a)); return true; }catch(e){ return false; } };
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const tm=iso=>{ try{ return new Date(iso).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }catch(e){ return iso; } };
+  function draw(){ const a=load(); const L=$("mmList");
+    if(!a.length){ L.innerHTML='<p class="qhint" style="margin:0">No marks yet.</p>'; return; }
+    L.innerHTML='<p style="margin:0 0 6px"><b>Your marks ('+a.length+')</b></p>'+a.map((m,i)=>'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid #e5e5e5"><div><b>'+(i+1)+'. '+esc(m.t)+'</b><br><span class="qhint">'+esc(m.f)+' · ±'+m.ft+' ft'+(m.st!==""&&m.st!=null?' · '+esc(m.st)+' steps':'')+' · '+esc(tm(m.at))+'</span></div><button type="button" class="linkbtn" data-mmdel="'+i+'" aria-label="Delete mark '+(i+1)+'">✕</button></div>').reverse().join(""); }
+  function stat(t,warn){ const p=$("mmStat"); p.innerHTML=t; p.style.color=warn?"#a33":""; }
+  $("mmMark").addEventListener("click",()=>{
+    const name=$("mmName").value.trim(); if(!name){ stat("Type what you're in front of first.",1); $("mmName").focus(); return; }
+    if(!navigator.geolocation){ stat("This browser can't read your location.",1); return; }
+    const b=$("mmMark"); b.disabled=true; stat("Finding your location… hold still for a few seconds.");
+    navigator.geolocation.getCurrentPosition(pos=>{
+      b.disabled=false; const c=pos.coords, ft=Math.round(c.accuracy*3.281);
+      const a=load(); a.push({t:name,f:$("mmFloor").value,st:$("mmSteps").value.trim(),lat:+c.latitude.toFixed(7),lng:+c.longitude.toFixed(7),ft,at:new Date().toISOString()});
+      if(!save(a)){ stat("Couldn't save on this phone. Try copying your marks, then try again.",1); return; }
+      $("mmName").value=""; $("mmSteps").value=""; draw();
+      if(ft>50) stat("Saved, but the signal is weak (±"+ft+" ft). If you can, wait a few seconds and mark it again, then delete the weaker one.",1);
+      else stat("Saved: <b>"+esc(name)+"</b> (±"+ft+" ft).");
+    },err=>{ b.disabled=false;
+      if(err.code===1) stat("Location is blocked. On iPhone: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App. Then try again.",1);
+      else if(err.code===3) stat("It took too long to find your location. Step outside or near a window and try again.",1);
+      else stat("Couldn't find your location. Try again in a moment.",1);
+    },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  });
+  $("mmList").addEventListener("click",e=>{ const d=e.target.closest("[data-mmdel]"); if(!d) return; const i=+d.dataset.mmdel, a=load(); if(!a[i]) return; if(!confirm('Delete mark "'+a[i].t+'"?')) return; a.splice(i,1); save(a); draw(); stat("Deleted."); });
+  const text=()=>{ const a=load(); return "Joyce's map marks ("+a.length+")\n"+a.map((m,i)=>[i+1,m.t,m.f,m.st?m.st+" steps":"",m.lat+","+m.lng,"±"+m.ft+" ft",m.at].join(" | ")).join("\n"); };
+  $("mmCopy").addEventListener("click",()=>{ if(!load().length){ stat("No marks to copy yet.",1); return; } const t=text();
+    const done=()=>stat("Copied. Paste them in a message to Claude.");
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>fallback(t)); else fallback(t);
+    function fallback(t){ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.top="0"; document.body.appendChild(ta); ta.focus(); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ stat("Couldn't copy. Press and hold the text below to copy it.",1); } setTimeout(()=>ta.remove(),100); } });
+  if(navigator.share){ $("mmShare").hidden=false; $("mmShare").addEventListener("click",()=>{ if(!load().length){ stat("No marks to share yet.",1); return; } navigator.share({title:"My map marks",text:text()}).catch(()=>{}); }); }
+  $("mmOff").addEventListener("click",()=>{ if(!confirm("Turn off mapping mode on this phone? Your marks stay saved, and they'll be here when you turn it back on.")) return; try{ localStorage.removeItem(KM); }catch(e){} card.hidden=true; });
+  draw();
 })();
 </script>
 </body>
