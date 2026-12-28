@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 28, 2026, 10:31 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 28, 2026, 10:40 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2527,13 +2527,19 @@ function hrState(x,t){ t=t||new Date(); const onCamp=!!(x.id&&x.id!=="FTK"&&!x.o
   if(nx) return {s:"later",at:nx[0]};
   return R.length?{s:"closedNow"}:{s:"closedToday"}; }
 const hrClock=m=>{ m%=1440; const h=Math.floor(m/60), mi=m%60, ap=h<12?"AM":"PM", hh=h%12||12; return m===720?"noon":hh+(mi?":"+String(mi).padStart(2,"0"):"")+" "+ap; };
+// faith places: service times, not opening hours ("Saturday: 5 PM, Vigil or Vespers")
+function hrServices(x){ const out=[]; for(const l of x.h||[]){ const t=String(l).replace(/<[^>]*>/g,""); const m=t.match(new RegExp(`^((?:sun|mon|tue|wed|thu|fri|sat)[a-z]*?)s?:\\s*(${HR_T})(?:,|$)`,"i")); if(!m) continue; const D=hrDays(m[1]); const ap=(m[2].match(/am|pm/i)||[""])[0].toLowerCase(); const mi=hrMin(m[2],ap||null); if(D&&mi!=null) out.push([D,mi]); } return out; }
+function hrService(x,t){ t=t||new Date(); const S=hrServices(x); if(!S.length) return null; const now=t.getHours()*60+t.getMinutes();
+  const today=S.filter(([D,m])=>D.has(t.getDay())&&m>=now).sort((a,b)=>a[1]-b[1])[0]; if(today) return {today:1,at:today[1]};
+  for(let k=1;k<=7;k++){ const d=(t.getDay()+k)%7; const n=S.filter(([D])=>D.has(d)).sort((a,b)=>a[1]-b[1])[0]; if(n) return {today:0,day:HR_DN[d],at:n[1]}; } return null; }
 // the little label next to a card's name
-function hrTag(x,quiet){ let st; try{ st=hrState(x); }catch(e){ return ""; }
+function hrTag(x,quiet){ if(x.faith){ const v=hrService(x); if(!v) return ""; const T=(c,t)=>`<span class="hrtag ${c}">${t}</span>`; return v.today?T("hrok","Service today at "+hrClock(v.at)):T("hrunk","Next service: "+v.day[0].toUpperCase()+v.day.slice(1)+" "+hrClock(v.at)); }
+  let st; try{ st=hrState(x); }catch(e){ return ""; }
   const T=(c,t)=>`<span class="hrtag ${c}">${t}</span>`;
   switch(st.s){ case "open": return T("hrok","Open now"); case "later": return T("hrsoon","Opens at "+hrClock(st.at)); case "closedNow": return T("hrno","Closed now"); case "closedToday": return T("hrno","Closed today");
     case "campus": return T("hrno","Closed today (campus closed)"); case "shut": return T("hrno","Closed"); case "unknown": return T("hrunk","Hours not confirmed"); case "always": return quiet?"":T("hrok","Open any time"); default: return ""; } }
 // sort order for "Open today" and "Open now": open first, closed last, nothing hidden
-function hrRank(x,mode){ let s; try{ s=hrState(x).s; }catch(e){ s="unknown"; }
+function hrRank(x,mode){ if(x.faith){ const v=hrService(x); return v&&v.today?0:2; } let s; try{ s=hrState(x).s; }catch(e){ s="unknown"; }
   if(mode==="today") return {open:0,always:0,later:0,unknown:1,na:2,closedNow:3,closedToday:3,campus:3,shut:3}[s];
   return {open:0,always:0,unknown:1,na:2,later:3,closedNow:4,closedToday:4,campus:4,shut:4}[s]; }
 const hrDim=(x,mode)=>mode!=="all"&&hrRank(x,mode)>=3;
@@ -6367,7 +6373,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-28T10:31:05";
+const PAGE_VERSION="2026-12-28T10:40:12";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
