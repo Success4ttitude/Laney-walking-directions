@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 29, 2026, 10:17 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 10:50 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -914,6 +914,59 @@ for (const ch of CHAINS) for (let i=0;i<ch.length-1;i++){
   const a=ch[i], b=ch[i+1];
   (adj[a]=adj[a]||[]).push(b); (adj[b]=adj[b]||[]).push(a);
 }
+/* The ways up to the G Building's 2nd floor, from Joyce's drawing and walk. Routes to a 2nd-floor G room go to the nearest one. */
+const G_UP={GSW:{at:[343,65],n:"the outside stairs on Fallon St, at the parking lot end of the G Building",link:["F1","BART"]},
+  GSM:{at:[487,65],n:"the outside stairs on Fallon St, near the middle of the G Building",link:["GSW","BART"]},
+  GSE:{at:[643,142],n:"the stairs at the 10th St end of the G Building",link:["SH","R1c"]},
+  GCW:{at:[242,199.5],n:"the corner stairwell by G-202 and G-203 (its door is on the campus side)",link:["ELW","W1"]}};
+try{ for(const k in G_UP){ pos[k]=G_UP[k].at; G_UP[k].link.forEach(b=>{ if(pos[b]){ (adj[k]=adj[k]||[]).push(b); (adj[b]=adj[b]||[]).push(k); } }); } }catch(e){}
+/* The upper walkway: the same lines the map draws for the upper level. */
+const UPPER_WALK=[[[288,233],[643,233]],[[305,233],[305,262]],[[336,377],[797,377]],[[336,543],[643,543]],[[336,377],[336,543]],[[485,233],[485,377]],[[485,377],[485,678]],[[643,233],[643,377]],[[643,377],[643,543]],[[797,240],[797,678]],[[352,678],[797,678]],[[485,377],[643,543]],[[485,543],[643,377]],[[643,233],[643,204]]];
+const UPPER_RAMPS=[[[650,357],[712,215]],[[643,543],[797,543]],[[352,612],[474,540]]];
+const UPPER_STAIRS=[[[797,236],[740,236]],[[336,548],[336,598]],[[336,377],[336,335]],[[212,233],[288,233]],[[352,681],[324,681]]];
+let UG=null, LVC=null;
+// Paths where the map clearly shows the stairs or elevator between the street level and the walkway
+const LV_SURE=new Set(["R1c-SH","GSE-R1c","ELW-W1"]);
+// "U" = on the upper walkway, as the map's upper-level view draws it; "L" = streets, parking and the lower level
+function lvOf(k){ if(!LVC){ LVC={}; } if(LVC[k]) return LVC[k]; const p=pos[k]; if(!p) return "L";
+  const dSeg=(p,a,b)=>{ const vx=b[0]-a[0], vy=b[1]-a[1], L2=vx*vx+vy*vy; let t=L2?((p[0]-a[0])*vx+(p[1]-a[1])*vy)/L2:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(p[0]-(a[0]+t*vx),p[1]-(a[1]+t*vy)); };
+  const on=UPPER_WALK.some(([a,b])=>dSeg(p,a,b)<=14);
+  return LVC[k]=on?"U":"L"; }
+// What takes you between the levels on a path from a to b
+function lvLink(a,b){ for(const id of ["ELW","ELE","ELS"]) if(a===id||b===id) return {kind:"elevator",n:nameOf(id)};
+  const m=[(pos[a][0]+pos[b][0])/2,(pos[a][1]+pos[b][1])/2]; let best=null,bd=1e9;
+  const cand=UPPER_STAIRS.map(g=>["stairs",g]).concat(UPPER_RAMPS.map(g=>["ramp",g])).concat(Object.values(G_UP).map(g=>["stairs",[g.at,g.at],g.n]));
+  cand.forEach(([kind,g,nm])=>{ const c=[(g[0][0]+g[1][0])/2,(g[0][1]+g[1][1])/2], d=Math.hypot(c[0]-m[0],c[1]-m[1]); if(d<bd){ bd=d; best={kind,n:nm||null,c}; } });
+  if(best&&bd<120){ if(!best.n){ let nb=null,nd=1e9; for(const k in PL){ if(PL[k].g!=="b") continue; const q=PL[k].c||PL[k].at, d=Math.hypot(q[0]-best.c[0],q[1]-best.c[1]); if(d<nd){nd=d;nb=k;} } best.n=(best.kind==="ramp"?"the ramp":"the stairs")+" by "+nameOf(nb); } return best; }
+  return {kind:"stairs",n:"the nearest stairs or ramp"}; }
+function upperGraph(){ if(UG) return UG; const N={}, E={}, key=p=>Math.round(p[0])+","+Math.round(p[1]);
+  const add=(a,b,w)=>{ (E[a]=E[a]||[]).push([b,w]); (E[b]=E[b]||[]).push([a,w]); };
+  const pts=[]; UPPER_WALK.forEach(sg=>sg.forEach(p=>pts.push(p)));
+  const onSeg=(p,a,b)=>{ const d=Math.hypot(b[0]-a[0],b[1]-a[1]), d1=Math.hypot(p[0]-a[0],p[1]-a[1]), d2=Math.hypot(p[0]-b[0],p[1]-b[1]); return Math.abs(d1+d2-d)<1.5; };
+  UPPER_WALK.forEach(([a,b])=>{ const on=pts.filter(p=>onSeg(p,a,b)).sort((p,q)=>Math.hypot(p[0]-a[0],p[1]-a[1])-Math.hypot(q[0]-a[0],q[1]-a[1]));
+    for(let i=0;i<on.length-1;i++){ const k1="U"+key(on[i]), k2="U"+key(on[i+1]); if(k1===k2) continue; N[k1]=on[i]; N[k2]=on[i+1]; add(k1,k2,Math.hypot(on[i+1][0]-on[i][0],on[i+1][1]-on[i][1])); } });
+  const nearU=p=>{ let b=null,bd=1e9; for(const k in N){ const d=Math.hypot(N[k][0]-p[0],N[k][1]-p[1]); if(d<bd){bd=d;b=k;} } return [b,bd]; };
+  const nearG=p=>{ let b=null,bd=1e9; for(const k in pos){ if(G_UP[k]) continue; const d=Math.hypot(pos[k][0]-p[0],pos[k][1]-p[1]); if(d<bd){bd=d;b=k;} } return [b,bd]; };
+  const bldNear=p=>{ let b=null,bd=1e9; for(const k in PL){ if(PL[k].g!=="b") continue; const q=PL[k].c||PL[k].at; const d=Math.hypot(q[0]-p[0],q[1]-p[1]); if(d<bd){bd=d;b=k;} } return b; };
+  const C=[]; // ways up: {g: ground node, u: walkway node, kind, n}
+  const conn=(a,b,kind)=>{ const [ua,da]=nearU(a), [ub,db]=nearU(b); const top=da<=db?a:b, bot=da<=db?b:a, [u,du]=nearU(top), [g,dg]=nearG(bot); if(du>25||dg>90) return;
+    const nb=bldNear(bot); C.push({g,u,kind,len:Math.hypot(top[0]-bot[0],top[1]-bot[1])+dg,n:(kind==="ramp"?"the ramp":"the stairs")+" by "+nameOf(nb)}); };
+  UPPER_STAIRS.forEach(([a,b])=>conn(a,b,"stairs")); UPPER_RAMPS.forEach(([a,b])=>conn(a,b,"ramp"));
+  ["ELW","ELE","ELS"].forEach(id=>{ const [u,du]=nearU(PL[id].c); if(du<=100) C.push({g:id,u,kind:"elevator",len:du,n:"the "+PL[id].n.replace(/^Elevator/,"elevator")}); });
+  // the G Building's own stairs go straight to its 2nd floor
+  UG={N,E,C,nearU}; return UG; }
+// Walkway nodes along the G Building (its 2nd floor opens onto them)
+const G2_ON=k=>{ const p=UG.N[k]; return p&&Math.abs(p[1]-233)<2&&p[0]>=288&&p[0]<=643; };
+function gUpRoute(f,useLift){ try{ const G=upperGraph(); let best=null;
+  // 1) the G Building's own stairs and elevator: walk to them, go straight up
+  for(const k of (useLift?["ELW"]:Object.keys(G_UP))){ if(!pos[k]) continue; const r=f===k?{path:[k],len:0}:shortest(f,k); if(r){ const extra=k==="ELW"?30:20; if(!best||r.len+extra<best.tot) best={k,r,tot:r.len+extra,up:null}; } }
+  // 2) up to the walkway somewhere else, then along the walkway to the G Building
+  if(!useLift) for(const c of G.C){ if(c.kind==="elevator") continue; const r=f===c.g?{path:[c.g],len:0}:shortest(f,c.g); if(!r) continue;
+    const d={}, done=new Set(); d[c.u]=0; let hit=null;
+    while(true){ let u=null,bd=1e9; for(const k in d) if(!done.has(k)&&d[k]<bd){bd=d[k];u=k;} if(u===null) break; if(G2_ON(u)){ hit=u; break; } done.add(u); for(const [v,w] of (G.E[u]||[])){ if(d[u]+w<(d[v]??1e9)) d[v]=d[u]+w; } }
+    if(hit==null) continue; const tot=r.len+c.len+d[hit];
+    if(!best||tot<best.tot) best={k:c.g,r,tot,up:{c,walk:d[hit]}}; }
+  return best; }catch(e){ return null; } }
 function shortest(s,t){
   const d={}, prev={}, done=new Set(); Object.keys(pos).forEach(k=>d[k]=Infinity); d[s]=0;
   while(true){
@@ -994,7 +1047,9 @@ function buildSteps(path){
     if(gi===groups.length-1 && XNOTE[dest]) text = text.replace(/ across Oak St$/,"") + ". "+XNOTE[dest][1];
     const crosses=(a,b)=>g.nodes.some((n,i)=>i>0&&((n===a&&g.nodes[i-1]===b)||(n===b&&g.nodes[i-1]===a)));
     const cross = crosses("F2","BARTS") ? "Cross Fallon St at the crosswalk between the G Building and the shuttle horseshoe. " : crosses("F4","F4S") ? "Cross 10th St at the crosswalk at the corner. " : "";
-    steps.push({icon, text:text+".", d:`${cross}Walk about ${ft(g.len)} ft. ${passTxt}`.trim()});
+    let lv=""; try{ for(let i=1;i<g.nodes.length;i++){ const a=g.nodes[i-1], b=g.nodes[i], la=lvOf(a), lb=lvOf(b); if(la!==lb&&LV_SURE.has([a,b].sort().join("-"))){ const L=lvLink(a,b), up=lb==="U";
+      lv+=L.kind==="elevator"?`Take ${L.n} ${up?"up to the walkway":"down to the lower level"}. `:`Go ${up?"up":"down"} ${L.n} ${up?"to the walkway":"to the lower level"}. `; } } }catch(e){}
+    steps.push({icon, text:text+".", d:`${cross}${lv}Walk about ${ft(g.len)} ft. ${passTxt}`.trim(), lv});
   });
   const lastG=groups[groups.length-1];
   const P=PL[dest];
@@ -1216,7 +1271,7 @@ function drawMap(route, from, to){
   if (UPPER){
     const casing=(pts,w)=>`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${w*k}" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
     const P=g=>g.map(p=>p.join(",")).join(" ");
-    const upper=[
+    const upper=UPPER_WALK||[
       [[288,233],[643,233]],[[305,233],[305,262]],
       [[336,377],[797,377]],[[336,543],[643,543]],[[336,377],[336,543]],
       [[485,233],[485,377]],[[485,377],[485,678]],[[643,233],[643,377]],[[643,377],[643,543]],[[797,240],[797,678]],[[352,678],[797,678]],
@@ -1224,14 +1279,14 @@ function drawMap(route, from, to){
       [[643,233],[643,204]]   // G Building: around the corner at the 10th St end, to the top of the stairs
     ];
     for(const g of upper){ s+=casing(P(g),13)+`<polyline points="${P(g)}" fill="none" stroke="#e8711a" stroke-width="${7*k}" stroke-dasharray="${16*k} ${10*k}" stroke-linejoin="round"/>`; }
-    const ramps=[[[650,357],[712,215]],[[643,543],[797,543]],[[352,612],[474,540]]];
+    const ramps=UPPER_RAMPS;
     for(const g of ramps){ s+=casing(P(g),15)+`<polyline points="${P(g)}" fill="none" stroke="#1f9d55" stroke-width="${9*k}" stroke-linecap="round"/>`; }
     for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
-    const stairs=[[[797,236],[740,236]],[[336,548],[336,598]],[[336,377],[336,335]],[[212,233],[288,233]],[[352,681],[324,681]],
+    const stairs=UPPER_STAIRS.concat([
       // G Building, from Joyce's drawing: stairs from the 2nd floor down to the Fallon St sidewalk
       [[343,90],[343,56]],[[487,90],[487,56]],
       // around the corner at the end of the G Building, the stairs go straight down alongside the building toward Fallon St
-      [[643,204],[643,142]]];
+      [[643,204],[643,142]]]);
     for(const g of stairs){ s+=casing(P(g),18)+`<polyline points="${P(g)}" fill="none" stroke="#2b2b2b" stroke-width="${14*k}" stroke-dasharray="${4*k} ${5*k}"/>`; }
         
   }
@@ -6485,7 +6540,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-29T10:17:26";
+const PAGE_VERSION="2026-12-29T10:50:10";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6543,7 +6598,7 @@ const ELNOTE={
 // Which side of the building the entrance is on (from Joyce)
 const ENTRANCE={STU:"The entrance is on the quad side",LIB:"The entrance is on the A Building side"};
 // Buildings where the main entrance is not on the 1st floor
-const ENTRY_FLOOR={STU:2};
+const ENTRY_FLOOR={STU:2,GCX:2,FCX:2};
 function floorMove(b,n){   // n = floor number; returns how to get there from the entrance
   const e=ENTRY_FLOOR[b]||1;
   if(n===e) return e===1?"It's on the ground floor":`It's on the floor where you enter (${ord(n)} floor)`;
@@ -6641,13 +6696,21 @@ function _update(){
       sps.href=`mailto:${EMAIL}?subject=${encodeURIComponent(campNm()+" directions: Open, but something's wrong - "+pn)}&body=${encodeURIComponent(`Place: ${pn}\nWhat I found: Open, but something's wrong${iss.length?"\nWhat's wrong:\n- "+iss.join("\n- "):""}\nDate and time: ${when}\n\nNote: ${res.querySelector("#spNote").value.trim()}\n\n(If you have a photo, attach it to this email.)`)}`; });
     drawMap(null,f,t); return;
   }
-  const r=(altBack&&altBack.f===f&&altBack.t===t)?{path:altBack.path,len:altBack.len}:shortest(f,t);
+  // A 2nd-floor room in the G Building: walk to the nearest stairs (or the elevator) up to the 2nd floor, not to the ground-floor door
+  const gUp=null;
+  const r=gUp?{path:gUp.r.path,len:gUp.tot}:(altBack&&altBack.f===f&&altBack.t===t)?{path:altBack.path,len:altBack.len}:shortest(f,t);
   if(!r){ res.innerHTML=`<div class="empty">Sorry, no route found.</div>`; drawMap(null,f,t); return; }
   SCALE=corr(f,t,r.len);
-  const steps=buildSteps(r.path);
-  if(f==="BARTS") steps[0]={icon:"↑",text:"Leave Lake Merritt BART by the exit at the back right corner and walk toward Fallon St. The crosswalk is right there.",d:"Cross Fallon St. You'll be between the G Building and the shuttle horseshoe."};
+  let steps;
+  const tmpPL=gUp&&!PL[gUp.k]; if(tmpPL) PL[gUp.k]={n:G_UP[gUp.k]?G_UP[gUp.k].n:(gUp.up?gUp.up.c.n:"there"),g:"x",at:pos[gUp.k]};
+  try{ steps=r.path.length>1?buildSteps(r.path):[{icon:"●",text:"",d:"",arrive:true}]; }finally{ if(tmpPL) delete PL[gUp.k]; }
+  if(gUp){ const L=steps[steps.length-1]; L.gup=1;
+    if(gUp.up){ L.text=`Go up ${gUp.up.c.n} to the walkway.`; steps.push({icon:"●",text:"On the walkway, walk to the G Building.",d:`About ${ft(gUp.up.walk)} ft. The G Building's 2nd floor opens onto the walkway.`,arrive:true,gup:1}); }
+    else if(gUp.k==="ELW") L.text="Take the G Building elevator (by the parking lot end) up to the walkway, at the G Building's 2nd floor.";
+    else L.text=`Go up ${G_UP[gUp.k].n} to the 2nd floor.`; }
+  if(f==="BARTS"){ const lv0=steps[0]&&steps[0].lv||""; steps[0]={icon:"↑",text:"Leave Lake Merritt BART by the exit at the back right corner and walk toward Fallon St. The crosswalk is right there.",d:"Cross Fallon St. You'll be between the G Building and the shuttle horseshoe."+(lv0?" "+lv0.trim():"")}; }
   if(t==="BARTS"){ const L=steps[steps.length-1]; const P=steps[steps.length-2]; if(P&&P.d) P.d=P.d.replace("Cross Fallon St at the crosswalk between the G Building and the shuttle horseshoe. ",""); L.text="Cross Fallon St at the crosswalk between the G Building and the shuttle horseshoe."; L.d="Walk along the right side of Lake Merritt BART to the entrance at the back right corner."; }
-  if(fr && fr.floor>1) steps.unshift({icon:"⇣",text:`Leave room ${fr.label} and go down to the ground floor of ${nameOf(f)}.`,d:"Use the stairs or an elevator, then exit the building."});
+  if(fr && fr.floor>0 && fr.floor!==(ENTRY_FLOOR[f]||1)) steps.unshift({icon:fr.floor>(ENTRY_FLOOR[f]||1)?"⇣":"⇡",text:`Leave room ${fr.label} and go ${fr.floor>(ENTRY_FLOOR[f]||1)?"down":"up"} to the ${(ENTRY_FLOOR[f]||1)===1?"ground":ord(ENTRY_FLOOR[f])} floor of ${nameOf(f)}.`,d:"Use the stairs or an elevator, then exit the building."});
   else if(fr) steps.unshift({icon:"⇢",text:`Leave room ${fr.label} and exit ${nameOf(f)}.`,d:""});
   else if(foffice && ENTRY_FLOOR[f] && /^\d/.test(fopt.dataset.floor||"") && parseInt(fopt.dataset.floor)!==ENTRY_FLOOR[f]) steps.unshift({icon:"⇅",text:`Leave ${foffice} and go to the ${ord(ENTRY_FLOOR[f])} floor of ${nameOf(f)}, where the entrance is.`,d:"Use the stairs or an elevator, then exit the building."});
   else if(foffice && !ENTRY_FLOOR[f] && /^[2-9]/.test(fopt.dataset.floor||"")) steps.unshift({icon:"⇣",text:`Leave ${foffice}${fopt.dataset.room?" ("+fmtRoom(fopt.dataset.room)+")":""} and go down to the ground floor of ${nameOf(f)}.`,d:"Use the stairs or an elevator, then exit the building."});
@@ -6666,9 +6729,13 @@ function _update(){
     if(fl && !/floor|level/i.test(fl) && /\.\s/.test(fl)) last.d=`Go inside. ${fl.replace(/\.?$/,".")}`;
     if(/^main/.test(fl)) last.d=`Go inside. The ${office.replace(/^Library /,"")} is on the main floor, where you enter.`; }
   if(tr){ const last=steps[steps.length-1];
-    last.d = tr.floor>1 ? `Go up to the ${ord(tr.floor)} floor (stairs or elevator) and look for room ${tr.label}.` : `Room ${tr.label} is on the ground floor.`;
-    const nr=nearSpotText(t,tr); if(nr) last.d = (tr.floor>1?`Go up to the ${ord(tr.floor)} floor (stairs or elevator). `:"")+nr;
-    else if(rwalk(tr.label)) last.d = (tr.floor>1?`Go up to the ${ord(tr.floor)} floor (stairs or elevator). `:"")+rwalk(tr.label); }
+    const ef=ENTRY_FLOOR[t]||1, mv=tr.floor>0&&tr.floor!==ef?`Go ${tr.floor>ef?"up":"down"} to the ${tr.floor===1?"ground":ord(tr.floor)} floor (stairs or elevator). `:"";
+    last.d = mv ? `${mv}Look for room ${tr.label}.` : tr.floor===1 ? `Room ${tr.label} is on the ground floor.` : `Room ${tr.label} is on the floor where you come in (${ord(tr.floor)} floor).`;
+    const nr=nearSpotText(t,tr); if(nr) last.d = mv+nr;
+    else if(rwalk(tr.label)) last.d = mv+rwalk(tr.label); }
+  if(gUp){ const L=steps[steps.length-1]; L.d=(L.d||"").replace(/^Go up to the 2nd floor \((?:stairs or elevator|stairs or an elevator)\)\.\s*/i,"").replace(/^Go up to the 2nd floor \((?:stairs or elevator|stairs or an elevator)\) and look for/i,"On the 2nd floor, look for");
+    if(gUp.up){ const sv=SCALE; SCALE=1; const wf=ft(gUp.up.walk); SCALE=sv; L.d=`About ${wf} ft along the walkway. `+(L.d||""); }
+    else if(gUp.k!=="ELW") L.d=(L.d?L.d+" ":"")+`Or take the G Building elevator, near the parking lot end.`; }
   const feet=ft(r.len), mins=walkMin(feet);
   SCALE=1;
   // Floors to climb or descend at each end, counted from the building's entrance floor
