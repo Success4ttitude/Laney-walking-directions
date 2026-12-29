@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 29, 2026, 9:18 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 9:29 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -6228,6 +6228,15 @@ function searchFor(q,all){
   const seen=new Map(); kw.forEach(w=>searchFor0(w,all).forEach((e,i)=>{ const k=e.label+"|"+(e.sub||""); const s=(seen.get(k)||[0,e])[0]+10-i; seen.set(k,[s,e]); }));
   return [...seen.values()].sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[1]);
 }
+const EXT_CAMP={coa:["coa","college of alameda","alameda college","alameda","c o a"],bcc:["bcc","berkeley city college","berkeley city","berkeley"],mer:["merritt college","merritt"]};
+let fromExt=null;
+function extCampHits(q){ const n=norm(q).replace(/^(i m at|im at|from|coming from|at)\s+/,""); if(n.length<2) return [];
+  return Object.keys(EXT_CAMP).filter(c=>EXT_CAMP[c].some(a=>a.startsWith(n)||(n.length>=3&&n.startsWith(a)))).map(c=>({k:"x",label:CAMPUS[c].full,sub:"Coming from "+CAMPUS[c].full+": transit directions to Laney",val:c})); }
+function weloVal(){ const o=[...fromSel.options].find(o=>o.value.startsWith("WEL~")); return o?o.value:""; }
+function extNote(){ try{ if(!fromExt) return; if(fromSel.value!==weloVal()){ fromExt=null; return; }
+  const res=document.getElementById("result"); if(!res||res.hidden||res.querySelector(".extnote")) return;
+  const c=fromExt, a=encodeURIComponent(CAMP_ADDR[c][2]), d=encodeURIComponent("Laney College, 900 Fallon St, Oakland, CA 94607");
+  res.insertAdjacentHTML("afterbegin",`<div class="app extnote"><b>${({coa:"🐆",bcc:"🦉",mer:"🐈‍⬛"})[c]} Coming from ${CAMPUS[c].full}</b><br>First get to Laney (900 Fallon St, Oakland 94607). Your map app shows the buses and BART for right now:<div class="btns" style="margin-top:8px"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${a}&destination=${d}&travelmode=transit">Google Maps transit</a><a class="btn ghost" target="_blank" rel="noopener" href="https://maps.apple.com/?saddr=${a}&daddr=${d}&dirflg=r">Apple Maps transit</a></div><span class="qm">The walking directions below start at the Laney Welcome Center (Room A-101, by the flagpole). If you arrive somewhere else, change "I'm at" to where you are.</span></div>`); }catch(e){} }
 function searchFor0(q,all){
   const n=norm(q); if(!n) return [];
   const words=n.split(" "), compact=n.replace(/ /g,"");
@@ -6248,11 +6257,24 @@ function searchFor0(q,all){
   let res=out.slice(0,8).map(x=>x[1]);
   const pr=parseRoom(q);
   if(pr && !pr.bad && !res.some(e=>e.k==="r")) res.unshift({k:"r",label:"Room "+pr.label,sub:`${PL[pr.b].n}${pr.floor>0?", "+ord(pr.floor)+" floor":""}`,val:q.toUpperCase().replace(/[\s\-]/g,"")});
+  // A room and the office in it are one place: show "Room G-201: Math Lab" once, not two entries.
+  try{
+    const roomLike=/^[a-z]{1,4}[\s-]*\d{2,4}[a-z]?$/i.test(q.trim());
+    const cmp=x=>String(x).toUpperCase().replace(/[\s-]/g,""), inRoom=(o,lab)=>[...(o.sub||"").matchAll(/Room ([A-Z]{1,4}-?\d{2,4}[A-Z]?)(?![A-Za-z0-9])/g)].some(m=>cmp(m[1])===cmp(lab)), dash=lab=>{ const m=/^([A-Z]+)-?(.*)$/.exec(cmp(lab)); return m?m[1]+"-"+m[2]:lab; };
+    res=res.map(e=>{ if(e.k!=="r") return e; const p2=parseRoom(e.val); if(!p2||p2.bad) return e;
+      const offs=SEARCH.filter(o=>o.k==="o"&&inRoom(o,p2.label)).map(o=>o.label).filter((v,i,a)=>a.indexOf(v)===i);
+      return offs.length?Object.assign({},e,{label:"Room "+dash(p2.label)+": "+offs.join(", "),offs}):e; });
+    const merged=new Set(res.filter(e=>e.offs).flatMap(e=>e.offs));
+    res=res.filter(e=>!(e.k==="o"&&merged.has(e.label)&&res.some(r=>r.offs&&inRoom(e,parseRoom(r.val).label))));
+    if(roomLike&&pr&&!pr.bad) res=res.filter(e=>e.k==="r"||!(e.k==="o"&&/Room [A-Z]/.test(e.sub||"")&&!inRoom(e,pr.label)));
+  }catch(err){}
+  if(!all){ const cx=extCampHits(q); if(cx.length) res=cx.concat(res); }
   return res.slice(0,8);
 }
 function currentLabel(w){
   const sel=w==="from"?fromSel:toSel;
-  if(room[w]) return "Room "+room[w].label;
+  if(room[w]){ try{ const r=searchFor0(room[w].label,true).find(e=>e.k==="r"&&e.offs); if(r) return r.label; }catch(e){} return "Room "+room[w].label; }
+  if(w==="from"&&fromExt&&fromSel.value===weloVal()) return "Coming from "+CAMPUS[fromExt].full;
   const o=sel.selectedOptions[0]; if(!o||!o.value) return "";
   return o.dataset.office || PL[o.value]?.n || "";
 }
@@ -6263,6 +6285,8 @@ function currentLabel(w){
   const choose=e=>{
     if(!e) return;
     if(e.k==="g"||e.k==="person"){ q.value=""; close(); q.blur(); goSearch(e); return; }
+    if(e.k==="x"){ clearRoom(w); fromExt=e.val; sel.value=weloVal(); update(); q.value="Coming from "+e.label; close(); q.blur(); return; }
+    if(w==="from") fromExt=null;
     if(e.k==="r"){ document.getElementById(w+"Room").value=e.val; setRoom(w); }
     else { clearRoom(w); sel.value=e.val; update(); }
     q.value=e.label; close(); q.blur();
@@ -6410,7 +6434,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-29T09:18:52";
+const PAGE_VERSION="2026-12-29T09:29:01";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6501,7 +6525,7 @@ function startLine(){ const res=document.getElementById("result"), row=document.
   if(!res||res.hidden||!row||!row.hidden||!fromSel.value||res.querySelector(".startline")) return;
   const d=document.createElement("p"); d.className="startline"; d.style.cssText="margin:0 0 10px;font-size:15px";
   d.innerHTML=`Starting from <b>${currentLabel("from")}</b>. <button type="button" class="linkbtn" data-start="type">Change</button>`; res.prepend(d); }
-function update(){ _update(); try{ startLine(); }catch(e){} }
+function update(){ _update(); extNote(); try{ startLine(); }catch(e){} }
 function _update(){
   try{ document.getElementById("mapBack").innerHTML=""; }catch(e){}
   try{ if(!MODE && fromSel.value && toSel.value) setMode("type",false); }catch(e){}
