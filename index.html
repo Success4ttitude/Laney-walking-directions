@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 28, 2026, 5:30 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 28, 2026, 6:01 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -696,7 +696,7 @@
     <button type="button" class="btn" id="mmMark" style="width:100%;margin-top:10px;font-size:18px">📍 Mark this spot</button>
     <p id="mmStat" role="status" aria-live="polite" style="margin:8px 0 0"></p>
     <div id="mmList" style="margin-top:8px"></div>
-    <div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" id="mmCopy">📋 Copy my marks</button><button type="button" class="btn ghost" id="mmShare" hidden>Share my marks</button></div>
+    <div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" id="mmCopy">📋 Copy my marks</button><button type="button" class="btn ghost" id="mmShare" hidden>Share my marks</button><button type="button" class="btn ghost" id="mmClear">🗑️ Delete all marks</button></div>
     </div>
   </div>
 </main>
@@ -6388,7 +6388,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-28T17:30:25";
+const PAGE_VERSION="2026-12-28T18:01:03";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -7129,6 +7129,7 @@ load(); if(document.readyState==="loading") document.addEventListener("DOMConten
     const done=()=>stat("Copied. Paste them in a message to Claude.");
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>fallback(t)); else fallback(t);
     function fallback(t){ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.top="0"; document.body.appendChild(ta); ta.focus(); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ stat("Couldn't copy. Press and hold the text below to copy it.",1); } setTimeout(()=>ta.remove(),100); } });
+  $("mmClear").addEventListener("click",()=>{ const a=load(); if(!a.length){ stat("No marks to delete.",1); return; } if(!confirm("Delete all "+a.length+" marks? This can't be undone. Copy or share them first if you haven't.")) return; save([]); draw(); stat("All marks deleted."); });
   if(navigator.share){ $("mmShare").hidden=false; $("mmShare").addEventListener("click",()=>{ if(!load().length){ stat("No marks to share yet.",1); return; } navigator.share({title:"My map marks",text:text()}).catch(()=>{}); }); }
   try{ localStorage.removeItem("laney_mapfold"); }catch(e){}
   draw();
