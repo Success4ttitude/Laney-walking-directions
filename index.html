@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 29, 2026, 9:29 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 9:36 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -4051,7 +4051,7 @@ function xcLeg(c,p,rm,dir){ try{
   if(c==="laney"){ const node=rm?rm.b:p.b, s=dir==="out"?node:"SHP", t=dir==="out"?"SHP":node; if(s===t) return [dir==="out"?"You're at the Peralta Shuttle stop.":"You're there."];
     const r=shortest(s,t); if(!r) return null; const st=buildSteps(r.path).map(x=>x.text+(x.d?" "+x.d:""));
     if(dir==="out"){ if(rm) st.unshift(rm.floor>1?`Leave Room ${rm.label}, go down to the ground floor of ${nameOf(rm.b)} by the stairs or an elevator, and go outside.`:`Leave Room ${rm.label} and go outside.`); else if(p.f&&/^[2-9]/.test(p.f)) st.unshift(`Leave ${p.n} and go down to the ground floor of ${nameOf(p.b)}, then go outside.`); }
-    else { if(rm) st.push(rm.floor>1?`Go up to the ${ord(rm.floor)} floor by the stairs or an elevator and look for Room ${rm.label}.`:`Look for Room ${rm.label}.`); else if(p.f||p.r) st.push(`Look for ${p.n}${p.r?" in Room "+fmtRoom(p.r):""}${p.f?", "+p.f:""}.`); }
+    else { if(rm){ let rw=""; try{ if(c==="laney") rw=rwalk(rm.label)||""; }catch(e){} st.push((rm.floor>1?`Go up to the ${ord(rm.floor)} floor by the stairs or an elevator and look for Room ${rm.label}.`:`Look for Room ${rm.label}.`)+(rw?" "+rw:"")); } else if(p.f||p.r) st.push(`Look for ${p.n}${p.r?" in Room "+fmtRoom(p.r):""}${p.f?", "+p.f:""}.`); }
     return st; }
   if(c==="bcc"){ const B=bccPlaces(), ent=B[0]; let x=p.x; if(rm) x={n:"Room "+rm.label,b:rm.b,f:rm.f,room:"Room "+rm.label}; const T=dir==="out"?bccTrip(x,ent):bccTrip(ent,x); if(!T) return null; const st=T.st.slice();
     if(dir==="out"){ st[st.length-1]="Go out the Main Building entrance to Center Street. The shuttle stops in front of the main entrance."; if(x.b==="W") st.push("The shuttle stop is in front of the Main Building, 2050 Center St."); }
@@ -4098,7 +4098,8 @@ function xcHtml(){ const A=XC.a||fromC, cs=Object.keys(CAMPUS), B=XC.b&&XC.b!==A
    <p class="wk2" style="margin-top:8px">The walking steps may use stairs. For a step-free route, choose that college under "Which campus are you going to?" and use its own directions. The maps for College of Alameda, Berkeley City College and Merritt are still being checked, so the walking steps there are estimates.</p></div>`;
   return h; }
 function renderXcamp(){ const el=document.getElementById("xcamp"); if(!el) return;  if(!XC.a) XC.a=fromC; el.innerHTML=xcHtml(); try{ xcRideInit(el); }catch(e){} try{ linkTextIn&&0; }catch(e){}
-  el.querySelectorAll("[data-xca]").forEach(b=>b.addEventListener("click",()=>{ XC.a=b.dataset.xca; XC.af=""; XC.ar=""; if(XC.b===XC.a){ XC.b=""; XC.bt=""; XC.br=""; } renderXcamp(); }));
+  el.querySelectorAll("[data-xca]").forEach(b=>b.addEventListener("click",()=>{ XC.a=b.dataset.xca; XC.af=""; XC.ar=""; if(XCX) XCX=XC.a===fromC?"":XC.a; if(XC.b===XC.a){ XC.b=""; XC.bt=""; XC.br=""; } if(!XCX&&!(XCT&&XCT!==fromC)){ xcApply(); return; } renderXcamp(); }));
+  el.querySelectorAll("[data-xcxoff]").forEach(b=>b.addEventListener("click",()=>{ XCX=""; xcApply(); try{ document.getElementById("fromQ").value=""; }catch(e){} }));
   el.querySelectorAll("[data-xcb]").forEach(b=>b.addEventListener("click",()=>{ XC.b=b.dataset.xcb; XC.bt=""; XC.br=""; XC.btUser=false; renderXcamp(); }));
   const f=el.querySelector("#xcFrom"), t=el.querySelector("#xcTo"), fr=el.querySelector("#xcFromR"), tr=el.querySelector("#xcToR");
   if(f) f.addEventListener("change",()=>{ XC.af=f.value; XC.ar=""; renderXcamp(); });
@@ -4106,15 +4107,15 @@ function renderXcamp(){ const el=document.getElementById("xcamp"); if(!el) retur
   const rk=(inp,key)=>{ if(!inp) return; inp.addEventListener("change",()=>{ XC[key]=inp.value; if(inp.value.trim()){ XC[key==="ar"?"af":"bt"]=""; if(key==="br") XC.btUser=true; } renderXcamp(); const n=document.getElementById(inp.id); if(n){ n.focus(); } }); };
   rk(fr,"ar"); rk(tr,"br"); }
 /* Which campus are you going to? Starts on your campus. Another campus shows the whole trip, with the Peralta shuttle. */
-let XCT=""; const XC_ICON={laney:"🦅",coa:"🐆",bcc:"🦉",mer:"🐈‍⬛"};
-function xcSelHtml(){ try{ const cur=XCT||fromC; return `<div class="xcsel" style="margin:2px 0 8px"><label class="qhint" style="display:block;margin:0 0 2px">College</label><select class="sin xcSel" aria-label="College">${Object.keys(CAMPUS).map(c=>`<option value="${c}"${cur===c?" selected":""}>${XC_ICON[c]} ${CAMPUS[c].full}</option>`).join("")}</select>${cur===fromC?"":`<p class="qhint" style="margin:4px 0 0">From ${CAMPUS[fromC].full}, with the Peralta shuttle. To go back, choose ${CAMPUS[fromC].full}.</p>`}</div>`; }catch(e){ return ""; } }
+let XCT="", XCX=""; const XC_ICON={laney:"🦅",coa:"🐆",bcc:"🦉",mer:"🐈‍⬛"};
+function xcSelHtml(){ try{ const cur=XCT||fromC; return `<div class="xcsel" style="margin:2px 0 8px"><label class="qhint" style="display:block;margin:0 0 2px">College</label><select class="sin xcSel" aria-label="College">${Object.keys(CAMPUS).map(c=>`<option value="${c}"${cur===c?" selected":""}>${XC_ICON[c]} ${CAMPUS[c].full}</option>`).join("")}</select>${XCX&&XCX!==cur?`<p class="qhint" style="margin:4px 0 0">From ${CAMPUS[XCX].full}, with the Peralta shuttle. <button type="button" class="linkbtn" data-xcxoff="1">I'm already on campus at ${CAMPUS[cur].full}</button></p>`:cur===fromC?"":`<p class="qhint" style="margin:4px 0 0">From ${CAMPUS[fromC].full}, with the Peralta shuttle. To go back, choose ${CAMPUS[fromC].full}.</p>`}</div>`; }catch(e){ return ""; } }
 document.addEventListener("change",e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains("xcSel")){ XCT=t.value===fromC?"":t.value; xcApply(); } });
 function renderXcPick(){ const el=document.getElementById("xcPick"); if(el){ el.hidden=true; el.innerHTML=""; }
   document.querySelectorAll(".xcSlot").forEach(s=>{ s.innerHTML=xcSelHtml(); }); document.querySelectorAll(".xcSel").forEach(s=>{ s.value=XCT||fromC; }); }
-function xcApply(){ renderXcPick(); const away=!!XCT&&XCT!==fromC, lan=fromC==="laney";
+function xcApply(){ renderXcPick(); const away=(!!XCT&&XCT!==fromC)||(!!XCX&&XCX!==(XCT||fromC)), lan=fromC==="laney";
   ["modeCard","pickCard","result","mapCard"].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display=(!away&&lan)?"":"none"; });
   const cd=document.getElementById("campDir"); if(cd) cd.style.display=(!away&&!lan)?"":"none";
-  const xe=document.getElementById("xcamp"), xp=document.getElementById("xcPick"); if(away&&xe&&xp&&xp.nextElementSibling!==xe) xp.after(xe); if(xe){ xe.style.display=away?"":"none"; if(away){ XC.a=fromC; if(XC.b!==XCT){ XC.b=XCT; XC.bt=""; XC.br=""; XC.btUser=false; } renderXcamp(); } } placeQuick(); }
+  const xe=document.getElementById("xcamp"), xp=document.getElementById("xcPick"); if(away&&xe&&xp&&xp.nextElementSibling!==xe) xp.after(xe); if(xe){ xe.style.display=away?"":"none"; if(away){ XC.a=XCX||fromC; const dB=XCT||fromC; if(XC.b!==dB){ XC.b=dB; XC.bt=""; XC.br=""; XC.btUser=false; } renderXcamp(); } } placeQuick(); }
 /* A picture map for one walking part of the trip, drawn the same way as that college's own directions. */
 function xcLegMap(c,p,rm,dir){ try{
   if(c==="laney"){ const node=rm?rm.b:p.b; if(!node) return ""; const s=dir==="out"?node:"SHP", t=dir==="out"?"SHP":node; if(s===t) return ""; const r=shortest(s,t); if(!r) return "";
@@ -6231,7 +6232,14 @@ function searchFor(q,all){
 const EXT_CAMP={coa:["coa","college of alameda","alameda college","alameda","c o a"],bcc:["bcc","berkeley city college","berkeley city","berkeley"],mer:["merritt college","merritt"]};
 let fromExt=null;
 function extCampHits(q){ const n=norm(q).replace(/^(i m at|im at|from|coming from|at)\s+/,""); if(n.length<2) return [];
-  return Object.keys(EXT_CAMP).filter(c=>EXT_CAMP[c].some(a=>a.startsWith(n)||(n.length>=3&&n.startsWith(a)))).map(c=>({k:"x",label:CAMPUS[c].full,sub:"Coming from "+CAMPUS[c].full+": transit directions to Laney",val:c})); }
+  return Object.keys(EXT_CAMP).filter(c=>EXT_CAMP[c].some(a=>a.startsWith(n)||(n.length>=3&&n.startsWith(a)))).map(c=>({k:"x",label:CAMPUS[c].full,sub:"Coming from "+CAMPUS[c].full+": the whole trip, with the Peralta shuttle",val:c})); }
+function xcFromCampus(c){ try{
+  const dB=XCT||fromC; XCX=c; XC.a=c; XC.af=""; XC.ar=""; XC.b=dB; XC.bt=""; XC.br=""; XC.btUser=false;
+  if(dB==="laney"){ const tr=room.to, opt=toSel.selectedOptions[0];
+    if(tr){ XC.br=tr.label; XC.btUser=true; }
+    else if(opt&&opt.dataset.office){ const v="o:"+opt.dataset.office; if(xcPlaces("laney").some(x=>x.v===v)){ XC.bt=v; XC.btUser=true; } } }
+  xcApply(); const xe=document.getElementById("xcamp"); if(xe) setTimeout(()=>xe.scrollIntoView({block:"start",behavior:"smooth"}),50);
+ }catch(err){} }
 function weloVal(){ const o=[...fromSel.options].find(o=>o.value.startsWith("WEL~")); return o?o.value:""; }
 function extNote(){ try{ if(!fromExt) return; if(fromSel.value!==weloVal()){ fromExt=null; return; }
   const res=document.getElementById("result"); if(!res||res.hidden||res.querySelector(".extnote")) return;
@@ -6285,7 +6293,7 @@ function currentLabel(w){
   const choose=e=>{
     if(!e) return;
     if(e.k==="g"||e.k==="person"){ q.value=""; close(); q.blur(); goSearch(e); return; }
-    if(e.k==="x"){ clearRoom(w); fromExt=e.val; sel.value=weloVal(); update(); q.value="Coming from "+e.label; close(); q.blur(); return; }
+    if(e.k==="x"){ close(); q.blur(); q.value=""; xcFromCampus(e.val); return; }
     if(w==="from") fromExt=null;
     if(e.k==="r"){ document.getElementById(w+"Room").value=e.val; setRoom(w); }
     else { clearRoom(w); sel.value=e.val; update(); }
@@ -6434,7 +6442,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-29T09:29:01";
+const PAGE_VERSION="2026-12-29T09:36:43";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
