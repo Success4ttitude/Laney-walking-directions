@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 28, 2026, 8:01 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 28, 2026, 8:05 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2267,7 +2267,7 @@ function acadDays(x){
     out.push({...x,ek:"a",d,e:null,rng:[x.d,x.e],dn:i+1,dt:n,say:x.t.some(l=>/^Final examinations/.test(l))?FINALS_SAYINGS[i%FINALS_SAYINGS.length]:""}); }
   return out;
 }
-let evDay="", evMon=null, evQ="", evAhead=14, evBack=14;   // the list shows the last evBack days and the next evAhead days; the buttons add two weeks either way
+let evDay="", evMon=null, evQ="", evAhead=14, evBack=3;   // the list shows the last evBack days and the next evAhead days; the buttons add two weeks either way
 const evQs=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const evMatch=x=>{ const q=evQ.trim().toLowerCase(); if(!q) return true; const t=((x.n||"")+" "+(x.wh||"")+" "+(x.w||"")+" "+(x.tm||"")+" "+(x.cost||"")).replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").toLowerCase(); return wsMatch(t,q); };
 function renderEvents(){ EVCAL=[];
@@ -6390,7 +6390,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-28T20:01:04";
+const PAGE_VERSION="2026-12-28T20:05:20";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
