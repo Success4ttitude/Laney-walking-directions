@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 29, 2026, 9:36 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 9:48 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -481,6 +481,7 @@
     <div class="row" id="fromRow" hidden>
       <div class="field">
         <label><span class="dot" style="background:#1f9d55"></span>I'm at</label>
+        <div class="xcFromSlot"></div>
         <div id="locBox" hidden>
           <div class="btns"><button type="button" class="btn" id="locGo">📍 Use my location</button><button type="button" class="btn ghost" id="locStop" hidden>Stop</button></div>
           <div class="qd" id="locMsg">Your location stays on your phone. It isn't sent to anyone.</div>
@@ -3846,7 +3847,7 @@ function cmFind0(c,L,q){ q=(q||"").trim(); if(!q) return []; const out=[];
   return out.slice(0,8); }
 function cmSearchHtml(id,ph,ex){ return `<div class="search"><input id="${id}Q" class="q" type="search" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false"><div class="sbox" id="${id}Box" hidden></div></div>${ex?`<div class="qhint" style="margin:4px 0 0">For example: ${ex}</div>`:""}<div class="or">or choose from the list</div>`; }
 /* Other colleges: the same order as Laney. A "Where do you want to go?" card first, then the six tiles, then the map card. "I'm at" shows once a place is chosen. */
-function cmPickHtml(c,nm,opts,ex,tapMap){ const showFrom=cmSel.to!==""||cmSel.from!==""; return `<div class="card" id="cmPickCard">${showFrom?`<div class="field"><label for="cmFromQ"><span class="dot" style="background:#1f9d55"></span>I'm at</label>${cmSearchHtml("cmFrom","Type where you are: a place, office or room")}<select id="cmFrom" class="sin">${opts(cmSel.from)}</select>${cmRoomPickHtml("from")}${cmRoomNote("from")}${cmSel.to!==""&&cmSel.from===""?`<p class="qhint" style="color:var(--ink);margin:4px 0 0">👆 Choose where you are now, type it${tapMap?", or tap it on the map":""}.</p>`:""}</div><div style="height:10px"></div>`:""}<div class="field"><label for="cmToQ"><span class="dot" style="background:#ff2bd6;box-shadow:0 0 6px #ff2bd6"></span>Where do you want to go?</label>${xcSelHtml()}${cmSearchHtml("cmTo","Type a place, office or room",ex)}<select id="cmTo" class="sin">${opts(cmSel.to)}</select>${cmRoomPickHtml("to")}${cmRoomNote("to")}${cmTell(nm)}</div></div><div id="cmQuickSlot"></div>`; }
+function cmPickHtml(c,nm,opts,ex,tapMap){ const showFrom=cmSel.to!==""||cmSel.from!==""; return `<div class="card" id="cmPickCard">${showFrom?`<div class="field"><label for="cmFromQ"><span class="dot" style="background:#1f9d55"></span>I'm at</label>${xcFromSelHtml()}${cmSearchHtml("cmFrom","Type where you are: a place, office or room")}<select id="cmFrom" class="sin">${opts(cmSel.from)}</select>${cmRoomPickHtml("from")}${cmRoomNote("from")}${cmSel.to!==""&&cmSel.from===""?`<p class="qhint" style="color:var(--ink);margin:4px 0 0">👆 Choose where you are now, type it${tapMap?", or tap it on the map":""}.</p>`:""}</div><div style="height:10px"></div>`:""}<div class="field"><label for="cmToQ"><span class="dot" style="background:#ff2bd6;box-shadow:0 0 6px #ff2bd6"></span>Where do you want to go?</label>${xcSelHtml()}${cmSearchHtml("cmTo","Type a place, office or room",ex)}<select id="cmTo" class="sin">${opts(cmSel.to)}</select>${cmRoomPickHtml("to")}${cmRoomNote("to")}${cmTell(nm)}</div></div><div id="cmQuickSlot"></div>`; }
 function placeQuick(force){ const q=document.getElementById("quick"), cd=document.getElementById("campDir"); if(!q||!cd) return; if(cd.style.display!=="none"){ const s=cd.querySelector("#cmQuickSlot"); if(s) s.replaceWith(q); return; } if(cd.contains(q)||force){ if(cd.contains(q)){ const s=document.createElement("div"); s.id="cmQuickSlot"; q.replaceWith(s); } const xe=document.getElementById("xcamp"), a=(xe&&xe.style.display!=="none")?xe:(typeof MODE!=="undefined"&&MODE==="map"?document.getElementById("result"):document.getElementById("pickCard")); if(a) a.after(q); } }
 function renderCampDir(){ const el=document.getElementById("campDir"), q=document.getElementById("quick"); const was=!!(el&&q&&el.contains(q)); if(was) el.before(q); _renderCampDir(); placeQuick(was); }
 
@@ -4073,7 +4074,7 @@ function xcHtml(){ const A=XC.a||fromC, cs=Object.keys(CAMPUS), B=XC.b&&XC.b!==A
   const sel=(id,c,v)=>{ const L=xcPlaces(c), gs=[...new Set(L.map(x=>x.g))]; return `<select id="${id}" class="sin"><option value="">Choose a place…</option>${gs.map(g=>`<optgroup label="${g}">${L.filter(x=>x.g===g).map(x=>`<option value="${x.v}"${x.v===v?" selected":""}>${x.n}</option>`).join("")}</optgroup>`).join("")}</select>`; };
   const ex={laney:"G209",coa:"A-222",bcc:"313 or W405",mer:"P103"};
   let h=`<h2 style="margin:0 0 6px">From ${xcCampName(A)} to ${B?xcCampName(B):"another college"}</h2><p class="qhint" style="margin:0 0 8px">Walk to the Peralta shuttle stop, ride the shuttle, then walk to where you're going.${A!=="laney"&&B&&B!=="laney"?` The shuttle goes through Laney, so you change shuttles at Laney.`:""}</p>
-  <label class="evdlab">I'm at (${CAMPUS[A].sh})</label>${sel("xcFrom",A,XC.af)}<input id="xcFromR" class="sin" placeholder="Or a room number, like ${ex[A]}" value="${XC.ar.replace(/"/g,"")}" autocomplete="off" style="margin-top:4px">
+  <label class="evdlab">I'm at</label>${xcFromSelHtml(A)}${sel("xcFrom",A,XC.af)}<input id="xcFromR" class="sin" placeholder="Or a room number, like ${ex[A]}" value="${XC.ar.replace(/"/g,"")}" autocomplete="off" style="margin-top:4px">
   <label class="evdlab" style="margin-top:10px;display:block">Where do you want to go?</label>${xcSelHtml()}${B?sel("xcTo",B,XC.bt)+`<input id="xcToR" class="sin" placeholder="Or a room number, like ${ex[B]}" value="${XC.br.replace(/"/g,"")}" autocomplete="off" style="margin-top:4px">`+(XC.bt&&XC.bt===XC.btDef&&!XC.btUser?`<p class="qhint" style="margin:4px 0 0">This starts you at the ${CAMPUS[B].full} Welcome Center, a good first stop if you're new there. Going somewhere else? Pick a different place or type a room number.</p>`:""):`<p class="qhint">Choose a college.</p>`}`;
   if(!B) return h; const LA=xcPlaces(A), LB=xcPlaces(B), ra=xcRoom(A,XC.ar), rb=xcRoom(B,XC.br), pa=LA.find(x=>x.v===XC.af), pb=LB.find(x=>x.v===XC.bt);
   if(ra&&ra.bad) h+=`<p class="roomnote bad">Room not recognized at ${CAMPUS[A].sh}. Try a building letter and number, like ${ex[A]}.</p>`;
@@ -4108,10 +4109,23 @@ function renderXcamp(){ const el=document.getElementById("xcamp"); if(!el) retur
   rk(fr,"ar"); rk(tr,"br"); }
 /* Which campus are you going to? Starts on your campus. Another campus shows the whole trip, with the Peralta shuttle. */
 let XCT="", XCX=""; const XC_ICON={laney:"🦅",coa:"🐆",bcc:"🦉",mer:"🐈‍⬛"};
+/* "I'm at" has a College box too, the same as "Where do you want to go?". A different college gives the whole trip. */
+function xcFromSelHtml(cur){ try{ cur=cur||XCX||fromC; return `<div class="xcsel" style="margin:2px 0 8px"><label class="qhint" style="display:block;margin:0 0 2px">College</label><select class="sin xcFromSel" aria-label="College you're at">${Object.keys(CAMPUS).map(c=>`<option value="${c}"${cur===c?" selected":""}>${XC_ICON[c]} ${CAMPUS[c].full}</option>`).join("")}</select></div>`; }catch(e){ return ""; } }
+function xcSetStart(c){ const dB=XCT||fromC;
+  if(c===dB){ XCX="";
+    if(c===fromC){ xcApply(); return; }
+    const keep=XC.b===c&&XC.btUser?{bt:XC.bt,br:XC.br}:null;
+    XCT=""; const b=document.createElement("button"); b.type="button"; b.dataset.fromc=c; b.hidden=true; document.body.appendChild(b); b.click(); b.remove();
+    setTimeout(()=>{ try{ if(keep&&c!=="laney"){ if(keep.br){ cmSel.toRoom=keep.br; } else if(/^[bc]:\d+$/.test(keep.bt||"")){ cmSel.to=keep.bt.slice(2); } renderCampDir(); }
+      if(keep&&c==="laney"){ if(keep.br){ document.getElementById("toRoom").value=keep.br; setRoom("to"); } else if(/^o:/.test(keep.bt||"")){ const o=[...toSel.options].find(o=>o.dataset.office===keep.bt.slice(2)); if(o){ toSel.value=o.value; update(); } } }
+      xcApply(); window.scrollTo({top:0,behavior:"smooth"}); }catch(e){} },30); return; }
+  xcFromCampus(c); }
+document.addEventListener("change",e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains("xcFromSel")) xcSetStart(t.value); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-xcstart]"); if(!b) return; e.preventDefault(); xcSetStart(b.dataset.xcstart); });
 function xcSelHtml(){ try{ const cur=XCT||fromC; return `<div class="xcsel" style="margin:2px 0 8px"><label class="qhint" style="display:block;margin:0 0 2px">College</label><select class="sin xcSel" aria-label="College">${Object.keys(CAMPUS).map(c=>`<option value="${c}"${cur===c?" selected":""}>${XC_ICON[c]} ${CAMPUS[c].full}</option>`).join("")}</select>${XCX&&XCX!==cur?`<p class="qhint" style="margin:4px 0 0">From ${CAMPUS[XCX].full}, with the Peralta shuttle. <button type="button" class="linkbtn" data-xcxoff="1">I'm already on campus at ${CAMPUS[cur].full}</button></p>`:cur===fromC?"":`<p class="qhint" style="margin:4px 0 0">From ${CAMPUS[fromC].full}, with the Peralta shuttle. To go back, choose ${CAMPUS[fromC].full}.</p>`}</div>`; }catch(e){ return ""; } }
 document.addEventListener("change",e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains("xcSel")){ XCT=t.value===fromC?"":t.value; xcApply(); } });
 function renderXcPick(){ const el=document.getElementById("xcPick"); if(el){ el.hidden=true; el.innerHTML=""; }
-  document.querySelectorAll(".xcSlot").forEach(s=>{ s.innerHTML=xcSelHtml(); }); document.querySelectorAll(".xcSel").forEach(s=>{ s.value=XCT||fromC; }); }
+  document.querySelectorAll(".xcSlot").forEach(s=>{ s.innerHTML=xcSelHtml(); }); document.querySelectorAll(".xcFromSlot").forEach(s=>{ s.innerHTML=xcFromSelHtml(); }); document.querySelectorAll(".xcSel").forEach(s=>{ s.value=XCT||fromC; }); }
 function xcApply(){ renderXcPick(); const away=(!!XCT&&XCT!==fromC)||(!!XCX&&XCX!==(XCT||fromC)), lan=fromC==="laney";
   ["modeCard","pickCard","result","mapCard"].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display=(!away&&lan)?"":"none"; });
   const cd=document.getElementById("campDir"); if(cd) cd.style.display=(!away&&!lan)?"":"none";
@@ -6238,6 +6252,7 @@ function xcFromCampus(c){ try{
   if(dB==="laney"){ const tr=room.to, opt=toSel.selectedOptions[0];
     if(tr){ XC.br=tr.label; XC.btUser=true; }
     else if(opt&&opt.dataset.office){ const v="o:"+opt.dataset.office; if(xcPlaces("laney").some(x=>x.v===v)){ XC.bt=v; XC.btUser=true; } } }
+  else if(dB===fromC){ try{ if(cmSel.toRoom){ XC.br=String(cmSel.toRoom); XC.btUser=true; } else if(cmSel.to!==""&&cmSel.to!=null){ const v=(dB==="bcc"?"b:":"c:")+cmSel.to; if(xcPlaces(dB).some(x=>x.v===v)){ XC.bt=v; XC.btUser=true; } } }catch(e){} }
   xcApply(); const xe=document.getElementById("xcamp"); if(xe) setTimeout(()=>xe.scrollIntoView({block:"start",behavior:"smooth"}),50);
  }catch(err){} }
 function weloVal(){ const o=[...fromSel.options].find(o=>o.value.startsWith("WEL~")); return o?o.value:""; }
@@ -6442,7 +6457,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-29T09:36:43";
+const PAGE_VERSION="2026-12-29T09:48:11";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6521,6 +6536,8 @@ function startChooser(){
   <div class="btns" style="flex-direction:column;align-items:stretch;gap:8px">${LOC_SHOW?`<button type="button" class="btn" data-start="loc">📍 Use my location</button>`:""}
   <button type="button" class="btn ghost" data-start="map">🗺️ Tap where I am on the map</button>
   <button type="button" class="btn ghost" data-start="type">⌨️ Type where I am</button></div>
+  <p class="qhint" style="margin:12px 0 6px">At another Peralta college? Get the whole trip, with the Peralta shuttle:</p>
+  <div class="btns" style="flex-direction:column;align-items:stretch;gap:8px">${["coa","bcc","mer"].filter(c=>c!==fromC).map(c=>`<button type="button" class="btn ghost" data-xcstart="${c}">${XC_ICON[c]} I'm at ${CAMPUS[c].full}</button>`).join("")}</div>
   ${LOC_SHOW?`<p class="qhint" style="margin:8px 0 4px">Your location is used only when you tap the button, and it stays in your browser.</p>`:""}</div>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-walkhere]"); if(!b) return; e.preventDefault(); backHere(); walkHere=b.dataset.walkhere; breakKind="walk"; walkPick=herePick(walkHere); const q=document.querySelector('[data-q="apps"]'); if(q&&q.getAttribute("aria-expanded")!=="true") q.click(); else renderQuick(); setTimeout(()=>{ const c=document.querySelector("#qpanel .walkcard")||document.getElementById("bkTop"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },300); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-start]"); if(!b) return; const k=b.dataset.start;
