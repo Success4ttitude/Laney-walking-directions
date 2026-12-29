@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 29, 2026, 7:25 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 7:42 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1180,7 +1180,9 @@ function drawMap(route, from, to){
   // these restrooms are upstairs, so they only show with the upper-level view, inside the rooms (never in an open area)
   if(UPPER) for (const r of RESTROOMS) if(r.map) s+=restIcon(r.map[0],r.map[1],22*Math.max(k,.6),r.g==="women"?"W":r.g==="men"?"M":"All",r.lab);
   // elevators
-  for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true); }
+  for (const id of ["ELW","ELE","ELS"]){ const [x,y]=PL[id].c; s+=elIcon(x,y,34*Math.max(k,.6),true);
+    // lower-level view: the upper walkway is hidden, so say where the elevator goes
+    if(!UPPER){ const h=34*Math.max(k,.6)/2; s+=svgText(x,id==="ELW"?y+h+12:y-h-6,"Up to walkway",11,"#3b4550",700); } }
   // food: utensils icon at the top-left of each building with food (count when there's more than one)
   { const sz=44*Math.max(k,.6), byB={};
     for(const f of FOOD){ if(f.id==="FTK"||!f.id) continue; byB[f.id]=(byB[f.id]||0)+1; }
@@ -6408,7 +6410,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-29T07:25:34";
+const PAGE_VERSION="2026-12-29T07:42:50";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
