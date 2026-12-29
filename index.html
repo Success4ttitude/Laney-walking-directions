@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 29, 2026, 9:57 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 10:02 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3859,7 +3859,8 @@ function cmFind0(c,L,q){ q=(q||"").trim(); if(!q) return []; const out=[];
 function cmSearchHtml(id,ph,ex){ return `<div class="search"><input id="${id}Q" class="q" type="search" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false"><div class="sbox" id="${id}Box" hidden></div></div>${ex?`<div class="qhint" style="margin:4px 0 0">For example: ${ex}</div>`:""}<div class="or">or choose from the list</div>`; }
 /* Other colleges: the same order as Laney. A "Where do you want to go?" card first, then the six tiles, then the map card. "I'm at" shows once a place is chosen. */
 function cmPickHtml(c,nm,opts,ex,tapMap){ const showFrom=cmSel.to!==""||cmSel.from!==""; return `<div class="card" id="cmPickCard">${showFrom?`<div class="field"><label for="cmFromQ"><span class="dot" style="background:#1f9d55"></span>I'm at</label>${xcFromSelHtml()}${cmSearchHtml("cmFrom","Type where you are: a place, office or room")}<select id="cmFrom" class="sin">${opts(cmSel.from)}</select>${cmRoomPickHtml("from")}${cmRoomNote("from")}${cmSel.to!==""&&cmSel.from===""?`<p class="qhint" style="color:var(--ink);margin:4px 0 0">👆 Choose where you are now, type it${tapMap?", or tap it on the map":""}.</p>`:""}</div><div style="height:10px"></div>`:""}<div class="field"><label for="cmToQ"><span class="dot" style="background:#ff2bd6;box-shadow:0 0 6px #ff2bd6"></span>Where do you want to go?</label>${xcSelHtml()}${cmSearchHtml("cmTo","Type a place, office or room",ex)}<select id="cmTo" class="sin">${opts(cmSel.to)}</select>${cmRoomPickHtml("to")}${cmRoomNote("to")}${cmTell(nm)}</div></div><div id="cmQuickSlot"></div>`; }
-function placeQuick(force){ const q=document.getElementById("quick"), cd=document.getElementById("campDir"); if(!q||!cd) return; if(cd.style.display!=="none"){ const s=cd.querySelector("#cmQuickSlot"); if(s) s.replaceWith(q); return; } if(cd.contains(q)||force){ if(cd.contains(q)){ const s=document.createElement("div"); s.id="cmQuickSlot"; q.replaceWith(s); } const xe=document.getElementById("xcamp"), a=(xe&&xe.style.display!=="none")?xe:(typeof MODE!=="undefined"&&MODE==="map"?document.getElementById("result"):document.getElementById("pickCard")); if(a) a.after(q); } }
+function placeQuick(force){ const q=document.getElementById("quick"), cd=document.getElementById("campDir"); if(!q||!cd) return; if(cd.style.display!=="none"){ const s=cd.querySelector("#cmQuickSlot"); let chosen=false; try{ chosen=cmSel.to!==""||!!cmSel.toRoom; }catch(e){}
+    if(chosen){ if(s) s.remove(); if(cd.lastElementChild!==q) cd.appendChild(q); } else if(s) s.replaceWith(q); return; } if(cd.contains(q)||force){ if(cd.contains(q)){ const s=document.createElement("div"); s.id="cmQuickSlot"; q.replaceWith(s); } const xe=document.getElementById("xcamp"), a=(xe&&xe.style.display!=="none")?xe:(typeof MODE!=="undefined"&&MODE==="map"?document.getElementById("result"):document.getElementById("pickCard")); if(a) a.after(q); } }
 function renderCampDir(){ const el=document.getElementById("campDir"), q=document.getElementById("quick"); const was=!!(el&&q&&el.contains(q)); if(was) el.before(q); _renderCampDir(); placeQuick(was); }
 
 
@@ -6468,7 +6469,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-29T09:57:24";
+const PAGE_VERSION="2026-12-29T10:02:42";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6560,8 +6561,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 function startLine(){ const res=document.getElementById("result"), row=document.getElementById("fromRow");
   if(!res||res.hidden||!row||!row.hidden||!fromSel.value||res.querySelector(".startline")) return;
   const d=document.createElement("p"); d.className="startline"; d.style.cssText="margin:0 0 10px;font-size:15px";
-  d.innerHTML=`Starting from <b>${currentLabel("from")}</b>. <button type="button" class="linkbtn" data-start="type">Change</button>`; res.prepend(d); }
-function update(){ _update(); extNote(); try{ startLine(); }catch(e){} }
+  d.innerHTML=`Starting from <b>${currentLabel("from")}</b>${REMEMBERED?" (where you started last time)":""}. <button type="button" class="linkbtn" data-start="type">Not there now? Change</button>`; res.prepend(d); }
+function tilesAfterDirections(){ try{
+  const q=document.getElementById("quick"), cd=document.getElementById("campDir"), xe=document.getElementById("xcamp"), res=document.getElementById("result"), mc=document.getElementById("mapCard"), pc=document.getElementById("pickCard");
+  if(!q||!res||!mc||!pc) return; if(cd&&cd.style.display!=="none") return; if(xe&&xe.style.display!=="none") return;
+  if(toSel.value&&!res.hidden){ if(mc.nextElementSibling!==q) mc.after(q); }
+  else if(!(typeof MODE!=="undefined"&&MODE==="map")&&pc.nextElementSibling!==q) pc.after(q);
+ }catch(e){} }
+function update(){ _update(); extNote(); try{ startLine(); }catch(e){} tilesAfterDirections(); }
 function _update(){
   try{ document.getElementById("mapBack").innerHTML=""; }catch(e){}
   try{ if(!MODE && fromSel.value && toSel.value) setMode("type",false); }catch(e){}
