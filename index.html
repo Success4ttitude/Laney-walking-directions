@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 29, 2026, 12:14 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 1:06 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2636,7 +2636,9 @@ function hrParse0(x){
   return P; }
 function hrDayHas(D,d){ if(D instanceof Set) return D.has(d.getDay()); if(D&&D.wd!=null){ if(d.getDay()!==D.wd) return false; const n=Math.ceil(d.getDate()/7); const last=d.getDate()+7>new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); return [D.nth,D.nth2].some(k=>k===9?last:k===n); } return false; }
 // Peralta's own closure days, from this app's calendar (the colleges' websites)
-function peraltaClosed(d){ const k=hrYmd(d); try{ return ACAD.some(a=>a.hol&&(/^Peralta holiday/.test(a.c||"")||/Peralta (colleges closed|Holiday Closure)/i.test(a.g||""))&&a.d<=k&&k<=(a.e||a.d)); }catch(e){ return false; } }
+function peraltaClosed(d){ const k=hrYmd(d); try{ return ACAD.some(a=>a.hol&&(/^Peralta holiday/.test(a.c||"")||/Peralta (colleges closed|Holiday Closure)/i.test(a.g||"")
+    // district holidays on Peralta's calendar (not professional days or spring recess, when offices stay open)
+    ||(/^No classes at Laney or the other Peralta colleges/.test(a.c||"")&&!/professional day|recess/i.test(a.g||"")))&&a.d<=k&&k<=(a.e||a.d)); }catch(e){ return false; } }
 function peraltaClosedSpan(d){ if(!peraltaClosed(d)) return null; // weekends between closure days count as part of the closure
   const step=(x,k)=>{ const y=new Date(x); y.setDate(y.getDate()+k); return y; }, wk=x=>x.getDay()===0||x.getDay()===6;
   const ext=(x,k)=>{ for(let i=0;i<40;i++){ let p=step(x,k), j=0; while(wk(p)&&!peraltaClosed(p)&&j<2){ p=step(p,k); j++; } if(!peraltaClosed(p)) break; x=p; } return x; };
@@ -6360,7 +6362,7 @@ function goSearch(e){ if(e.k==="person"){ if(e.camp&&typeof campusOn!=="undefine
 // Everyday ways students ask: if the exact words find nothing, try again with
 // filler words dropped and common words swapped for the names the app uses.
 const SQ_STOP=new Set("where is the a an i im need to my for with help find get go want at of in on can how do does some see buy me please looking look am are there school youth".split(" "));
-const SQ_SYN={dream:"undocumented",dreamer:"undocumented",dreamers:"undocumented",daca:"undocumented",stem:"mesa",lgbtq:"queer",lgbt:"queer",lgbtqia:"queer",gay:"queer",lesbian:"queer",trans:"queer",transgender:"queer",pride:"queer",nonbinary:"queer",tuition:"cashier",internship:"employment",internships:"employment",money:"financial aid",foster:"nextup",counselor:"counseling",counselors:"counseling",counsellor:"counseling",fafsa:"financial aid",grant:"financial aid",grants:"financial aid",transcript:"records",transcripts:"records",register:"records",registration:"records",enroll:"records",enrollment:"records",drop:"records",apply:"admissions",application:"admissions",disability:"accessibility",disabilities:"accessibility",disabled:"accessibility",accommodation:"accessibility",accommodations:"accessibility",dsps:"accessibility",therapy:"wellness",therapist:"wellness",stress:"wellness",anxiety:"wellness",id:"photo id",orientation:"welcome",new:"welcome",laptop:"technology",laptops:"technology",chromebook:"technology",charge:"charging",phone:"charging",housing:"basic needs",homeless:"basic needs",rent:"basic needs",bathroom:"restrooms",bathrooms:"restrooms",toilet:"restrooms",toilets:"restrooms",fees:"cashier",fee:"cashier",pay:"cashier",tutor:"tutoring",tutors:"tutoring",locker:"showers",lockers:"showers","locker room":"showers"};
+const SQ_SYN={hungry:"food",starving:"food",snack:"food",lunch:"food",nap:"quiet",sleep:"quiet",tired:"quiet",rest:"quiet",dream:"undocumented",dreamer:"undocumented",dreamers:"undocumented",daca:"undocumented",stem:"mesa",lgbtq:"queer",lgbt:"queer",lgbtqia:"queer",gay:"queer",lesbian:"queer",trans:"queer",transgender:"queer",pride:"queer",nonbinary:"queer",tuition:"cashier",internship:"employment",internships:"employment",money:"financial aid",foster:"nextup",counselor:"counseling",counselors:"counseling",counsellor:"counseling",fafsa:"financial aid",grant:"financial aid",grants:"financial aid",transcript:"records",transcripts:"records",register:"records",registration:"records",enroll:"records",enrollment:"records",drop:"records",apply:"admissions",application:"admissions",disability:"accessibility",disabilities:"accessibility",disabled:"accessibility",accommodation:"accessibility",accommodations:"accessibility",dsps:"accessibility",therapy:"wellness",therapist:"wellness",stress:"wellness",anxiety:"wellness",id:"photo id",orientation:"welcome",new:"welcome",laptop:"technology",laptops:"technology",chromebook:"technology",charge:"charging",phone:"charging",housing:"basic needs",homeless:"basic needs",rent:"basic needs",bathroom:"restrooms",bathrooms:"restrooms",toilet:"restrooms",toilets:"restrooms",fees:"cashier",fee:"cashier",pay:"cashier",tutor:"tutoring",tutors:"tutoring",locker:"showers",lockers:"showers","locker room":"showers"};
 const SQ_PHRASE={"student id":"photo id","school id":"photo id","id card":"photo id","student id card":"photo id","lost and found":"lost and found","lost found":"lost and found"};
 function searchFor(q,all){
   const n0=norm(q); if(!n0) return [];
@@ -6591,7 +6593,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-29T12:14:02";
+const PAGE_VERSION="2026-12-29T13:06:42";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
