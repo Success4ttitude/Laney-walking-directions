@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 28, 2026, 8:05 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 28, 2026, 8:13 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2267,6 +2267,24 @@ function acadDays(x){
     out.push({...x,ek:"a",d,e:null,rng:[x.d,x.e],dn:i+1,dt:n,say:x.t.some(l=>/^Final examinations/.test(l))?FINALS_SAYINGS[i%FINALS_SAYINGS.length]:""}); }
   return out;
 }
+// Walk time on event cards: taken from the place card at the same address, from the campus chosen in the app (times shown ×1.03, like the cards)
+let EVW_MAP=null; const evwNorm=a=>(a||"").toLowerCase().split(",")[0].replace(/\s+/g," ").trim();
+// walks measured Dec 28, 2026 (OpenStreetMap foot routes) for event places whose card has no walk from that campus: [miles, minutes]
+const EVW_EXTRA={"1951 embarcadero": {"bcc": [7.78, 167], "mer": [5.91, 127]}, "2121 harrison st": {"bcc": [5.02, 108], "mer": [6.16, 132]}, "666 bellevue ave": {"bcc": [5.2, 112], "mer": [5.83, 125]}, "250 10th st": {"bcc": [5.56, 120], "mer": [6.46, 139]}, "3014 lakeshore ave": {"bcc": [5.31, 114], "mer": [5.17, 111]}, "388 9th st": {"bcc": [5.44, 117], "mer": [6.69, 144]}, "3824 macarthur blvd": {"coa": [5.77, 124], "bcc": [8.46, 182]}, "10 10th st": {"bcc": [5.99, 129], "mer": [6.02, 130]}, "100 washington st": {"bcc": [5.83, 125], "mer": [7.27, 156]}, "125 14th st": {"bcc": [5.57, 120], "mer": [6.18, 133]}, "568 bellevue ave": {"bcc": [5.63, 121], "mer": [6.36, 137]}, "825 jackson st": {"bcc": [5.75, 124], "mer": [6.45, 139]}, "699 bellevue ave": {"bcc": [5.11, 109], "mer": [5.95, 128]}, "1000 oak st": {"bcc": [5.81, 125], "mer": [6.2, 133]}, "285 17th st": {"bcc": [5.32, 114], "mer": [6.5, 140]}, "550 el embarcadero": {"bcc": [5.26, 113], "mer": [5.3, 114]}, "600 bellevue ave": {"bcc": [5.27, 113], "mer": [5.8, 125]}, "659 14th st": {"bcc": [5.02, 108], "mer": [6.95, 150]}, "2025 broadway": {"bcc": [4.97, 107], "mer": [6.46, 139]}, "225 11th st": {"bcc": [5.55, 119], "mer": [6.38, 137]}, "540 water st": {"bcc": [5.97, 128], "mer": [7.17, 154]}, "707 w hornet ave": {"laney": [3.65, 79], "bcc": [8.45, 188], "mer": [9.35, 201]}, "510 embarcadero west": {"bcc": [5.91, 127], "mer": [7.24, 156]}, "10000 skyline blvd": {"laney": [5.74, 123], "coa": [7.81, 167], "bcc": [8.42, 180]}, "1252 mckay ave": {"laney": [2.97, 64], "bcc": [7.99, 172], "mer": [8.22, 177]}, "1807 telegraph ave": {"bcc": [4.95, 106], "mer": [6.68, 144]}, "2155 center st": {"laney": [6.24, 134], "coa": [7.16, 154], "mer": [9.35, 201]}, "2700 barbers point rd": {"laney": [2.81, 67], "bcc": [7.47, 167], "mer": [8.64, 193]}, "333 e 8th st": {"bcc": [6.26, 134], "mer": [6.13, 132]}, "8252 earhart rd": {"coa": [6.22, 134], "bcc": [13.09, 281], "mer": [7.7, 167]}, "474 24th st": {"bcc": [4.76, 102], "mer": [6.46, 139]}, "292 4th st": {"bcc": [5.85, 126], "mer": [6.82, 147]}};
+const EVW_NM={laney:"Laney",coa:"College of Alameda",bcc:"Berkeley City College",mer:"Merritt College"};
+function evWalk(x){ try{
+  if(x.id||!x.off||/minute walk|miles? from|walk from/i.test(x.w||"")) return "";
+  if(!EVW_MAP){ EVW_MAP={}; NEARBY.concat(typeof LANDMARKS!=="undefined"?LANDMARKS:[]).forEach(c=>{ const k=evwNorm(c.off); if(k&&/^\d/.test(k)&&(c.wt!=null||c.wc)&&!EVW_MAP[k]) EVW_MAP[k]=c; }); }
+  const c=EVW_MAP[evwNorm(x.off)]; if(!c) return "";
+  const camp=(typeof fromC!=="undefined"&&EVW_NM[fromC])?fromC:"laney";
+  let mi=null, mn=null, at=camp;
+  if(camp==="laney"){ if(c.wt!=null){ mi=c.wm; mn=c.wt; } } else if(c.wc&&c.wc[camp]){ [mi,mn]=c.wc[camp]; }
+  if(mn==null){ const xx=EVW_EXTRA[evwNorm(x.off)]; if(xx&&xx[camp]) [mi,mn]=xx[camp]; }
+  if(mn==null&&camp!=="laney"&&c.wt!=null){ mi=c.wm; mn=c.wt; at="laney"; }
+  if(mn==null) return "";
+  const m=Math.round(mn*1.03);
+  return m<=60?`<br>🚶 About ${/^(8|11|18)/.test(String(m))?"an":"a"} ${m} minute walk from ${EVW_NM[at]}`:`<br>🚶 About ${mi!=null?(Math.round(mi*10)/10)+" miles":m+" minutes on foot"} from ${EVW_NM[at]}, not a walk for most people`;
+ }catch(e){ return ""; } }
 let evDay="", evMon=null, evQ="", evAhead=14, evBack=3;   // the list shows the last evBack days and the next evAhead days; the buttons add two weeks either way
 const evQs=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const evMatch=x=>{ const q=evQ.trim().toLowerCase(); if(!q) return true; const t=((x.n||"")+" "+(x.wh||"")+" "+(x.w||"")+" "+(x.tm||"")+" "+(x.cost||"")).replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").toLowerCase(); return wsMatch(t,q); };
@@ -2318,7 +2336,7 @@ function renderEvents(){ EVCAL=[];
     const tAttr=x.d===tIso&&x.ek!=="a"?` data-t="${x.st}" data-e="${x.en}"`:"";
     const st=past?"open":evState(x);
     if(st==="fold"){ h+=`<div class="qitem evfolded"${tAttr}><div class="qi"><b>${x.n}</b><span class="qm">${fmt(x.d)}${x.tm?" · "+x.tm:""}</span>${evCtl(x,st)}</div></div>`; return; }
-    h+=`<div class="qitem${past?" evpast":""}"${tAttr}><div class="qi"><b>${paren2(x.n)}</b>${x.wh?`<span class="qm"><b class="flab">What:</b> ${x.wh}</span>`:""}<span class="qm"><b class="flab">When:</b> ${fmt(x.d)}${x.tm?"<br>"+(x.tml?`<a href="${x.tml}" target="_blank" rel="noopener">${x.tm}</a>`:x.tm):""}</span>${x.ek!=="a"&&/Oakland Public Library|AAMLO|African American Museum/.test((x.w||"")+x.n)&&libClosedDays().has(x.d)?`<span class="qm"><b>The library's own calendar says it's closed this day. Check before you go.</b></span>`:""}<span class="qm"><b class="flab">Where:</b> ${x.w}</span>${!past&&evCost(x)?`<span class="qm"><b class="flab">Cost:</b> ${evCost(x)}</span>`:""}${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}${x.links&&x.links.length?`<span class="lgap"></span>`:""}${(x.links||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}${past?"":`<span class="lgap"></span>`+calLink(x)+reportLink(campNm()+" directions: problem with event "+plainTx(x.n),"Event: "+plainTx(x.n)+"\nDate: "+plainTx(fmt(x.d))+"\n\nWhat's wrong (for example, date, time, place, cost, cancelled, or a broken link):\n\n")}${past?"":evCtl(x,st)}</div>${past||x.ek==="p"?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
+    h+=`<div class="qitem${past?" evpast":""}"${tAttr}><div class="qi"><b>${paren2(x.n)}</b>${x.wh?`<span class="qm"><b class="flab">What:</b> ${x.wh}</span>`:""}<span class="qm"><b class="flab">When:</b> ${fmt(x.d)}${x.tm?"<br>"+(x.tml?`<a href="${x.tml}" target="_blank" rel="noopener">${x.tm}</a>`:x.tm):""}</span>${x.ek!=="a"&&/Oakland Public Library|AAMLO|African American Museum/.test((x.w||"")+x.n)&&libClosedDays().has(x.d)?`<span class="qm"><b>The library's own calendar says it's closed this day. Check before you go.</b></span>`:""}<span class="qm"><b class="flab">Where:</b> ${x.w}${past?"":evWalk(x)}</span>${!past&&evCost(x)?`<span class="qm"><b class="flab">Cost:</b> ${evCost(x)}</span>`:""}${x.note?`<span class="qm nomark">${x.note.replace(" If it's not here","<span class='lgap'></span>If it's not here")}</span>`:""}${rep}${x.u?`<span class="qm"><a href="${x.u}" target="_blank" rel="noopener">More information</a></span>`:""}${x.x?`<span class="qm"><a href="${x.x[1]}" target="_blank" rel="noopener">${x.x[0]}</a></span>`:""}${x.links&&x.links.length?`<span class="lgap"></span>`:""}${(x.links||[]).map(([t,u])=>`<span class="qm nomark"><a href="${u}" target="_blank" rel="noopener">${t}</a></span>`).join("")}${past?"":`<span class="lgap"></span>`+calLink(x)+reportLink(campNm()+" directions: problem with event "+plainTx(x.n),"Event: "+plainTx(x.n)+"\nDate: "+plainTx(fmt(x.d))+"\n\nWhat's wrong (for example, date, time, place, cost, cancelled, or a broken link):\n\n")}${past?"":evCtl(x,st)}</div>${past||x.ek==="p"?"":evGoHtml(x,x.ei,x.ek)}</div>`; });
   if(evDay&&!all.some(x=>x.d===evDay)) h+=`<p class="qhint">Nothing is listed for this day yet.</p>`;
   if(moreLater){ const lastD=new Date(aheadD); lastD.setDate(lastD.getDate()-1); h+=`<div class="evmore"><p class="qhint">Showing events through ${lastD.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}.</p><button type="button" class="btn ghost" id="evMoreBtn">Show more days</button></div>`; }
   if(!lined) h+=`<div class="evtoday" id="evtodayline"><span>Today</span></div><p class="qhint">Nothing else is listed yet.</p>`;
@@ -6390,7 +6408,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-28T20:05:20";
+const PAGE_VERSION="2026-12-28T20:13:53";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
