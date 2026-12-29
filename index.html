@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 29, 2026, 11:57 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 12:14 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1992,9 +1992,11 @@ function renderQuick0(){
   if(quick==="food"&&OT.food!=="all"){ const so=hrSort(items,OT.food); items.splice(0,items.length,...so); }
   const kindQ = quick==="water"?"water":quick==="restroom"?"rest":"";
   let tabs="";
-  if(kindQ){ items.forEach(x=>{ x.key=spotKey(kindQ,x); x.closed=isClosed(x.key); });
+  // When the colleges are closed, campus restrooms and water are closed too
+  const campShut=kindQ&&(()=>{ try{ return !!peraltaClosedSpan(new Date()); }catch(e){ return false; } })();
+  if(kindQ){ items.forEach(x=>{ x.key=spotKey(kindQ,x); x.closed=isClosed(x.key); x.shut=campShut&&!!x.id&&!/BART/i.test(x.id)&&(kindQ!=="water"||!!x.b); if(x.shut) x.closed=true; });
     const nOpen=items.filter(x=>!x.closed).length;
-    tabs=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-stab="all" aria-selected="${spotTab==="all"}">All (${items.length})</button><button type="button" role="tab" data-stab="open" aria-selected="${spotTab==="open"}">Open only (${nOpen})</button></div>`;
+    tabs=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-stab="all" aria-selected="${spotTab==="all"}">All (${items.length})</button><button type="button" role="tab" data-stab="open" aria-selected="${spotTab==="open"}">Open (${nOpen})</button></div>`;
     if(spotTab==="open") items.splice(0,items.length,...items.filter(x=>!x.closed)); }
   const dtxt=x=>x.dist==null?"":qFar?`About ${ft(x.dist)<1000?ft(x.dist)+" ft":(ft(x.dist)/5280).toFixed(1)+" mi"} away, in a straight line`:x.dist===0?(quick==="restroom"||quick==="water"?"In this building":"You're here"):`${walkMin(ft(x.dist))} min · ${ft(x.dist)} ft`;
   let h = f ? ``
@@ -2005,13 +2007,14 @@ function renderQuick0(){
   h=(quick==="food"||quick==="restroom"?hrCampusNote():"")+(quick==="food"?hrTabs("food",items):"")+tabs+h;
   if(quick==="food") h=freeFoodHtml("laney",true)+h;
   if(kindQ && spotTab==="open" && !items.length) h+=`<p class="qhint">All of these have been reported closed. Check the All tab.</p>`;
-  h+=items.map((x,i)=>`<div class="qitem${quick==="food"&&hrDim(x,OT.food)?" hrdim":""}"${quick==="food"?` data-hrr="${OT.food==="all"?0:hrRank(x,OT.food)}"`:""}>${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${x.closed?`<span class="closedtag">Reported closed</span>`:""}${quick==="food"?hrTag(x):""}${quick==="food"?foodBody(x):quick==="tables"?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span><span class="qm nomark">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's"," <span class='lgap'></span>If it's")}</span>`:""}`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See times and how to ride</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div>${x.closed?`<button type="button" class="btn ghost reopen" data-open="${x.key}" data-i="${i}">I checked, it's open</button>`:""}</div>${x.off?`<button type="button" class="qgo qoff" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button>`:`<button type="button" class="qgo" data-i="${i}" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button>`}</div>`).join("");
+  h+=items.map((x,i)=>`<div class="qitem${quick==="food"&&hrDim(x,OT.food)?" hrdim":""}"${quick==="food"?` data-hrr="${OT.food==="all"?0:hrRank(x,OT.food)}"`:""}>${quick==="water"?waterSvg(x.t,40):""}<div class="qi"><b>${x.n}</b>${x.closed?`<span class="closedtag">${x.shut?"Closed (campus closed)":"Reported closed"}</span>`:""}${quick==="food"?hrTag(x):""}${quick==="food"?foodBody(x):quick==="tables"?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span><span class="qm nomark">${x.d}</span>`:(quick==="water"||quick==="restroom")?`<span class="qm">${x.loc||PL[x.id].n+", "+x.w}</span>${x.note?`<span class="qm nomark">${x.note.replace(" If it's"," <span class='lgap'></span>If it's")}</span>`:""}`:`<span class="qm">${x.d}</span>`}${dtxt(x)?`<span class="qd">${dtxt(x)}</span>`:""}${x.more?`<button type="button" class="qmore" aria-expanded="false">See times and how to ride</button><div class="qmorebox" hidden>${x.more}</div>`:""}</div>${x.closed&&!x.shut?`<button type="button" class="btn ghost reopen" data-open="${x.key}" data-i="${i}">I checked, it's open</button>`:""}</div>${x.off?`<button type="button" class="qgo qoff" data-maps="${x.off}" data-label="${x.n}">Open in Maps</button>`:`<button type="button" class="qgo" data-i="${i}" data-id="${x.id}" data-name="${x.n}"${x.r?` data-room="${x.r}"`:""}>Directions</button>`}</div>`).join("");
   if(quick==="food"){
     h+=`<div class="qmore"><b>More places to eat near campus</b> (opens your map app):<div class="btns">
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/restaurants/@37.7966,-122.2627,17z">Google Maps</a>
       <a class="btn ghost" target="_blank" rel="noopener" href="https://maps.apple.com/?q=restaurants&sll=37.7966,-122.2627&z=17">Apple Maps</a></div></div>`;
   } else if(quick==="restroom") {
-    h+=`<div class="qmore"><b>Off campus?</b><span class='lgap'></span><b>Lake Merritt BART station restroom</b><br>8th St and Oak St<br>A gender-neutral restroom with an attendant reopened here.<br>We haven't confirmed it's open now.<br>We just heard a rumor, so if you find out the truth, please <a href="#suggest" onclick="openSuggest('Restroom (not sure which type)');return false;">let Joyce know</a>.<span class='lgap'></span><b>Finding other restrooms</b><br>The free Flush app (by JRustonApps) shows public restrooms near you.<br>Check before you count on one.<div class="btns"><a class="btn ghost" target="_blank" rel="noopener" href="https://apps.apple.com/app/id955254528">Get Flush on the Apple App Store</a><a class="btn ghost" target="_blank" rel="noopener" href="https://play.google.com/store/search?q=Flush%20Toilet%20Finder&amp;c=apps">Get Flush on Google Play (Android)</a></div></div>`;
+    const offR=`<div class="qmore"><b>Off campus?</b><span class='lgap'></span><b>Lake Merritt BART station restroom</b><br>8th St and Oak St<br>A gender-neutral restroom with an attendant reopened here.<br>We haven't confirmed it's open now.<br>We just heard a rumor, so if you find out the truth, please <a href="#suggest" onclick="openSuggest('Restroom (not sure which type)');return false;">let Joyce know</a>.<span class='lgap'></span><b>Finding other restrooms</b><br>The free Flush app (by JRustonApps) shows public restrooms near you.<br>Check before you count on one.<div class="btns"><a class="btn ghost" target="_blank" rel="noopener" href="https://apps.apple.com/app/id955254528">Get Flush on the Apple App Store</a><a class="btn ghost" target="_blank" rel="noopener" href="https://play.google.com/store/search?q=Flush%20Toilet%20Finder&amp;c=apps">Get Flush on Google Play (Android)</a></div></div>`;
+    h=campShut?offR.replace('<div class="qmore">','<div class="qmore" style="margin:0 0 12px">').replace("<b>Off campus?</b>","<b>Campus restrooms are closed. Off campus:</b>")+h:h+offR;
   } else if(quick==="bus") {
     h=busAC()+busBart()+busFerry()+busChg("laney")+h;
     { const ws=NEARBY.find(x=>/water shuttle/i.test(x.n)); if(ws) h+=`<p class="qhint sechead">Free water shuttle to Alameda</p>`+nearCard(ws); }
@@ -2685,7 +2688,7 @@ const OT={food:"all",place:"all"};
 function hrWire(pn,again){ pn.querySelectorAll("[data-otab]").forEach(b=>{ if(b._hw) return; b._hw=1; b.addEventListener("click",()=>{ const [k,m]=b.dataset.otab.split("|"); OT[k]=m; again(); }); }); }
 function hrTabs(key,L){ const m=OT[key], n=md=>L.filter(x=>hrRank(x,md)===0).length;
   return `<div class="qtabs hrtabs" role="tablist" aria-label="Show open places first"><button type="button" role="tab" data-otab="${key}|all" aria-selected="${m==="all"}">All (${L.length})</button><button type="button" role="tab" data-otab="${key}|today" aria-selected="${m==="today"}">Open today (${n("today")})</button><button type="button" role="tab" data-otab="${key}|now" aria-selected="${m==="now"}">Open now (${n("now")})</button></div>`+(m==="all"?"":`<p class="qhint">${m==="now"?"Open now":"Open today"} goes first. Places with hours this app hasn't confirmed come next. Closed places are at the end, in gray. Nothing is hidden. Hours can change, so check before you go.</p>`); }
-function hrCampusNote(){ const sp=peraltaClosedSpan(new Date()); return sp?`<div class="app">⚠️ <b>Laney's and Peralta's websites say the colleges are closed ${hrMD(sp[0])===hrMD(sp[1])?"today":hrMD(sp[0])+" – "+hrMD(sp[1])}.</b> Campus buildings, restrooms and food spots may be locked.</div>`:""; }
+function hrCampusNote(){ const sp=peraltaClosedSpan(new Date()); return sp?`<div class="app campclosed">⚠️ <b>${(typeof fromC==="undefined"||fromC==="laney")?"Laney's and Peralta's":"Peralta's"} websites say the colleges are closed ${hrMD(sp[0])===hrMD(sp[1])?"today":hrMD(sp[0])+" – "+hrMD(sp[1])}.</b> Campus buildings, restrooms and food spots may be locked.</div>`:""; }
 function foodBody(x){
   const grp=(lab,lines,notes)=>lines&&lines.length?`<div class="fgrp">${lab?`<b class="flab">${lab}</b>${(lines.length>1||/lgap|<br>/.test(lines[0]||""))&&/hours/.test(lab)?"<br>":" "}`:""}${lines.length>1?lines.map(l=>`<span class="ln">${keepDates(l)}</span>`).join(""):keepDates(lines[0])}${(notes||[]).map(n=>`<div class="fnote">${keepDates(n)}</div>`).join("")}</div>`:"";
   return (x.faith?grp("Faith:",[x.faith+(x.den&&x.den!==x.faith?" ("+x.den+")":"")]):"")+grp("What:",x.d?[autoLink(sentLines(x.d),x.n)]:[])+(x.gf?grp("Good for:",[x.gf]):"")+grp(x.wl||(x.person?"Where they're from:":"Where:"),[wOf(x)],x.wn)+(x.person?"":grp(x.faith?"Service times:":"Days and hours:",x.h||["Not listed yet."],(x.hn||[]).map(sentLines)))+(x.sec||[]).filter(s=>!s[2]||s[2]>=new Date().toLocaleDateString("en-CA")).map(([lab,lines])=>`<div class="fgrp"><b class="flab">${lab}</b><ul class="secl">${lines.map(t=>`<li>${t}</li>`).join("")}</ul></div>`).join("")+(x.q?`<div class="fgrp fq">${x.q.replace(" Please let Joyce know","<br>Please let Joyce know")}</div>`:"")
@@ -6442,6 +6445,7 @@ function currentLabel(w){
     if(w==="from") fromExt=null;
     if(e.k==="r"){ document.getElementById(w+"Room").value=e.val; setRoom(w); }
     else { clearRoom(w); sel.value=e.val; update(); }
+    if(w==="to") setTimeout(()=>{ const r=document.getElementById("result"); if(r&&!r.hidden) r.scrollIntoView({behavior:"smooth",block:"start"}); },150);
     q.value=e.label; close(); q.blur();
   };
   const draw=()=>{
@@ -6587,7 +6591,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-29T11:57:06";
+const PAGE_VERSION="2026-12-29T12:14:02";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -6686,7 +6690,8 @@ function tilesAfterDirections(){ try{
   if(toSel.value&&!res.hidden){ if(mc.nextElementSibling!==q) mc.after(q); }
   else if(!(typeof MODE!=="undefined"&&MODE==="map")&&pc.nextElementSibling!==q) pc.after(q);
  }catch(e){} }
-function update(){ _update(); extNote(); try{ startLine(); }catch(e){} tilesAfterDirections(); }
+function closedNoteOnResult(){ try{ const res=document.getElementById("result"); if(!res||res.hidden||res.querySelector(".campclosed")) return; const n=hrCampusNote(); if(n) res.insertAdjacentHTML("afterbegin",n.replace("Campus buildings, restrooms and food spots may be locked.","Buildings and offices may be locked, so these directions may not get you inside.")); }catch(e){} }
+function update(){ _update(); extNote(); try{ startLine(); }catch(e){} closedNoteOnResult(); tilesAfterDirections(); }
 function _update(){
   try{ document.getElementById("mapBack").innerHTML=""; }catch(e){}
   try{ if(!MODE && fromSel.value && toSel.value) setMode("type",false); }catch(e){}
@@ -6711,7 +6716,7 @@ function _update(){
     res.innerHTML=destHtml(t,office,floor,oroom,tr)+dykHtml(opt,t,tr).replace('<details class="dyk">','<details class="dyk" open>');
     markElevators(res); drawMap(null,f,null); return; }
   if(!f||!t){
-    res.innerHTML = t ? destHtml(t,office,floor,oroom,tr)+dykHtml(opt,t,tr).replace('<details class="dyk">','<details class="dyk" open>')+startChooser()+navHtml(t)
+    res.innerHTML = t ? destHtml(t,office,floor,oroom,tr)+startChooser()+dykHtml(opt,t,tr).replace('<details class="dyk">','<details class="dyk" open>')+navHtml(t)
                       : `<div class="empty">Choose where you want to go above.</div>`;
     markElevators(res); drawMap(null,f,t); return; }
   if(f===t){
