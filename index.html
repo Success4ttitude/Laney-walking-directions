@@ -443,7 +443,7 @@
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 28, 2026, 8:24 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 7:25 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1603,8 +1603,8 @@ const WATER=[
   {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the men's restroom, around the corner from the Math Lab",fl:"2F",card:"G Building 2nd floor",r:"G213",check:true,map:[326,147.5],fit:26,upper:true},
   // From Joyce's walk (Dec 28, 2026)
   {id:"ELS",t:"drinking",b:"",n:"Drinking fountains (2)",loc:"Ground level, next to the filtered fountain near the bottom of the stairs by the E Building"},
-  {id:"BCX",t:"filtered",b:"BCX",n:"Filtered water fountain",loc:"Ground level, by B-101 and the stairs to the Forum. Two regular drinking fountains are next to it."},
-  {id:"BCX",t:"drinking",b:"BCX",n:"Drinking fountains (2)",loc:"Ground level, next to the filtered fountain by B-101 and the stairs to the Forum"},
+  {id:"ELE",t:"filtered",b:"",n:"Filtered water fountain",loc:"Outdoors, out in the open between the Forum and 10th St, by the stairs to the Forum and B-101. Two regular drinking fountains are next to it.",map:[937,633],fit:26},
+  {id:"ELE",t:"drinking",b:"",n:"Drinking fountains (2)",loc:"Outdoors, next to the filtered fountain between the Forum and 10th St"},
   {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"2nd floor, next to the all-gender restroom (G-269), just before G-270",fl:"2F",upper:true},
   {id:"GCX",t:"drinking",b:"GCX",n:"Drinking fountains (2)",w:"Ground floor, on the path from G-150 (wood technology) toward the stairs to the F Building",fl:"1F"}
 ];
@@ -6408,7 +6408,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-28T20:24:53";
+const PAGE_VERSION="2026-12-29T07:25:34";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
