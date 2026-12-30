@@ -11,6 +11,123 @@
 <meta name="theme-color" content="#0f5b3a">
 <meta name="apple-mobile-web-app-title" content="Walk Laney">
 <meta name="description" content="A campus wayfinding tool for Laney College in Oakland. Pick your current spot and a destination building or office, and it draws the walking route on a simplified campus map and lists turn-by-turn steps with distance and time. Works like an indoor or campus navigation app.">
+<script>/* Time zone. The app's clock runs on California time, so "open now" and closed days are right.
+   If the phone is set to another zone, the person chooses California time or their phone's time.
+   With their phone's time, times and days follow their own clock: a 2 PM Tuesday California event is "10 AM" on their Wednesday. */
+(function(){try{
+var R=Date,F=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function pac(){var n=new R(),p={};F.formatToParts(n).forEach(function(x){p[x.type]=+x.value});return new R(p.year,p.month-1,p.day,p.hour%24,p.minute,p.second,n.getMilliseconds()).getTime();}
+var diff=Math.round((R.now()-pac())/60000);
+var TZ=window.TZ={same:Math.abs(diff)<1,diff:diff,mode:"ca",always:false,frame:"ca"};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null}}
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){return null}}
+var zn="";try{zn=new Intl.DateTimeFormat("en-US",{timeZoneName:"long"}).formatToParts(new R()).filter(function(x){return x.type==="timeZoneName"})[0].value;}catch(e){}
+if(!zn){try{zn=Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g," ");}catch(e){zn="another time zone"}}
+TZ.zone=zn; TZ.changed=function(){return !!ls("laney_tz");};
+TZ.inPhone=function(f){return f();}; TZ.evConv=function(x){return x;}; TZ.phoneDate=function(){return new Date();};
+if(TZ.same){TZ.settingsHtml=function(){return '<p style="margin:14px 0 4px"><b>Time zone</b></p><p style="margin:0">Your phone is set to California time (Pacific Time), so the times in this app match your phone.</p>';};return;}
+var saved=ls("laney_tz");TZ.always=!!saved;TZ.mode=saved||ss("laney_tz")||"";
+function D(){var a=[].slice.call(arguments);var now=TZ.frame==="phone"?R.now():pac();if(!(this instanceof D)) return new R(now).toString();return a.length?new (Function.prototype.bind.apply(R,[null].concat(a)))():new R(now);}
+D.prototype=R.prototype;D.now=function(){return TZ.frame==="phone"?R.now():pac();};D.parse=R.parse;D.UTC=R.UTC;window.Date=D;
+var ph=function(){return TZ.mode==="phone";};
+TZ.inPhone=function(f){if(!ph()) return f(); var o=TZ.frame; TZ.frame="phone"; try{return f();} finally{TZ.frame=o;}};
+TZ.phoneDate=function(){return ph()?new R():new D();};
+/* clock times */
+function fmt(m){m=((m%1440)+1440)%1440;if(m===0)return "midnight";if(m===720)return "noon";var h=Math.floor(m/60),mi=m%60,ap=h<12?"AM":"PM";h=h%12||12;return h+(mi?":"+(mi<10?"0":"")+mi:"")+" "+ap;}
+var T="(\\d{1,2})(?::(\\d\\d))?\\s*(AM|PM|a\\.m\\.|p\\.m\\.)?|noon|midnight";
+var RX=new RegExp("\\b(?:"+T+")(?:\\s*(?:–|—|-|to)\\s*(?:"+T+"))?","gi");
+function mins(h,mi,ap,word){if(word){return /noon/i.test(word)?720:0;}h=+h;mi=+(mi||0);if(h>12||mi>59)return null;var pm=/^p/i.test(ap);if(h===12)h=pm?12:0;else if(pm)h+=12;return h*60+mi;}
+/* each time or range in s, as [start, end|null, text]; start in California minutes */
+function times(s){var out=[];s.replace(RX,function(all,h1,m1,a1,h2,m2,a2,off){var parts=all.split(/\s*(?:–|—|-|to)\s*/i);var w1=/^(noon|midnight)$/i.test(parts[0])?parts[0]:null;var w2=parts[1]&&/^(noon|midnight)$/i.test(parts[1])?parts[1]:null;
+  if(parts.length<2){ if(!w1&&!a1) return all; var x=mins(h1,m1,a1,w1); if(x!==null) out.push({b:x,e:null,all:all,at:off}); return all; }
+  if(!w2&&!a2) return all; var e=mins(h2,m2,a2,w2); if(e===null) return all; var b;
+  if(w1||a1) b=mins(h1,m1,a1,w1); else { b=mins(h1,m1,a2,null); if(b!==null&&b>e) b=mins(h1,m1,/^p/i.test(a2)?"AM":"PM",null); }
+  if(b!==null) out.push({b:b,e:e,all:all,at:off}); return all;}); return out;}
+/* rewrite every time in s, moved by diff, without day labels; returns [text, day shift of the first time or null] */
+function shiftText(s){var L=times(s); if(!L.length) return [s,null]; var sh=Math.floor((L[0].b+diff)/1440), out="", last=0;
+  L.forEach(function(t){out+=s.slice(last,t.at)+(t.e===null?fmt(t.b+diff):fmt(t.b+diff)+" – "+fmt(t.e+diff)); last=t.at+t.all.length;}); return [out+s.slice(last),sh];}
+TZ.shiftText=shiftText;
+/* weekday names moved by n days */
+var DS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],DL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function shiftDays(s,n){ if(!n) return s; var k=((n%7)+7)%7;
+  s=s.replace(/\bweekdays\b/gi,function(w){return k?DS[(1+k)%7]+" – "+DS[(5+k)%7]:w;}).replace(/\bweekends\b/gi,function(w){return k?DS[(6+k)%7]+" and "+DS[(0+k)%7]:w;});
+  return s.replace(/\b(Sun|Mon|Tue(?:s)?|Wed(?:nes)?|Thu(?:rs?)?|Fri|Sat(?:ur)?)(day)?(s)?\b\.?/gi,function(all,a,day,pl){var i=["sun","mon","tue","wed","thu","fri","sat"].indexOf(a.slice(0,3).toLowerCase()); if(i<0) return all; var j=(i+k)%7;
+    var w=day?DL[j]:DS[j]; if(a===a.toUpperCase()&&a.length>1&&!day) w=w.toUpperCase(); if(a[0]===a[0].toLowerCase()) w=w.toLowerCase(); return w+(pl||"");});}
+/* events: move the date and the times to the phone's clock */
+function addDays(iso,n){ if(!iso||!n) return iso; var p=iso.split("-"); var d=new R(+p[0],+p[1]-1,+p[2]+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+TZ.evConv=function(x){ if(!ph()||!x||x.ek==="a"||!x.tm||!x.d||String(x.tm).indexOf("\u2060")>=0) return x; var raw=String(x.tm);
+  if(/every day|on view|until/i.test(raw)&&!times(raw).length) return x;
+  if(!times(raw).length) return x;
+  if(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d|\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b|weekday|weekend/i.test(raw)){ var z={}; for(var q in x) z[q]=x[q]; z.tm="\u2060"+raw+" (California time)"; return z; }
+  var r=shiftText(raw); if(r[1]===null) return x; var y={}; for(var k in x) y[k]=x[k];
+  y.tm="\u2060"+r[0]; y.tmCA=raw; if(r[1]){ y.d=addDays(x.d,r[1]); if(x.e) y.e=addDays(x.e,r[1]); } return y; };
+/* hours and tags on cards and lists */
+var SEL="span.nw";
+function prevText(el){var p=el.previousSibling; return p&&p.nodeType===3?p:null;}
+/* where the days for this time are written: the text just before it, or a "Mon – Fri" tag just before it */
+var DAYW=/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*|weekdays|weekends/i;
+function dayHolder(el){var p=el.previousSibling; if(p&&p.nodeType===3&&DAYW.test(p.nodeValue)) return p;
+  if(p&&p.nodeType===3&&!p.nodeValue.trim()) p=p.previousSibling; if(p&&p.nodeType===1&&p.matches("span.nw")&&DAYW.test(p.textContent)&&!times(p.textContent).length) return p; return null;}
+function getT(n){return n.nodeType===3?n.nodeValue:n.textContent;} function setT(n,v){if(n.nodeType===3)n.nodeValue=v;else n.textContent=v;}
+function scan(){ if(!ph()) return; var els=document.querySelectorAll(SEL); var caNowD=new R(pac()), phNow=new R();
+  for(var i=0;i<els.length;i++){var el=els[i]; if(el.hasAttribute("data-ca")||el.children.length||el.closest(".tzkeep,#evList,.evtoday")) continue;
+    var t=el.textContent; el.setAttribute("data-ca",t); if(t.indexOf("\u2060")>=0) continue;
+    var pt=prevText(el), ptx=pt?pt.nodeValue:""; if(OLDYR.test(ptx.split(/[.!?;]\s+/).pop())){ if(!/California time/.test(el.nextSibling&&el.nextSibling.nodeValue||"")){ el.textContent=t+" (California time)"; } continue; } var r=shiftText(t); if(r[1]===null) continue; var nt=r[0];
+    var rel=el.closest(".hrtag")||/\b(today|tonight)\b/i.test(ptx);
+    if(rel){ /* a time today in California: say it the way the person's own day sees it */
+      var L=times(t), inst=new R(caNowD.getFullYear(),caNowD.getMonth(),caNowD.getDate(),0,L[0].b+diff);
+      var dd=Math.round((new R(inst.getFullYear(),inst.getMonth(),inst.getDate())-new R(phNow.getFullYear(),phNow.getMonth(),phNow.getDate()))/864e5);
+      if(/\b(today|tonight)\b/i.test(ptx)){ if(dd){ el.setAttribute("data-cap",ptx); pt.nodeValue=ptx.replace(/\btoday\b/i,function(w){return dd>0?(w[0]==="T"?"Tomorrow":"tomorrow"):(w[0]==="T"?"Yesterday":"yesterday");}).replace(/\btonight\b/i,dd>0?"tomorrow":"last night"); } }
+      else if(dd) nt+=dd>0?" tomorrow":" yesterday";
+    } else if(r[1]){ var dh=dayHolder(el); if(dh&&!dh.__tz){ dh.__tz=1; el.__dh=dh; el.setAttribute("data-cap",getT(dh)); setT(dh,shiftDays(getT(dh),r[1])); } }
+    if(nt!==t){ el.textContent=nt; el.title="California time: "+t; } } }
+function unscan(){ var els=document.querySelectorAll("[data-ca]"); for(var i=0;i<els.length;i++){var el=els[i]; if(el.hasAttribute("data-cap")){var pt=el.__dh||prevText(el); if(pt){ setT(pt,el.getAttribute("data-cap")); pt.__tz=0; } el.__dh=null; el.removeAttribute("data-cap");} if(el.textContent!==el.getAttribute("data-ca")) el.textContent=el.getAttribute("data-ca"); el.removeAttribute("data-ca"); el.removeAttribute("title");} }
+
+/* times written inside sentences */
+var OLDYR=/\b(1[5-9]\d\d|20[01]\d|202[0-5])\b/, DATEW=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\b\d{1,2}\/\d{1,2}\b/i, HASTM=/\d\s*(AM|PM|a\.m\.|p\.m\.)|\bnoon\b|\bmidnight\b/i;
+var TXT=new Map();
+function sentConv(sn,caNowD,phNow){ if(!HASTM.test(sn)||!times(sn).length) return sn;
+  if(OLDYR.test(sn)||DATEW.test(sn)){ var L=times(sn),o="",last=0; L.forEach(function(t){o+=sn.slice(last,t.at+t.all.length)+" (California time)"; last=t.at+t.all.length;}); return o+sn.slice(last); }
+  var r=shiftText(sn), out=r[0];
+  if(/\b(today|tonight|tomorrow)\b/i.test(sn)){ var L2=times(sn), inst=new R(caNowD.getFullYear(),caNowD.getMonth(),caNowD.getDate(),0,L2[0].b+diff);
+    var dd=Math.round((new R(inst.getFullYear(),inst.getMonth(),inst.getDate())-new R(phNow.getFullYear(),phNow.getMonth(),phNow.getDate()))/864e5);
+    if(/\btomorrow\b/i.test(sn)) dd+=1;
+    var word=dd===0?"today":dd===1?"tomorrow":dd===-1?"yesterday":dd===2?"the day after tomorrow":"";
+    if(word) out=out.replace(/\b(today|tonight|tomorrow)\b/gi,function(w){return w[0]===w[0].toUpperCase()?word[0].toUpperCase()+word.slice(1):word;});
+  } else if(r[1]) out=shiftDays(out,r[1]);
+  if(out!==sn) out=out.replace(/\s+(nights?|mornings?|evenings?|afternoons?)\b/gi,"");
+  return out; }
+function scanText(){ if(!ph()) return; var caNowD=new R(pac()), phNow=new R();
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){ if(TXT.has(n)||!HASTM.test(n.nodeValue)||n.nodeValue.indexOf("\u2060")>=0) return 2; var e=n.parentElement; if(!e||e.closest("script,style,textarea,select,option,.tzkeep,#tzNote,.evtoday,[data-ca]")) return 2; return 1; }});
+  var L=[],n; while(n=w.nextNode()) L.push(n);
+  L.forEach(function(n){ var t=n.nodeValue, parts=t.split(/((?:[.!?;])\s+)/), out=parts.map(function(p,i){return i%2?p:sentConv(p,caNowD,phNow);}).join("");
+    TXT.set(n,t); if(out!==t) n.nodeValue=out; }); }
+function unText(){ TXT.forEach(function(v,n){ if(n.nodeValue!==v) n.nodeValue=v; }); TXT.clear(); }
+var queued=false; function later(){ if(queued) return; queued=true; requestAnimationFrame(function(){queued=false; scan(); scanText();}); }
+function caNow(){var d=new R(pac());return '<span class="tzkeep">'+fmt(d.getHours()*60+d.getMinutes())+'</span>';}
+function chip(on,attr,label){return '<button type="button" class="chip'+(on?" on":"")+'" '+attr+' aria-pressed="'+!!on+'" style="margin:3px 4px 3px 0">'+(on?"✓ ":"")+label+'</button>';}
+function choiceHtml(){var m=TZ.mode||"ca";return '<p style="margin:8px 0 4px">Show times in:</p>'+chip(m==="phone",'data-tzset="mode:phone"',"My phone's time ("+zn+")")+chip(m!=="phone",'data-tzset="mode:ca"',"California time")+
+  '<p style="margin:8px 0 4px">Remember my choice:</p>'+chip(!TZ.always,'data-tzset="keep:visit"',"Just for this visit")+chip(TZ.always,'data-tzset="keep:always"',"Always on this phone");}
+function bannerHtml(){
+  if(!TZ.mode||TZ.open) return '<p style="margin:0"><b>🕒 I see your phone is set to '+zn+'.</b></p><p style="margin:6px 0 0">Times in this app are showing in '+(TZ.mode==="phone"?"your phone's time":"California time (Pacific Time)")+'. In California it\'s '+caNow()+' now. Would you like times to match your phone\'s time or California time?</p>'+choiceHtml()+'<p class="qhint" style="margin:6px 0 0">You can change this anytime in ⚙️ Your settings, under Time zone.</p>';
+  var nm=TZ.mode==="phone"?"your phone's time ("+zn+")":"California time (Pacific Time)";
+  return '<p style="margin:0">🕒 Times are showing in '+nm+(TZ.always?"":" for this visit")+'. <button type="button" class="linkbtn" data-tzset="open">Change</button></p>';}
+function banner(){var m=document.querySelector("main"); if(!m) return; var b=document.getElementById("tzNote");
+  if(TZ.always&&TZ.mode==="ca"&&!TZ.open){ if(b) b.remove(); return; }
+  if(!b){b=document.createElement("div");b.id="tzNote";b.className="factcard";b.style.margin="8px 12px";m.insertBefore(b,m.firstChild);}
+  b.innerHTML=bannerHtml();}
+TZ.settingsHtml=function(){return '<p style="margin:14px 0 4px"><b>Time zone</b></p><p style="margin:0">Your phone is set to '+zn+'. The places and events in this app are in California, where it\'s '+caNow()+' now.</p>'+choiceHtml()+'<p class="qhint" style="margin:6px 0 0">With your phone\'s time, hours, event times and days follow your phone\'s clock. "Open now" and "Closed" always go by what\'s happening in California.</p>';};
+function save(){ if(TZ.always){ls("laney_tz",TZ.mode||"ca");ss("laney_tz",null);} else {ls("laney_tz",null);ss("laney_tz",TZ.mode||"ca");} }
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-tzset]"); if(!b) return; ev.preventDefault(); var v=b.getAttribute("data-tzset");
+  if(v==="open"){TZ.open=true; banner(); return;}
+  var kv=v.split(":"); if(kv[0]==="mode"){TZ.mode=kv[1];} else {TZ.always=kv[1]==="always"; if(!TZ.mode) TZ.mode="ca";}
+  save(); if(kv[0]==="mode") TZ.open=false;
+  unscan(); unText(); try{ if(typeof EVL!=="undefined") EVL=null; }catch(e){}
+  try{ var q=document.getElementById("qpanel"); if(q&&typeof breakKind!=="undefined"&&typeof renderBreak==="function"&&q.querySelector("#evList,[data-ustab]")) renderBreak(q); }catch(e){}
+  scan(); scanText(); banner();
+},true);
+document.addEventListener("DOMContentLoaded",function(){ banner(); scan(); scanText(); try{ new MutationObserver(later).observe(document.body,{childList:true,subtree:true}); }catch(e){} });
+}catch(e){}})();</script>
 <script>/* Reduce Motion on the phone: scroll by jumping instead of gliding */
 (function(){try{if(!window.matchMedia||!matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 function fix(o){if(o&&typeof o==="object"&&o.behavior==="smooth"){o=Object.assign({},o);o.behavior="auto";}return o;}
@@ -460,7 +577,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 29, 2026, 3:23 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 5:53 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2412,14 +2529,15 @@ function evWalk(x){ try{
 let evDay="", evMon=null, evQ="", evAhead=14, evBack=3;   // the list shows the last evBack days and the next evAhead days; the buttons add two weeks either way
 const evQs=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const evMatch=x=>{ const q=evQ.trim().toLowerCase(); if(!q) return true; const t=((x.n||"")+" "+(x.wh||"")+" "+(x.w||"")+" "+(x.tm||"")+" "+(x.cost||"")).replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").toLowerCase(); return wsMatch(t,q); };
-function renderEvents(){ EVCAL=[];
+function renderEvents(){ return window.TZ?TZ.inPhone(renderEvents0):renderEvents0(); }
+function renderEvents0(){ EVCAL=[];
   const now=new Date(); const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const fmt=d=>evDate(d).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
   const sub=encodeURIComponent("Events: something to add or no longer happening");
   const wrong=encodeURIComponent("Events: weekly or monthly event is wrong");
   const oldest=new Date(today); oldest.setFullYear(oldest.getFullYear()-2);   // keep about two years of past events
   const tIso=isoDay(today);
-  let usN=0; const all=EVENTS.map((x,i)=>({...x,ek:"e",ei:i})).concat(PAST_EVENTS.map(x=>({...x,ek:"p"}))).concat(repeatDates(today).map(x=>({...x,ek:"r",ei:x.rep}))).concat(ACAD.flatMap(acadDays)).concat(exhibitDates(today))
+  let usN=0; const all=EVENTS.map((x,i)=>({...x,ek:"e",ei:i})).concat(PAST_EVENTS.map(x=>({...x,ek:"p"}))).concat(repeatDates(today).map(x=>({...x,ek:"r",ei:x.rep}))).concat(ACAD.flatMap(acadDays)).concat(exhibitDates(today)).map(x=>window.TZ?TZ.evConv(x):x)
     .filter(x=>evDate(x.d)>=oldest && (x.ek==="a"||x.d<tIso||evState(x)!=="hide"))
     .filter(x=>usHideEv(x)?(usN++,false):true)
     .map(x=>{ const st=evStart(x); return {...x,st,en:evEnd(x,st)}; })
@@ -2472,7 +2590,7 @@ function renderEvents(){ EVCAL=[];
 // Move the Today line to the current time of day, like a calendar app; it keeps moving while the list is open
 function moveNowLine(){
   const L=document.getElementById("evList"), ln=document.getElementById("evtodayline"); if(!L||!ln) return;
-  const now=new Date(), mins=now.getHours()*60+now.getMinutes(), items=[...L.querySelectorAll("[data-t]")];
+  const now=window.TZ?TZ.phoneDate():new Date(), mins=now.getHours()*60+now.getMinutes(), items=[...L.querySelectorAll("[data-t]")];
   const sp=ln.querySelector("span"); if(sp) sp.textContent=`Now, ${now.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}, ${now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}`;
   if(!items.length&&!L.querySelector("[data-a]")) return;
   // events that already ended today go above the line; ones still going (like an exhibit that opened at 11) or coming up go below it
@@ -5381,10 +5499,10 @@ function usHideEv(x){ if(x.ek==="a") return false;
 const usWordsHidden=t=>{ if(!US.ageWords) return false; return US_AGES.some(a=>!US.age[a[0]]&&(a[0]==="tod"?/toddler|bab(y|ies)|infant/i:a[0]==="kid"?/\b(kids?|child|children)\b/i:a[0]==="teen"?/\bteens?\b|teenager/i:/(?!)/).test(t)); };
 const usChip=(on,attr,label)=>`<button type="button" class="chip${on?" on":""}" ${attr} aria-pressed="${!!on}" style="margin:3px 4px 3px 0">${on?"✓ ":""}${label}</button>`;
 let usTab="cost";
-const usChanged=t=>t==="lang"?!!(US.langs||[]).length:t==="cost"?!(US.cost.free&&US.cost.nl&&US.cost.cl):t==="ages"?(Object.values(US.age).some(v=>!v)||!!US.ageWords):t==="laney"?EV_CAMPS.some(([k])=>!US.camp[k]):t==="screen"?(US.theme==="light"||US.theme==="dark"):(!!US.fPlaces||!US.fEvents||US.faiths.length>0||!!US.hideFaithBtn);
+const usChanged=t=>t==="lang"?!!(US.langs||[]).length:t==="cost"?!(US.cost.free&&US.cost.nl&&US.cost.cl):t==="ages"?(Object.values(US.age).some(v=>!v)||!!US.ageWords):t==="laney"?EV_CAMPS.some(([k])=>!US.camp[k]):t==="screen"?(US.theme==="light"||US.theme==="dark"):t==="tz"?!!(window.TZ&&TZ.changed()):(!!US.fPlaces||!US.fEvents||US.faiths.length>0||!!US.hideFaithBtn);
 function renderSettings(){
   const faiths=[...new Set(usFaithPlaces().map(p=>p.faith))].sort();
-  const tabs=[["cost","Cost"],["ages","Ages"],["laney","Campuses"],["faith","Faith"],["screen","Dark mode"],["lang","Language"]];
+  const tabs=[["cost","Cost"],["ages","Ages"],["laney","Campuses"],["faith","Faith"],["screen","Dark mode"],["lang","Language"],["tz","Time zone"]];
   const T=usTab;
   return `<div class="factcard"><p style="margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px"><b>⚙️ Your settings</b><button type="button" class="qgo" data-usclose="1" style="min-height:36px">✕ Close</button></p><p class="qhint" style="margin:0">Saved only in this browser.<br>Change them anytime.<br>Tap a button to see that setting.<br>A dot means you changed something<br>in that section.</p>
   <div class="chips" style="margin-top:10px">${tabs.map(([k,l])=>`<button type="button" class="chip${T===k?" on":""}" data-ustab="${k}" aria-pressed="${T===k}" style="margin:3px 4px 3px 0">${l}${usChanged(k)?" •":""}</button>`).join("")}</div>
@@ -5400,6 +5518,7 @@ function renderSettings(){
   <p style="margin:10px 0 4px">Which faiths? Tap one or more:</p>${usChip(!US.faiths.length,'data-us="faith:all"',"All")}${faiths.map(f=>usChip(US.faiths.includes(f),`data-us="faith:${f}"`,f)).join("")}
   <p class="qhint" style="margin:6px 0 0">Service times for worship services are only shown on each place's card.</p>
   <p style="margin:10px 0 4px">${usChip(US.hideFaithBtn,'data-us="hideFaithBtn"',"Hide the Faith button in Places to see")}</p></div>
+  <div style="${T==="tz"?"":"display:none"}">${window.TZ&&TZ.settingsHtml?TZ.settingsHtml():""}</div>
   <div style="${T==="lang"?"":"display:none"}"><p style="margin:14px 0 4px"><b>Language</b></p><p style="margin:0">This app is in English. Your browser can translate it into many other languages:</p><p style="margin:8px 0 0"><b>Safari on iPhone:</b> tap <b>aA</b> in the address bar, then <b>Translate</b>.</p><p style="margin:8px 0 0"><b>Chrome:</b> tap the <b>⋮</b> or <b>•••</b> menu, then <b>Translate</b>.</p><p class="qhint" style="margin:8px 0 0">Machine translation can make mistakes, especially with names and room numbers.</p><p style="margin:14px 0 4px"><b>Languages of services</b></p><p style="margin:0 0 4px">Some worship services are held in other languages. Show services in (tap one or more):</p>${usChip(!(US.langs||[]).length,'data-us="lang:all"',"All languages")}${[...new Set(EVENTS.flatMap(e=>e.langs||[]))].sort().map(l=>usChip((US.langs||[]).includes(l),`data-us="lang:${l}"`,l)).join("")}<p class="qhint" style="margin:6px 0 0">Each service shows once, with every language it's offered in. A service is hidden only if none of its languages are chosen. Services that don't say a language always show. These appear only if faith places are turned on in the Faith tab.</p></div><div style="${T==="screen"?"":"display:none"}"><p class="qhint" style="margin:10px 0 0">To start, this app matches your iPhone's<br>Light or Dark setting.</p>${usChanged("screen")?`<p style="margin:6px 0 0"><button type="button" class="linkbtn" data-usreset="screen">Put this section back how it started</button></p>`:""}<p style="margin:14px 0 4px"><b>Dark mode</b></p>${usChip(US.theme!=="light"&&US.theme!=="dark",'data-us="theme:auto"',"Match my iPhone")}${usChip(US.theme==="light",'data-us="theme:light"',"Always light")}${usChip(US.theme==="dark",'data-us="theme:dark"',"Always dark")}<p class="qhint" style="margin:6px 0 0">The maps keep their usual colors.</p></div>
   <p class="qhint" style="margin:12px 0 0">To change these later, tap ⚙️ Your settings at the top of this app.</p><p style="margin:12px 0 0"><button type="button" class="btn ghost" data-usclose="1">Close settings</button></p></div>`; }
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-usclose]"); if(!b) return; ev.preventDefault(); quick=""; renderQuick(); window.scrollTo({top:0,behavior:"smooth"}); });
@@ -6610,7 +6729,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-29T15:23:58";
+const PAGE_VERSION="2026-12-29T17:53:40";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -7232,9 +7351,10 @@ function officeHits(q){ const w=words(q); const html=withState([[()=>ofGrp,v=>of
   return [...offscreen(html).querySelectorAll(".ofcard")].filter(e=>ofTextMatch(ofSpaced(e),q)).map(e=>strip((e.querySelector("b")||e).textContent).replace(/^\W+/,"")); }
 function peopleHits(q){ const w=psFold(q).trim().split(/\s+/).filter(Boolean); const html=withState([[()=>psDept,v=>psDept=v,""]],()=>renderPeople()); if(!html) return 0;
   return [...offscreen(html).querySelectorAll(".pscard")].filter(e=>wsMatch(e.dataset.s||"",psFold(q),{prefixAll:1})).length; }
-let EVL=null, EVL_DAY=""; function evList(){ const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate()), tIso=isoDay(today); if(EVL&&EVL_DAY===tIso) return EVL;
+let EVL=null, EVL_DAY=""; function evList(){ return window.TZ?TZ.inPhone(evList0):evList0(); }
+function evList0(){ const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate()), tIso=isoDay(today); if(EVL&&EVL_DAY===tIso) return EVL;
   const oldest=new Date(today); oldest.setFullYear(oldest.getFullYear()-2);
-  EVL=EVENTS.map((x,i)=>({...x,ek:"e",ei:i})).concat(PAST_EVENTS.map(x=>({...x,ek:"p"}))).concat(repeatDates(today).map(x=>({...x,ek:"r",ei:x.rep}))).concat(ACAD.flatMap(acadDays)).concat(exhibitDates(today))
+  EVL=EVENTS.map((x,i)=>({...x,ek:"e",ei:i})).concat(PAST_EVENTS.map(x=>({...x,ek:"p"}))).concat(repeatDates(today).map(x=>({...x,ek:"r",ei:x.rep}))).concat(ACAD.flatMap(acadDays)).concat(exhibitDates(today)).map(x=>window.TZ?TZ.evConv(x):x)
     .filter(x=>evDate(x.d)>=oldest&&(x.ek==="a"||x.d<tIso||evState(x)!=="hide")).filter(x=>!usHideEv(x))
     .map(x=>({x,t:((x.n||"")+" "+(x.wh||"")+" "+(x.w||"")+" "+(x.tm||"")+" "+(x.cost||"")).replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").toLowerCase()}));
   EVL_DAY=tIso; return EVL; }
