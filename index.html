@@ -577,7 +577,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 29, 2026, 9:22 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 29, 2026, 9:27 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -3703,11 +3703,11 @@ const CHECKS=[["Laney Library 3rd floor:<br>Are any of the group study rooms sti
  ["Lake Merritt Wash House:<br>Posted hours and prices?", "1225 2nd Ave, Oakland 94606", 37.79745, -122.25715],
  ["Lake Merritt Laundromat:<br>Posted hours and prices?", "500 Wesley Ave, Oakland 94606", 37.8048, -122.24922],
  ["Mobile Phone Friendly Watch Repair:<br>Still open? Posted hours?", "328 10th St, Oakland 94607", 37.80036, -122.26969],
- ["Social Security office, Downtown Oakland:<br>Still at this address? Posted hours?", "360 22nd St, Oakland 94612", 37.8108, -122.26601],
+ ["Social Security office, Downtown Oakland:<br>Posted hours? (The address is confirmed.)", "360 22nd St, Oakland 94612", 37.8108, -122.26601],
  ["Bay Area Legal Aid, Oakland:<br>Still at this address? Posted hours?", "1735 Telegraph Ave, Oakland 94612", 37.80712, -122.27033],
  ["Immigration Institute of the Bay Area, Oakland:<br>Still at this address? Posted hours?", "476 3rd St, Oakland 94607", 37.79678, -122.2758],
  ["Morning tai chi at Wilma Chan Park:<br>Still happening? What time?", "810 Jackson St, Oakland 94607", 37.79795, -122.26772],
- ["Weekend drum circle at the Pergola:<br>Still happening? What days and times?", "Lake Merritt Pergola, El Embarcadero, Oakland 94610", 37.8085, -122.2502], ["Merritt Veterans Resource Center:<br>Is it in Room R108 or R109?", "Merritt College, R Building, 12500 Campus Dr, Oakland 94619", 37.7923, -122.1678], ["Merritt Career Center:<br>Is it in Room R-109 or Q202?", "Merritt College, 12500 Campus Dr, Oakland 94619", 37.7923, -122.1678], ["College of Alameda Umoja:<br>Is it in Room D-302 or L-215?", "College of Alameda, 555 Ralph Appezzato Memorial Pkwy, Alameda 94501", 37.7799, -122.2786]];
+ ["Weekend drum circle at the Pergola:<br>Still happening? What days and times?", "Lake Merritt Pergola, El Embarcadero, Oakland 94610", 37.8085, -122.2502], ["Merritt Veterans Resource Center:<br>Is it in Room R108 or R109?", "Merritt College, R Building, 12500 Campus Dr, Oakland 94619", 37.7923, -122.1678], ["Merritt Career Center:<br>Is it in Room R-109 or Q202?", "Merritt College, 12500 Campus Dr, Oakland 94619", 37.7923, -122.1678], ["College of Alameda Umoja:<br>Is it in Room D-302 or L-215?", "College of Alameda, 555 Ralph Appezzato Memorial Pkwy, Alameda 94501", 37.7799, -122.2786], ["Berkeley City College Basic Needs Center:<br>Is it in Room 14 or Room 015, on the Main Building's ground floor?", "Berkeley City College, 2050 Center St, Berkeley 94704", 37.86979, -122.2694], ["Berkeley City College shower room:<br>Can students use the shower room (10B) on the Main Building's ground floor?", "Berkeley City College, 2050 Center St, Berkeley 94704", 37.86979, -122.2694], ["Laney Eagle Village:<br>What's on the building signs: EV-3 and EV-5, or R3 and R5? Are R3 and R5 the same buildings as EV-3 and EV-5?", "Eagle Village, Laney College, 900 Fallon St, Oakland 94607", 37.7955, -122.2633]];
 let chkDone={}; try{ chkDone=JSON.parse(localStorage.getItem("laney_checks2")||"{}"); }catch(e){} const ckK=i=>CHECKS[i][0];
 let chkPick=null;
 function chkDist(c,lat,lng){ return Math.hypot((c[2]-lat)*111132,(c[3]-lng)*88000); }
@@ -6734,7 +6734,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-29T21:22:26";
+const PAGE_VERSION="2026-12-29T21:27:00";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
