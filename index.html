@@ -578,7 +578,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 30, 2026, 6:13 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 30, 2026, 6:33 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -677,7 +677,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
     <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
     <details class="dyk" id="laneyDir" style="margin-top:8px"><summary>What's in each building</summary><div id="laneyDirBody"></div></details>
-    <div class="hint">Tap a building to choose where you are, where you want to go, or both. Pinch or use + and − to zoom the map; drag to move around. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
+    <div class="hint">Tap a building to choose where you are, where you want to go, or both. Pinch or use + and − to zoom the map; after you zoom in, drag to move around. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
   </div>
 
   <template id="appsTpl"><div class="appsbox">
@@ -1078,8 +1078,10 @@ function tsmWarp(svg){
     if(/rotate\(/.test(tr)) c.setAttribute("transform",tr.replace(/rotate\(\s*([-\d.e]+)[ ,]+([-\d.e]+)[ ,]+([-\d.e]+)\s*\)/,(m,a,b,d)=>`rotate(${a} ${tsmFx(+b)} ${tsmFy(+d)})`));
     if(t==="g"||t==="a") walk(c); } };
   walk(svg);
-  const vb=svg.getAttribute("viewBox").split(/\s+/).map(Number), x0=tsmFx(vb[0]),y0=tsmFy(vb[1]),x1=tsmFx(vb[0]+vb[2]),y1=tsmFy(vb[1]+vb[3]);
-  svg.setAttribute("viewBox",`${x0} ${y0} ${x1-x0} ${y1-y0}`); svg.style.background="#eef0ea"; }
+  svg.setAttribute("viewBox",tsmVB().join(" ")); svg.style.background="#eef0ea"; }
+// the view on the to-scale map: centered where V is, at the same zoom everywhere (so panning never stretches or jumps)
+function tsmVB(){ const k=V.w/VB0.w, w=VB0N.w*k, h=VB0N.h*k, cx=tsmFx(V.x+V.w/2), cy=tsmFy(V.y+V.h/2); return [+(cx-w/2).toFixed(1),+(cy-h/2).toFixed(1),+w.toFixed(1),+h.toFixed(1)]; }
+function tsmPan(dx,dy,r){ const [x,y,w,h]=tsmVB(), ncx=x+w/2-dx*w/r.width, ncy=y+h/2-dy*h/r.height; V.x=tsmInv(TSM.KX,ncx)-V.w/2; V.y=tsmInv(TSM.KY,ncy)-V.h/2; clampV(); }
 const tsmLL=(lat,lng)=>{ const R=6371000,K=Math.cos(37.7963*Math.PI/180), e=(lng+122.2625)*Math.PI/180*R*K, n=(lat-37.7963)*Math.PI/180*R, A=-63.6*Math.PI/180, x=e*Math.cos(A)-n*Math.sin(A), y=e*Math.sin(A)+n*Math.cos(A); return [x*3.6,-y*3.6]; };
 
 const TSM_OVR={"F1": [-503.5, -534.6], "F4": [421.6, -538.3], "F4S": [466.6, -538.3], "BART": [-43.5, -538.7], "F2": [52.2, -537.5], "F3": [191.9, -537.8], "WS": [-545.0, -200.0], "WP": [-640.0, 205.0], "WG": [-723.5, 528.2], "WB": [-752.5, 642.0], "W1": [-458.3, -324.0], "W5": [-470.0, 190.0], "R6w": [-560.0, 700.0], "E1": [421.6, -318.4], "R2e": [421.4, -167.0], "R3e": [421.3, -20.1], "R4e": [421.3, 117.0], "R5e": [421.2, 294.1], "E6": [394.1, 658.1], "S1": [-703.7, 692.3], "S3": [349.3, 909.7], "R6d": [93.2, 762.3], "BR": [8.4, 911.0], "EVP": [-905.0, 1072.9], "BASE": [-481.0, 1177.0], "FH": [-429.6, 1552.5], "FB": [-129.2, 1463.0], "CHD": [148.9, 1153.5], "ART": [131.9, 497.6], "BST": [322.4, 332.5], "EGV": [287.0, 420.5], "GAR": [-290.0, 385.0], "STP": [-811.4, -236.4], "SPK": [-978.4, 124.1], "GNP": [-1108.6, 405.5], "BPK": [-1010.0, 580.0], "DO": [-1212.5, 1147.2], "GP": [-340.0, 420.0], "R6b": [-100.0, 462.0], "R6c": [60.0, 650.0], "BARTS": [61.0, -852.0], "BUSO": [-99.0, -918.6], "BUS8": [-156.8, -1090.0], "OK1": [114.2, -956.9], "O10": [421.7, -956.5], "O12": [1039.7, -957.5], "O11": [730.7, -957.0], "WX": [-605.0, 40.0], "WC": [-495.0, 95.0], "WD": [-455.0, 95.0], "R5d": [231.0, 321.0]};
@@ -1558,6 +1560,7 @@ function markElevators(root,opt){
 }
 /* Map view (zoom/pan): the visible part of the map, in map units */
 // zoomed all the way out: BART and Oak St down to the Fieldhouse and the Football field
+const VB0N={x:-1520,y:-1130,w:2265,h:2980};
 const VB0=(()=>{ const x0=tsmInv(TSM.KX,-1520), x1=tsmInv(TSM.KX,745), y0=tsmInv(TSM.KY,-1130), y1=tsmInv(TSM.KY,1850); return {x:x0,y:y0,w:x1-x0,h:y1-y0}; })();
 // the map opens on the main campus: Fallon St to the channel, 7th St to 10th St
 const VHOME=(()=>{ const x0=tsmInv(TSM.KX,-650), x1=tsmInv(TSM.KX,460), y0=tsmInv(TSM.KY,-640), y1=tsmInv(TSM.KY,820); return {x:x0,y:y0,w:x1-x0,h:(x1-x0)*VB0.h/VB0.w}; })();
@@ -1726,7 +1729,7 @@ function clampV(){
   V.w=Math.max(VB0.w/ZMAX,Math.min(VB0.w,V.w)); V.h=V.w*VB0.h/VB0.w;
   V.x=Math.max(VB0.x,Math.min(VB0.x+VB0.w-V.w,V.x)); V.y=Math.max(VB0.y,Math.min(VB0.y+VB0.h-V.h,V.y));
 }
-function setVB(){ const svg=document.querySelector("#map svg"); if(svg) svg.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`); document.getElementById("map").classList.toggle("zoomed",V.w<VB0.w-1); }
+function setVB(){ const svg=document.querySelector("#map svg"); if(svg) svg.setAttribute("viewBox",tsmVB().join(" ")); /* the map is drawn to scale, so the view box is converted the same way as the drawing */ document.getElementById("map").classList.toggle("zoomed",V.w<VHOME.w-1); } /* at the opening view or wider, a finger on the map still scrolls the page; zoom in to drag the map */
 function redraw(){ setVB(); drawMap(...lastDraw); }
 function zoomAt(f,px,py){   // f>1 zooms in; (px,py) = point on screen, 0..1 across the map
   const nx=V.x+V.w*px, ny=V.y+V.h*py;
@@ -1750,10 +1753,10 @@ document.getElementById("zReset").addEventListener("click",()=>{ V={...VHOME}; r
   el.addEventListener("pointermove",e=>{
     const p=pts.get(e.pointerId); if(!p) return;
     const r=el.getBoundingClientRect();
-    if(pts.size===1 && V.w<VB0.w-1){
+    if(pts.size===1 && V.w<VHOME.w-1){
       const dx=e.clientX-p.x, dy=e.clientY-p.y;
       if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>6) moved=true;
-      if(moved){ V.x-=dx*V.w/r.width; V.y-=dy*V.h/r.height; clampV(); setVB(); later(); }
+      if(moved){ tsmPan(dx,dy,r); setVB(); later(); }
     }
     p.x=e.clientX; p.y=e.clientY;
     if(pts.size===2){
@@ -1761,7 +1764,7 @@ document.getElementById("zReset").addEventListener("click",()=>{ V={...VHOME}; r
       const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y);
       const mx=((a.x+b.x)/2-r.left)/r.width, my=((a.y+b.y)/2-r.top)/r.height;
       if(lastDist>0){ zoomAt(d/lastDist,mx,my); }
-      if(lastMid){ V.x-=(mx-lastMid[0])*V.w; V.y-=(my-lastMid[1])*V.h; clampV(); }
+      if(lastMid){ tsmPan((mx-lastMid[0])*r.width,(my-lastMid[1])*r.height,r); }
       lastDist=d; lastMid=[mx,my]; setVB(); later();
     }
   });
@@ -6936,7 +6939,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-30T18:13:32";
+const PAGE_VERSION="2026-12-30T18:33:30";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
