@@ -578,7 +578,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 30, 2026, 6:33 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 30, 2026, 6:43 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -6939,7 +6939,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-30T18:33:30";
+const PAGE_VERSION="2026-12-30T18:43:28";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -7735,6 +7735,30 @@ load(); if(document.readyState==="loading") document.addEventListener("DOMConten
   if(navigator.share){ $("mmShare").hidden=false; $("mmShare").addEventListener("click",()=>{ if(!load().length){ stat("No marks to share yet.",1); return; } navigator.share({title:"My map marks",text:text()}).catch(()=>{}); }); }
   try{ localStorage.removeItem("laney_mapfold"); }catch(e){}
   draw();
+})();
+</script>
+<script>
+/* Walking directions: after each distance in feet, add about how many steps that is (Joyce's suggestion, Dec 30, 2026).
+   Step lengths: shorter 2.0 ft, about average 2.3 ft (Joyce's own step, between the usual 2.2 ft for women and 2.5 ft for men), longer 2.6 ft.
+   Each person can pick theirs right under the directions; it's kept on their phone. Only inside directions, never in place descriptions. */
+(function(){
+  const OPTS={shorter:[2.0,"shorter steps"],avg:[2.3,"average steps"],longer:[2.6,"longer steps"]};
+  let pick="avg", picked=false; try{ const v=localStorage.getItem("laney_step"); if(OPTS[v]){ pick=v; picked=true; } }catch(e){}
+  const SEL='#result, #campDir, .walkcard, ol.secl, ol.hsteps';
+  const steps=f=>{ const n=f/OPTS[pick][0]; return n<20?Math.max(1,Math.round(n)):n<200?Math.round(n/5)*5:Math.round(n/10)*10; };
+  const RX=/\b(about|About|Walk about|walk about) ([0-9][0-9,]*) ft\b(?: \(about [0-9,]+ steps\))?/g;
+  const line=()=>`<div class="qd steppref" style="margin:8px 0 0">Step counts are based on ${picked?"your ":""}${OPTS[pick][1]}. <button type="button" class="chip" data-stepchg="1" aria-expanded="false">Change</button><span class="stepopts" hidden> `+Object.keys(OPTS).map(k=>`<button type="button" class="chip" data-step="${k}" aria-pressed="${k===pick}">${k==="avg"?"Average steps":k==="shorter"?"Shorter steps":"Longer steps"}</button>`).join(" ")+`</span></div>`;
+  function fix(root){ if(!root||!root.querySelectorAll) return; const boxes=root.matches&&root.matches(SEL)?[root]:[...root.querySelectorAll(SEL)]; if(!boxes.length&&root.closest&&root.closest(SEL)) boxes.push(root.closest(SEL));
+    for(const b of boxes){ const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT); const todo=[]; let n; while((n=w.nextNode())){ if(n.parentElement&&n.parentElement.closest('.steppref')) continue; RX.lastIndex=0; if(RX.test(n.nodeValue)) todo.push(n); } RX.lastIndex=0;
+      for(const t of todo){ const nv=t.nodeValue.replace(RX,(m,a,num)=>`${a} ${num} ft (about ${steps(+num.replace(/,/g,"")).toLocaleString()} steps)`); if(nv!==t.nodeValue) t.nodeValue=nv; }
+      if(todo.length){ const top=b.closest('#result, #campDir')||b; const ol=top.querySelector('ol'); if(ol && !top.querySelector('.steppref')) ol.insertAdjacentHTML('afterend',line()); } } }
+  function redoAll(){ document.querySelectorAll('.steppref').forEach(x=>x.remove()); fix(document.body); }
+  document.addEventListener("click",e=>{ const c=e.target.closest&&e.target.closest('[data-stepchg]'); if(c){ const o=c.parentElement.querySelector('.stepopts'); o.hidden=!o.hidden; c.setAttribute('aria-expanded',String(!o.hidden)); return; }
+    const s=e.target.closest&&e.target.closest('[data-step]'); if(s){ pick=s.dataset.step; picked=true; try{ localStorage.setItem("laney_step",pick); }catch(err){} redoAll(); const p=document.querySelector('.steppref [data-stepchg]'); if(p) p.focus(); } });
+  const q=new Set(); let sch=false;
+  const run=()=>{ sch=false; const list=[...q]; q.clear(); list.forEach(fix); };
+  new MutationObserver(ms=>{ for(const m of ms){ const el=m.target.nodeType===1?m.target:m.target.parentElement; if(!el||el.closest('.steppref')) continue; const c=el.closest(SEL); if(c) q.add(c); else if(el.querySelector&&el.querySelector(SEL)) q.add(el); } if(q.size&&!sch){ sch=true; requestAnimationFrame(run); } }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  if(document.readyState!=="loading") fix(document.body); else document.addEventListener("DOMContentLoaded",()=>fix(document.body));
 })();
 </script>
 </body>
