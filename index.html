@@ -578,7 +578,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 31, 2026, 6:59 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 31, 2026, 7:09 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1139,10 +1139,12 @@ let GD1=null, GD2=null, GD_TMP=null, GD_INNER=0;
 // the ramp toward the elevator (between the women's restroom and the men's restroom by the Math Lab, marks 51-56), the ramp toward the main quad
 // (between G-266's back door and the men's restroom across from G-241, marks 43-47), and the walkway toward the theater between G-275 and G-266 (marks 39-42).
 const GNET2={N:{A1:[24,27],A2:[92,27],A3:[92,96],A4:[24,96],C1:[28,14],T2:[101,30],NT:[17,91],RB:[131,119],RT:[131,101],NR:[113,96],RW:[113,80],H1:[92,60],H1b:[112,64],H2:[132,50],H3:[209,50],H4:[277,50],H4b:[300,50],H5:[305,50],
-  B1:[305,24],B2:[395,24],B3:[395,92],B4:[305,92],SP1:[358,92],SP2:[358,125],CQ:[300,125],RQ:[300,104],FW:[132,8],FM:[277,8],GE:[404,40]},
- E:[["A1","A2"],["A2","H1"],["H1","A3"],["A3","NR"],["A3","A4"],["A4","A1"],["A1","C1"],["A2","T2"],["A4","NT"],["RB","RT"],["RT","NR"],["H1b","H2"],["H1b","RW"],["RW","NR"],["H2","H3"],["H3","H4"],["H4","H4b"],["H4b","H5"],["H4b","RQ"],["RQ","CQ"],["CQ","SP2"],["SP2","SP1"],
+  B1:[305,24],B2:[395,24],B3:[395,92],B4:[305,92],SP1:[358,92],SP2:[358,125],CQ:[300,125],RQ:[300,104],FW:[132,8],FM:[277,8],GE:[404,40],OS:[203,119],OW:[170,100],OE:[236,100]},
+ E:[["A1","A2"],["A2","H1"],["H1","A3"],["A3","NR"],["A3","A4"],["A4","A1"],["A1","C1"],["A2","T2"],["A4","NT"],["RB","RT"],["RT","NR"],["OS","OW"],["OS","OE"],["OW","OE"],["H1b","H2"],["H1b","RW"],["RW","NR"],["H2","H3"],["H3","H4"],["H4","H4b"],["H4b","H5"],["H4b","RQ"],["RQ","CQ"],["CQ","SP2"],["SP2","SP1"],
    ["H5","B1"],["B1","B2"],["B2","GE"],["GE","B3"],["B3","SP1"],["SP1","B4"],["B4","H5"],["H2","FW"],["H4","FM"]],
- DOOR_ON:{G266:["CQ","SP2"],G233:["H2","H3"],G246:["H3","H4"],
+ DOOR_ON:{G266:["CQ","SP2"],
+  // Joyce, Dec 31: G-233 and G-246 open onto the open area, which opens onto the walkway
+  G233:["OW","OE"],G246:["OW","OE"],
   // Joyce's Dec 31 door drawing: the corner between G-207 and G-209, and the cut-out next to the MESA office
   G207:["A4","A1"],G208:["A1","C1"],G209:["A1","C1"],G203:["A4","NT"],G204:["A4","NT"],G205:["A4","NT"],G212:["A2","T2"],G213:["A2","T2"],G214:["A3","NR"],G201:["A3","A4"],G202:["A3","A4"],G206:["A4","A1"],G210:["A1","A2"],G211:["A2","T2"]}};
 // Plain walking words for the 7th St end of the G Building's 2nd floor (Joyce's Dec 31 drawing): turns from the top of the ramp, what you pass, which side the door is on
@@ -1192,7 +1194,7 @@ function gTempAdd(tr){ gTempRemove(); try{ if(!tr||tr.b!=="GCX") return; const R
   for(const [p,q] of GNET2.E){ if(p===best.p&&q===best.q){ addE(nk(p),dk); addE(dk,nk(q)); } else addE(nk(p),nk(q)); }
   // onto the campus-side walkway through the open area
   // onto the campus walkways: the walkway toward the theater, and the parking-lot end (stairs toward the parking lot and the elevator, marks 57-59)
-  for(const [x,y,kk] of [[358,140,"SP2"],[131,140,"RB"]]){ const w=G.attach(GD_O(x,y),70); if(w) addE(nk(kk),w); }
+  for(const [x,y,kk] of [[358,140,"SP2"],[131,140,"RB"],[203,140,"OS"]]){ const w=G.attach(GD_O(x,y),70); if(w) addE(nk(kk),w); }
   pos[dk]=G.N[dk]; PL[dk]={n:lab,g:"x",at:G.N[dk],c:GD_O(cx,cy)}; GD_TMP.pl.push(dk); GD_TMP.pos.push(dk);
   GD2=dk; }catch(e){ console.error(e); gTempRemove(); } }
 
@@ -1283,11 +1285,11 @@ function twoLevelSteps(tl,f,fUp,t,tUp){ const P=tl.path, V=tl.via, steps=[]; let
     const ii=seg.findIndex(k=>/^UG2/.test(k));
     if(ii>=0){ const sl=(A)=>{ let L=0; for(let i=1;i<A.length;i++){ const a=G.N[A[i-1]], b=G.N[A[i]]; L+=Math.hypot(b[0]-a[0],b[1]-a[1]); } return L; };
       const out=seg.slice(0,ii+1), inn=seg.slice(ii), sv=SCALE; SCALE=1;
-      if(out.length>1) steps.push({icon:steps.length?"→":"↑",text:`Walk along the upper walkway to ${/UG2SP2/.test(seg[ii])?"the G Building's 2nd floor by the walkway toward the theater, between G-266 and G-275":/UG2(NR|RB)/.test(seg[ii])?"the G Building, to the ramp next to the men's restroom by the Math Lab":"the G Building's 2nd floor at the parking lot end, by the elevator"}.`,d:`About ${ft(sl(out))} ft.`});
+      if(out.length>1) steps.push({icon:steps.length?"→":"↑",text:`Walk along the upper walkway to ${/UG2SP2/.test(seg[ii])?"the G Building's 2nd floor by the walkway toward the theater, between G-266 and G-275":/UG2OS/.test(seg[ii])?"the open area in the middle of the G Building's 2nd floor":/UG2(NR|RB)/.test(seg[ii])?"the G Building, to the ramp next to the men's restroom by the Math Lab":"the G Building's 2nd floor at the parking lot end, by the elevator"}.`,d:`About ${ft(sl(out))} ft.`});
       if(isLast&&inn.length>1){ const dk=inn[inn.length-1], pv=inn[inn.length-2], P=PL[dk]; const A=tsmW(G.N[pv]), B=tsmW(G.N[dk]), L=Math.hypot(B[0]-A[0],B[1]-A[1])||1; const sd=sideOf([(B[0]-A[0])/L,(B[1]-A[1])/L],B,tsmW(P.c));
         const part=k=>/^UG2(A|NR|ST|WE|H1$)/.test(k)?"around the open quad at the 7th St end":/^UG2(B|GE|SP1)/.test(k)?"around the open quad at the shuttle end":/^UG2H/.test(k)?"down the middle hallway":/^UG2RW/.test(k)?"along the ramp toward the elevator":/^UG2RQ/.test(k)?"along the ramp toward the main quad":/^UG2(SP2|CQ)/.test(k)?"along the walkway toward the theater":""; const seq=[]; inn.slice(0,-1).forEach(k=>{ const q=part(k); if(q&&seq[seq.length-1]!==q) seq.push(q); }); if(!seq.length) seq.push(part(inn[0])||"along the walkway");
         const how=seq.length>1?seq.slice(0,-1).join(", ")+(seq.length>2?",":"")+" and "+seq[seq.length-1]:seq[0];
-        const gw=gWestWalk(inn,P,sd); steps.push(gw?{icon:"→",text:gw,d:`About ${ft(sl(inn))} ft.`}:{icon:"→",text:`On the G Building's 2nd floor, walk ${how} to ${P.n}.`,d:`About ${ft(sl(inn))} ft. It's on your ${sd}.`}); SCALE=sv; GD_INNER=1; return; }
+        const gw=/UG2OS/.test(inn.join(" "))&&/G-?2(33|46)/.test(P.n||"")?`Walk into the open area. ${/233/.test(P.n)?"G-233's door is on your left, on the open area side.":"G-246's door is on your right, on the open area side."}`:gWestWalk(inn,P,sd); steps.push(gw?{icon:"→",text:gw,d:`About ${ft(sl(inn))} ft.`}:{icon:"→",text:`On the G Building's 2nd floor, walk ${how} to ${P.n}.`,d:`About ${ft(sl(inn))} ft. It's on your ${sd}.`}); SCALE=sv; GD_INNER=1; return; }
       SCALE=sv; if(!isLast) return; }
     let len=0; for(let i=1;i<seg.length;i++){ const a=G.N[seg[i-1]], b=G.N[seg[i]]; len+=Math.hypot(b[0]-a[0],b[1]-a[1]); }
     const sv=SCALE; SCALE=1; const fts=ft(len); SCALE=sv;
@@ -6984,7 +6986,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-31T18:59:41";
+const PAGE_VERSION="2026-12-31T19:09:21";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -7196,10 +7198,11 @@ function _update(){
   const floorNum=x=>{ if(!x) return null; if(/^lower/.test(x)) return 0; const n=parseInt(x); return isNaN(n)?null:n; };
   const fFloor = fr ? fr.floor : floorNum(fopt && fopt.dataset.floor);
   const tFloor = tr ? tr.floor : floorNum(floor);
-  const lvl=(b,n)=>n==null||n===0?0:Math.abs(n-(ENTRY_FLOOR[b]||1));
-  const floors=lvl(f,fFloor)+lvl(t,tFloor);
-  const stMin = floorTimeBy("stairs",lvl(f,fFloor))+floorTimeBy("stairs",lvl(t,tFloor));
-  const elMin = floorTimeBy("elevator",lvl(f,fFloor))+floorTimeBy("elevator",lvl(t,tFloor));
+  // a route along the upper walkway already arrives on the G or F Building's 2nd floor, so count only the stairs or elevator the route itself takes
+  const lvl=(b,n,up)=>n==null||n===0?0:Math.abs(n-(up?2:(ENTRY_FLOOR[b]||1)));
+  const flA=lvl(f,fFloor,tl&&fUp&&UP_BLD[f]), flB=lvl(t,tFloor,tl&&tUp&&UP_BLD[t]), flV=tl?tl.via.filter(Boolean).length:0, floors=flA+flB+flV;
+  const stMin = floorTimeBy("stairs",flA)+floorTimeBy("stairs",flB)+floorTimeBy("stairs",flV);
+  const elMin = floorTimeBy("elevator",flA)+floorTimeBy("elevator",flB)+floorTimeBy("elevator",flV);
   const floorMin = lift==="elevator" ? elMin : stMin;
   const inside = (tr||office) ? P().room : 0;           // finding the room once inside
   const outside = (fr||foffice) ? P().room : 0;         // getting from the room out of the starting building
