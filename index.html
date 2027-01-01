@@ -183,7 +183,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   .mapwrap{position:relative}
   .mapbox{position:relative;border-radius:10px;overflow:hidden}
   #map{touch-action:pan-y}
-  #map.zoomed{touch-action:pan-y}   /* one finger always scrolls the page; two fingers zoom and move the map (Joyce, Jan 1: scrolling got stuck) */
+  #map.zoomed{touch-action:none}   /* one finger always scrolls the page; two fingers zoom and move the map (Joyce, Jan 1: scrolling got stuck) */
   .zoomctl{position:static;display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
   .zoomctl button{min-width:40px;height:40px;padding:0 8px;border-radius:10px;border:1px solid #cfc8b8;background:rgba(255,255,255,.92);font-size:22px;font-weight:700;color:#1d2b25;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);font-family:inherit;line-height:1}
   .zoomctl .zr{font-size:13px}
@@ -586,7 +586,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 1, 2027, 3:13 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 3:35 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -691,7 +691,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
     <div class="uplegend" id="upLegend" hidden><span class="lg"><i style="border-top:4px dashed #e8711a"></i>Upper level, one floor up</span><span class="lg"><i style="border-top:5px solid #1f9d55"></i>Ramp between levels</span><br>From Joyce's walk-through and Laney's ADA Pathways map (2026). Construction can change paths, so follow posted signs.</div>
     <div class="maphint" id="mapHint" aria-live="polite"></div>
     <details class="dyk" id="laneyDir" style="margin-top:8px"><summary>What's in each building</summary><div id="laneyDirBody"></div></details>
-    <div class="hint">Tap a building to choose where you are, where you want to go, or both. Pinch or use + and − to zoom the map. To move around, drag with two fingers, or one finger sideways. One finger up and down scrolls the page. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
+    <div class="hint">Tap a building to choose where you are, where you want to go, or both. Pinch or use + and − to zoom the map. Once it's zoomed in, drag with one finger to move around. To scroll the page, touch above or below the map, or tap Reset to zoom back out. Like Laney's official map, Fallon St is at the top and the Lake Channel at the bottom.</div>
   </div>
 
   <template id="appsTpl"><div class="appsbox">
@@ -1833,26 +1833,30 @@ document.getElementById("zIn").addEventListener("click",()=>{ const [px,py]=focu
 document.getElementById("zOut").addEventListener("click",()=>{ zoomAt(1/1.6,.5,.5); redraw(); });
 document.getElementById("zReset").addEventListener("click",()=>{ V={...VHOME}; redraw(); });
 (function(){
-  const el=document.getElementById("map"); const pts=new Map(); let moved=false, lastDist=0, lastMid=null, redrawT=null;
+  const el=document.getElementById("map"); const pts=new Map(); let moved=false, lastDist=0, lastMid=null, redrawT=null, d0=0, mid0=null, mode2="";
   const rel=e=>{ const r=el.getBoundingClientRect(); return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]; };
   const later=()=>{ clearTimeout(redrawT); redrawT=setTimeout(redraw,120); };
   let vbQ=false; const vbSoon=()=>{ if(vbQ) return; vbQ=true; requestAnimationFrame(()=>{ vbQ=false; setVB(); }); };   // one view update per screen refresh; moving the map needs no redraw
-  el.addEventListener("pointerdown",e=>{ pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY}); if(pts.size===1) moved=false; if(pts.size===2){ const [a,b]=[...pts.values()]; lastDist=Math.hypot(a.x-b.x,a.y-b.y); lastMid=null; } });
+  el.addEventListener("pointerdown",e=>{ pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY}); if(pts.size===1) moved=false; if(pts.size===2){ const [a,b]=[...pts.values()]; lastDist=Math.hypot(a.x-b.x,a.y-b.y); lastMid=null; d0=lastDist; mid0=[(a.x+b.x)/2,(a.y+b.y)/2]; mode2=""; } });
   el.addEventListener("pointermove",e=>{
     const p=pts.get(e.pointerId); if(!p) return;
     const r=el.getBoundingClientRect();
     if(pts.size===1){
       // zoomed in: drag any way. At the opening view: sideways drags move the map, up-and-down swipes scroll the page.
       const dx=e.clientX-p.x, tx=e.clientX-p.sx, ty=e.clientY-p.sy;
-      if(Math.hypot(tx,ty)>6 && Math.abs(tx)>Math.abs(ty)) moved=true;   // one finger: sideways moves the map, up and down scrolls the page
-      if(moved){ tsmPan(dx,0,r); vbSoon(); }
+      const zm=el.classList.contains("zoomed"), dy=e.clientY-p.y;
+      if(Math.hypot(tx,ty)>6 && (zm||Math.abs(tx)>Math.abs(ty))) moved=true;   // zoomed in: one finger moves the map any way (Joyce, Jan 1, 2027). Opening view: sideways moves the map, up and down scrolls the page
+      if(moved){ tsmPan(dx,zm?dy:0,r); vbSoon(); }
     }
     p.x=e.clientX; p.y=e.clientY;
     if(pts.size===2){
       moved=true;
       const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y);
       const mx=((a.x+b.x)/2-r.left)/r.width, my=((a.y+b.y)/2-r.top)/r.height;
-      if(lastDist>0){ zoomAt(d/lastDist,mx,my); }
+      // Decide once per gesture: fingers spreading or pinching = zoom; fingers moving together = move the map without zooming (Joyce, Jan 1, 2027)
+      const pinch=d0>0?Math.abs(d-d0)/d0:0, slide=mid0?Math.hypot((a.x+b.x)/2-mid0[0],(a.y+b.y)/2-mid0[1]):0;
+      if(mode2!=="zoom"){ if(pinch>0.18) mode2="zoom"; else if(!mode2&&slide>12) mode2="pan"; }
+      if(mode2==="zoom"&&lastDist>0){ zoomAt(d/lastDist,mx,my); }
       if(lastMid){ tsmPan((mx-lastMid[0])*r.width,(my-lastMid[1])*r.height,r); }
       lastDist=d; lastMid=[mx,my]; setVB(); later();
     }
@@ -6559,7 +6563,7 @@ GEMS.push(...[["First Presbyterian Church of Oakland started in 1853, first meet
 ["During World War II, the Buddhist Church of Oakland's members were sent to incarceration camps, and the temple stored their belongings. In 1950 the Nimitz Freeway forced it to move: the building was cut in two and moved about three blocks north.", 0, "Buddhist Church of Oakland", "", "off"],
 ["Temple Sinai's building at 28th and Webster, dedicated in 1914, is the oldest synagogue building in Oakland. Its congregation started in 1875.", 0, "Temple Sinai", "", "off"], ["Chinatown's Episcopal Church of Our Saviour began as the True Sunshine Episcopal Mission. Since a 2023 fire damaged its building, it has been worshiping in San Leandro.", 0, "Episcopal Church of Our Saviour", "", "faith", "Christian"], ["Highland Hospital, Alameda County's public hospital, has the busiest emergency room in the county. In 2022 it was renamed for Wilma Chan, a county supervisor who pushed for its renovation and for health care everyone can get.", 0, "Highland Hospital (county hospital and emergency room)", "", "off"], ["Alameda Hospital is part of the county's public health system, Alameda Health System, along with Highland Hospital in Oakland.", 0, "Alameda Hospital (emergency room) || Highland Hospital (county hospital and emergency room)", "", "coa"], ["Alta Bates, run by Sutter Health, has Berkeley's only emergency room.", 0, "Alta Bates hospital emergency room (Berkeley)", "", "bcc"], ["Kaiser's regular doctor visits are mainly for Kaiser members, but like almost every U.S. emergency room, its emergency room must treat an emergency whether or not you're a member or can pay.", 0, "Kaiser Permanente Oakland Medical Center (emergency room)", "", "off"]]);   // Dec 25, 2026: faith places and hospitals
 GEMS.push(...[["Tap “🔎 Search the app” in the green banner to search every section at once: directions, offices, food, places, events, degrees and people.", 1, "", "", "app"], ["Search for a faith or place of worship and you'll see it, even if faith places are turned off in ⚙️ Your settings.", 1, "bk:places", "", "app"], ["When you search Events, upcoming events come first, soonest at the top, then past events.", 1, "bk:events", "", "app"], ["If a Places search also matches places to eat, you'll see a link that takes you to them in Food & water, and Food links back to Places the same way.", 1, "bk:places", "", "app"], ["On your phone, the ▼ above My places hides your saved places and notes, and ▶ shows them again.", 1, "", "", "app"]]);   // This app: features added Dec 25, 2026
-GEMS.push(...[["Type a room number in “🔎 What's in this room?” to see every class that meets there this spring, with days, times and professors, at all four colleges.", 1, "bk:room", "", "app"], ["Don't know your classroom? Type the class name, number or professor in “Classes & programs” and look it up at one college or all four at once. The colleges update their schedules twice a day.", 1, "bk:classes", "", "app"], ["You can zoom the campus map in close: pinch, or use + and −. Drag with two fingers to move around.", 1, "", "", "app"]]);   // This app: features added Jan 1, 2027
+GEMS.push(...[["Type a room number in “🔎 What's in this room?” to see every class that meets there this spring, with days, times and professors, at all four colleges.", 1, "bk:room", "", "app"], ["Don't know your classroom? Type the class name, number or professor in “Classes & programs” and look it up at one college or all four at once. The colleges update their schedules twice a day.", 1, "bk:classes", "", "app"], ["You can zoom the campus map in close: pinch, or use + and −. Once it's zoomed in, drag with one finger to move around.", 1, "", "", "app"]]);   // This app: features added Jan 1, 2027
 GEMS.push(...[["UC Berkeley's campus starts about 3 blocks east of Berkeley City College. Under Berkeley City College's directions, “Walk to places at UC Berkeley” gives you the way there, step by step.", 1, "", "", "bcc"], ["South Hall, from 1873, is UC Berkeley's oldest building.", 0, "South Hall || UC Berkeley", "", "bcc"], ["In Room 307 of UC Berkeley's Gilman Hall, chemist Glenn T. Seaborg and his team first identified plutonium. The room is a National Historic Landmark.", 0, "Room 307, Gilman Hall || UC Berkeley", "", "bcc"], ["Founders' Rock, on the UC Berkeley campus, is where the College of California was dedicated in 1860. That college became the University of California.", 0, "Founders' Rock || UC Berkeley", "", "bcc"], ["The Free Speech Movement protests of 1964 happened on UC Berkeley's Sproul Plaza, about a 15 minute walk from Berkeley City College.", 0, "https://en.wikipedia.org/wiki/Free_Speech_Movement|Free Speech Movement (Wikipedia) || UC Berkeley || Free Speech Movement", "", "bcc"], ["Julia Morgan Hall, a 1911 building by architect Julia Morgan, was moved in 2014 from the main UC Berkeley campus up to the UC Botanical Garden.", 0, "Julia Morgan Hall (Girton Hall) || UC Berkeley || UC Botanical Garden", "", "bcc"], ["The whole UC Berkeley campus is California Historical Landmark #946.", 0, "UC Berkeley", "", "bcc"], ["UC Berkeley's Hearst Memorial Gymnasium, from 1927, was designed by Bernard Maybeck and Julia Morgan.", 0, "Phoebe Apperson Hearst Memorial Gymnasium for Women || UC Berkeley", "", "bcc"]]); // UC Berkeley gems, shown with Berkeley City College (Dec 22, 2026)
 const FAITH_GEM_TR=()=>[...new Set(GEMS.filter(g=>g[4]==="faith").map(g=>g[5]))].sort();
 let NB_POS=null, NB_POSN=-1; const nbPos=x=>{ if(!NB_POS||NB_POSN!==NEARBY.length){ NB_POS=new Map(); NEARBY.forEach((y,i)=>{ if(!NB_POS.has(y)) NB_POS.set(y,i); }); NB_POSN=NEARBY.length; } const v=NB_POS.get(x); return v===undefined?-1:v; };
@@ -7140,7 +7144,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-01T15:13:46";
+const PAGE_VERSION="2027-01-01T15:35:37";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
