@@ -578,7 +578,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 1, 2027, 2:27 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 2:37 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -5588,8 +5588,8 @@ function rmclHtml(c,keys,labels){ const esc=t=>String(t).replace(/&/g,"&amp;").r
   const rows=[]; keys.forEach((k,i)=>{ ((RMCL[c]||{})[k]||[]).forEach(r=>rows.push([r,labels&&labels[i]])); });
   const cn={laney:"Laney",bcc:"Berkeley",coa:"Alameda",mer:"Merritt"}[c];
   if(!rows.length) return `<span class="qm"><b class="flab">Classes here this spring:</b> None listed in the Spring 2027 class schedule (checked ${RMCL_AS_OF}).</span>`;
-  const li=rows.map(([r,lab])=>`<br>• <b>${esc(r[0]||"Days not listed")}${r[1]?" · "+esc(r[1]):""}</b> · ${esc(r[2])} (${esc(r[3])})${r[4]?" · "+esc(r[4]):" · Instructor not listed yet"}${r[5]?" · "+esc(r[5])+" only":""}${lab?" · "+esc(lab):""} · class #${esc(r[6])}`).join("");
-  const note=`<br>From the Spring 2027 class schedule (checked ${RMCL_AS_OF}). Rooms can change, so <a href="${clUrl(cn,"")}" target="_blank" rel="noopener">check the live schedule</a> before you go. You can search it by class number.`;
+  const li=rows.map(([r,lab])=>`<br>• <b>${esc(r[0]||"Days not listed")}${r[1]?" · "+esc(r[1]):""}</b> · ${esc(r[2])} (${esc(r[3])})${r[4]?" · "+esc(r[4]):" · Instructor not listed yet"}${r[5]?" · "+esc(r[5])+" only":""}${lab?" · "+esc(lab):""} · <a href="${clUrl(cn,r[6])}" target="_blank" rel="noopener">class #${esc(r[6])}: see its room today</a>`).join("");
+  const note=`<br>From the Spring 2027 class schedule (checked ${RMCL_AS_OF}). Rooms can change. Tap a class number to see that class on the college's live schedule, which is updated twice a day.`;
   return rows.length<=8?`<span class="qm"><b class="flab">Classes here this spring:</b>${li}${note}</span>`
     :`<details class="qm" style="margin-top:4px"><summary><b class="flab">Classes here this spring:</b> ${rows.length} classes. Tap to see them.</summary>${li.replace(/^<br>/,"")}${note}</details>`; }
 function roomLookupHtml(q){ if(!q.trim()) return ""; if((rlC||fromC)!=="laney") return roomLookupOther(q,rlC||fromC); const r=parseRoom(q);
@@ -7074,7 +7074,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-01T14:27:47";
+const PAGE_VERSION="2027-01-01T14:37:22";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
