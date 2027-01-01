@@ -586,7 +586,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 1, 2027, 2:59 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 3:05 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -652,7 +652,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
       <div class="roomnote" id="toNote"></div>
       <details class="classfind" style="margin:8px 0 2px"><summary style="cursor:pointer;font-weight:700">Don't know your classroom? Look it up</summary>
         <div style="margin-top:6px"><select id="classCol" aria-label="College" style="width:100%"><option value="All">All four colleges at once</option><option value="Laney">Laney College</option><option value="Alameda">College of Alameda</option><option value="Berkeley">Berkeley City College</option><option value="Merritt">Merritt College</option></select></div>
-        <div style="margin-top:6px"><input id="classQ" class="q" type="search" placeholder="Class name, class number or professor" autocomplete="off" aria-label="Class name, class number or professor" style="width:100%"></div>
+        <div style="margin-top:6px"><input id="classQ" class="q" type="search" placeholder="Class name, class number or professor" autocomplete="off" aria-label="Class name, class number or professor" style="width:100%"></div><div id="classRes" aria-live="polite"></div>
         <div class="btns" style="margin-top:6px"><a class="btn" id="classGo" href="https://laney.edu/class-scheduling" target="_blank" rel="noopener" >Look it up on Laney's class schedule</a></div>
         <p class="qhint" style="margin:6px 0 0">Opens the Spring 2027 class schedule for the college you pick, with your search filled in. Each class shows its room and professor, and the schedule is updated twice a day, so room changes show up there. For a Laney room, come back and type it above, like E-211. The classes are further down the page, below the notes. Many classes have new names and numbers this year (California's new common course numbers), so if nothing shows up, try the subject, like Math, or a shorter word.</p>
       </details>
@@ -1882,6 +1882,27 @@ function clUpd2(){ const q=document.getElementById("clQ2"); document.querySelect
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="clQ2") clUpd2(); });
 document.addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest("a[data-clgo]")) clUpd2(); },true);
 document.addEventListener("keydown",e=>{ if(e.target&&e.target.id==="clQ2"&&e.key==="Enter"){ e.preventDefault(); clUpd2(); const a=document.querySelector("a[data-clgo]"); if(a) a.click(); } });
+/* ---------- Search the app's own copy of the Spring 2027 schedule: partial words work (Joyce, Jan 1, 2027) ---------- */
+let CLIDX=null;
+function clIdx(){ if(CLIDX) return CLIDX; CLIDX=[]; for(const c in RMCL) for(const k in RMCL[c]) RMCL[c][k].forEach(r=>CLIDX.push({c,k,r,t:(r[2]+" "+r[3]+" "+r[4]+" "+r[6]).toLowerCase()})); return CLIDX; }
+function clRoomName(c,k){ if(c==="laney"){ const r=parseRoom(k); return r&&!r.bad?"Room "+r.label.replace(/^([A-Z]+)(\d)/,"$1-$2"):"Room "+k; }
+  if(c==="bcc") return /^W/.test(k)?"BCC West, Room "+k.slice(1):"Room "+k;
+  if(/^ATL/.test(k)) return "Atlantic, Room "+k.slice(3);
+  return "Room "+k.replace(/^([A-Z]+)(\d)/,"$1-$2"); }
+function clLocalHtml(q,camps){ q=(q||"").trim().toLowerCase(); if(q.length<2) return "";
+  const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const words=q.split(/\s+/).filter(Boolean);
+  const hits=clIdx().filter(x=>camps.includes(x.c)&&words.every(w=>x.t.split(/[\s():,\-]+/).some(p=>p.startsWith(w))));
+  const CNM={laney:"Laney",bcc:"Berkeley",coa:"Alameda",mer:"Merritt"};
+  if(!hits.length) return `<p class="qhint" style="margin:6px 0">No in-person classes in this app's list match “${esc(q)}”. Online classes aren't in this list, so try the buttons below too.</p>`;
+  const show=hits.slice(0,25);
+  return `<div class="qm" style="margin:6px 0"><b>${hits.length} in-person class${hits.length===1?"":"es"} match${hits.length===1?"es":""}</b>${hits.length>25?" (showing the first 25; add a word to narrow it down)":""}:${show.map(({c,k,r})=>`<br>• ${camps.length>1?(XC_ICON[c]||"")+" ":""}<b>${esc(r[2])}</b> (${esc(r[3])}) · ${esc(r[0]||"Days not listed")}${r[1]?" "+esc(r[1]):""} · <a href="#" data-rmsheet="${c}|${esc(k)}">${esc(clRoomName(c,k))}</a> · ${r[4]?esc(r[4]):"Instructor not listed yet"}${r[5]?" · "+esc(r[5])+" only":""} · <a href="${clUrl(CNM[c],r[6])}" target="_blank" rel="noopener">class #${esc(r[6])}: see it live</a>`).join("")}<br><i>Last updated: ${RMCL_AS_OF}. Tap a room for its card and directions.</i></div>`; }
+function clLocalUpd(){ const q2=document.getElementById("clQ2"), o2=document.getElementById("clRes2");
+  if(q2&&o2){ let cs=["laney","bcc","coa","mer"]; try{ cs=campusList(); }catch(e){} o2.innerHTML=clLocalHtml(q2.value,cs); }
+  const q1=document.getElementById("classQ"), o1=document.getElementById("classRes"), col=document.getElementById("classCol");
+  if(q1&&o1){ const v=col?col.value:"All", m={Laney:"laney",Berkeley:"bcc",Alameda:"coa",Merritt:"mer"}; o1.innerHTML=clLocalHtml(q1.value,v==="All"||!m[v]?["laney","bcc","coa","mer"]:[m[v]]); } }
+document.addEventListener("input",e=>{ if(e.target&&(e.target.id==="clQ2"||e.target.id==="classQ")) clLocalUpd(); });
+document.addEventListener("change",e=>{ if(e.target&&e.target.id==="classCol") clLocalUpd(); });
 /* ---------- Tap any room number anywhere in the app: what's there, classes, directions (Joyce, Jan 1, 2027) ---------- */
 function roomSheet(c,q){ const old=document.getElementById("rmsheet"); if(old) old.remove();
   const keep=rlC; rlC=c; let body=""; try{ body=roomLookupHtml(q); }catch(e){ body=""; } rlC=keep;
@@ -5491,7 +5512,7 @@ function renderClasses(){ const cs=campusList(), lan=cs.includes("laney");
     return `${cs.length>1?`<p class="evsemhead">${ic} ${CAMPUS[c].full}</p>`:""}<div class="qitem"><div class="qi">${L.map(r=>clRow(ic,r)).join("")}</div></div>`; }).join("");
   const degBtn=`<div class="btns" style="margin:6px 0 10px"><button type="button" class="btn ghost" data-degopen="1">🎓 Compare degrees & certificates at all four colleges</button></div>`;
   const CN={laney:"Laney",coa:"Alameda",bcc:"Berkeley",mer:"Merritt"};
-  const look=`<div class="qitem"><div class="qi"><span class="qm"><b>Find a class's room and professor</b></span><input id="clQ2" class="q" type="search" placeholder="Class name, class number or professor" autocomplete="off" aria-label="Class name, class number or professor" style="width:100%;margin:6px 0"><a class="btn" style="margin:4px 0" target="_blank" rel="noopener" data-clgo="All" href="${clUrl("All","")}">🔎 Look it up at all four colleges at once</a>${cs.map(c=>`<a class="btn" style="margin:4px 0" target="_blank" rel="noopener" data-clgo="${CN[c]}" href="${clUrl(CN[c],"")}">${CAMP_IC[c]||"🏫"} Look it up at ${CAMPUS[c].full}</a>`).join("")}<span class="qm" style="margin-top:6px">Opens the college's Spring 2027 class schedule with your search filled in. It shows each class's room and professor, and it's updated twice a day, so room changes show up there. The classes are further down the page, below the notes. Many classes have new names and numbers this year (California's new common course numbers), so if nothing shows up, try the subject, like Math, or a shorter word.</span></div></div>`;
+  const look=`<div class="qitem"><div class="qi"><span class="qm"><b>Find a class's room and professor</b></span><input id="clQ2" class="q" type="search" placeholder="Class name, class number or professor" autocomplete="off" aria-label="Class name, class number or professor" style="width:100%;margin:6px 0"><div id="clRes2" aria-live="polite"></div><a class="btn" style="margin:4px 0" target="_blank" rel="noopener" data-clgo="All" href="${clUrl("All","")}">🔎 Look it up at all four colleges at once</a>${cs.map(c=>`<a class="btn" style="margin:4px 0" target="_blank" rel="noopener" data-clgo="${CN[c]}" href="${clUrl(CN[c],"")}">${CAMP_IC[c]||"🏫"} Look it up at ${CAMPUS[c].full}</a>`).join("")}<span class="qm" style="margin-top:6px">Opens the college's Spring 2027 class schedule with your search filled in. It shows each class's room and professor, and it's updated twice a day, so room changes show up there. The classes are further down the page, below the notes. Many classes have new names and numbers this year (California's new common course numbers), so if nothing shows up, try the subject, like Math, or a shorter word.</span></div></div>`;
   return head+degBtn+look+`<p class="qhint">Classes change every semester, so these go straight to each college's own pages. You can take classes at any of the four Peralta colleges.</p>${secs}
   <p class="evsemhead">🏛️ All four colleges (Peralta district)</p><div class="qitem"><div class="qi">${CLASS_DISTRICT.map(r=>clRow("🏛️",r)).join("")}</div></div>
   <div class="qitem"><div class="qi"><span class="qm">Looking for an instructor? <a href="#" data-bk-go="people">Find a person</a>.</span>${lan?`<span class="qm">Not sure which classes to take? <a href="#" data-ofcard="Counseling">Counseling</a> can help you make a plan. New to Laney? Start at the <a href="#" data-ofcard="Laney Welcome Center & Photo ID">Welcome Center</a>.</span>`:`<span class="qm">Not sure which classes to take? Each college's Counseling office can help. See <a href="#" data-bk-go="offices">Offices & buildings</a>.</span>`}<span class="lgap"></span>${reportLink(campNm()+" directions: problem with Classes & programs","What's wrong (for example, a broken link):\n\n")}</div></div>`; }
@@ -7109,7 +7130,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-01T14:59:27";
+const PAGE_VERSION="2027-01-01T15:05:35";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
