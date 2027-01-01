@@ -578,7 +578,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 31, 2026, 10:25 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 9:44 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1793,7 +1793,7 @@ function drawMap(route, from, to){
 }
 
 /* ---------- Map zoom: pinch, drag, buttons (zooms only the map) ---------- */
-const ZMAX=4;
+const ZMAX=16;
 function clampV(){
   V.w=Math.max(VB0.w/ZMAX,Math.min(VB0.w,V.w)); V.h=V.w*VB0.h/VB0.w;
   V.x=Math.max(VB0.x,Math.min(VB0.x+VB0.w-V.w,V.x)); V.y=Math.max(VB0.y,Math.min(VB0.y+VB0.h-V.h,V.y));
@@ -7033,7 +7033,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-31T22:25:35";
+const PAGE_VERSION="2027-01-01T09:44:23";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -7172,6 +7172,7 @@ function _update(){
     const sp = curSpot && curSpot.x.id===t && ((curSpot.x.r||"")===(tr?tr.label:"")) ? curSpot : null;
     if(!sp) curSpot=null;
     if(sp && tr) msg=`This one is in the same building, ${nameOf(t)}.`+(nearSpotText(t,tr)?(tr.floor>0?` Go to the ${ord(tr.floor)} floor. `:" ")+nearSpotText(t,tr):(tr.floor>0?` Go to the ${ord(tr.floor)} floor and look for room ${tr.label}.`:` Look for room ${tr.label}.`));
+    if(t==="GCX" && tr && tr.floor===2 && !UPPER){ try{ document.getElementById("upBtn").click(); }catch(e){} }   // a G room upstairs: show the 2nd floor on the map
     res.innerHTML=`<div class="empty" style="color:var(--ink)">${msg}</div>`+dykHtml(opt,t,tr)+(sp?`<div class="arrrep"><div class="qd">Is it open?</div>
       <button type="button" class="btn" data-sp="open">Yes, it's open</button> <button type="button" class="btn" data-sp="wrong">Open, but something's wrong</button> <button type="button" class="btn" data-sp="closed">It's closed too</button>
       <div class="nextopen" id="nextOpen" hidden></div>${sp.kind==="rest"?issuesHtml()+`<div id="spSendWrap" hidden><textarea id="spNote" class="sin" rows="2" placeholder="Add a note (optional)"></textarea><div class="btns"><a class="btn" id="spSend" href="#">Send to Joyce</a></div></div>`:""}</div>`:"");
@@ -7316,6 +7317,7 @@ function _update(){
   try{ const hr=gHiRoom(); if(hr && res && ((GFLOOR.R.some(x=>gIsRoom(x[0],hr)))||(GFLOOR1.R.some(x=>gIsRoom(x[0],hr))))){ const fl2=/^G2/.test(hr);
       const bx=document.createElement("div"); bx.style.margin="8px 0"; bx.innerHTML=`<button type="button" class="btn ghost" id="gRoomBtn">Show room ${hr.replace(/^G/,"G-")} on the ${fl2?"2nd floor":"ground floor"} map</button>`;
       const ol=res.querySelector("ol"); if(ol) ol.after(bx); else res.appendChild(bx);
+      if(fl2 && !UPPER) document.getElementById("upBtn").click();   // a trip to a 2nd-floor G room shows the 2nd floor on the map
       bx.querySelector("#gRoomBtn").addEventListener("click",()=>{ if(UPPER!==fl2) document.getElementById("upBtn").click(); { const hw=230, hh=hw*(2380/1810), cx=-158, cy=-385, x0=tsmInv(TSM.KX,cx-hw), x1=tsmInv(TSM.KX,cx+hw), y0=tsmInv(TSM.KY,cy-hh), y1=tsmInv(TSM.KY,cy+hh); V={x:x0,y:y0,w:x1-x0,h:y1-y0}; } drawMap(...lastDraw); const m=document.getElementById("map"); if(m) m.scrollIntoView({behavior:"smooth",block:"center"}); });
     } }catch(e){ console.error(e); }
   try{ if(r && r.path.length>1){ const nm=k=>{ try{ return (PL[k]?nameOf(k):J[k][2]).replace(/ \(it may be fenced.*?\)/,""); }catch(e){ return k; } };
