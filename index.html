@@ -578,7 +578,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 1, 2027, 1:30 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 1:40 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -642,6 +642,11 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
       <div class="roompick"><select id="toLetter" aria-label="Room: building letter"></select><select id="toRoomSel" aria-label="Room number" disabled><option value="">Room #</option></select></div>
         <input class="room" id="toRoom" hidden placeholder="Room not listed? Type it, e.g. B203" autocomplete="off" autocapitalize="characters">
       <div class="roomnote" id="toNote"></div>
+      <details class="classfind" style="margin:8px 0 2px"><summary style="cursor:pointer;font-weight:700">Don't know your classroom? Look it up</summary>
+        <div style="margin-top:6px"><input id="classQ" class="q" type="search" placeholder="Class name, class number or professor" autocomplete="off" aria-label="Class name, class number or professor" style="width:100%"></div>
+        <div class="btns" style="margin-top:6px"><button type="button" class="btn" id="classGo">Look it up on Laney's class schedule</button></div>
+        <p class="qhint" style="margin:6px 0 0">Opens Laney's Spring 2027 class schedule with your search filled in. Each class shows its room and professor, and Laney updates it twice a day, so room changes show up there. Then come back and type the room above, like E-211.</p>
+      </details>
       <span class="missing">Can't find what you need, or something has moved? <a href="#feedback" onclick="document.getElementById('feedback').scrollIntoView({behavior:'smooth'});return false;">Tell Joyce</a></span>
     </div>
   </div>
@@ -1853,6 +1858,13 @@ document.getElementById("zReset").addEventListener("click",()=>{ V={...VHOME}; r
   el.addEventListener("wheel",e=>{ if(!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const [px,py]=rel(e); zoomAt(e.deltaY<0?1.15:1/1.15,px,py); setVB(); later(); },{passive:false});
 })();
 
+
+/* ---------- Find a class's room and professor on Laney's live schedule (Joyce, Jan 1, 2027) ---------- */
+(function(){ const q=document.getElementById("classQ"), go=document.getElementById("classGo"); if(!q||!go) return;
+  const TERM="2027 Spring";   // change each semester
+  const open=()=>{ const v=q.value.trim(); const u="https://laney.edu/class-scheduling?campus=Laney&strm_descr="+encodeURIComponent(encodeURIComponent(TERM))+(v?"&search="+encodeURIComponent(v):""); window.open(u,"_blank","noopener"); };
+  go.addEventListener("click",open); q.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); open(); } });
+})();
 /* ---------- UI ---------- */
 const fromSel=document.getElementById("from"), toSel=document.getElementById("to");
 const groupsDef=[["b","Buildings"],["q","Outdoor spots"],["o","Fields & across the channel"],["t","Parking & transit"],["e","Elevators"]];
@@ -7038,7 +7050,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-01T13:30:23";
+const PAGE_VERSION="2027-01-01T13:40:00";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
