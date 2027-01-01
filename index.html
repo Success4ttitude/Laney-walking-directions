@@ -578,7 +578,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 1, 2027, 1:47 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 2:00 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -646,7 +646,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
         <div style="margin-top:6px"><select id="classCol" aria-label="College" style="width:100%"><option value="Laney">Laney College</option><option value="Alameda">College of Alameda</option><option value="Berkeley">Berkeley City College</option><option value="Merritt">Merritt College</option></select></div>
         <div style="margin-top:6px"><input id="classQ" class="q" type="search" placeholder="Class name, class number or professor" autocomplete="off" aria-label="Class name, class number or professor" style="width:100%"></div>
         <div class="btns" style="margin-top:6px"><button type="button" class="btn" id="classGo">Look it up on Laney's class schedule</button></div>
-        <p class="qhint" style="margin:6px 0 0">Opens the Spring 2027 class schedule for the college you pick, with your search filled in. Each class shows its room and professor, and the schedule is updated twice a day, so room changes show up there. For a Laney room, come back and type it above, like E-211.</p>
+        <p class="qhint" style="margin:6px 0 0">Opens the Spring 2027 class schedule for the college you pick, with your search filled in. Each class shows its room and professor, and the schedule is updated twice a day, so room changes show up there. For a Laney room, come back and type it above, like E-211. The classes are further down the page, below the notes. Many classes have new names and numbers this year (California's new common course numbers), so if nothing shows up, try the subject, like Math, or a shorter word.</p>
       </details>
       <span class="missing">Can't find what you need, or something has moved? <a href="#feedback" onclick="document.getElementById('feedback').scrollIntoView({behavior:'smooth'});return false;">Tell Joyce</a></span>
     </div>
@@ -1864,11 +1864,12 @@ document.getElementById("zReset").addEventListener("click",()=>{ V={...VHOME}; r
 (function(){ const q=document.getElementById("classQ"), go=document.getElementById("classGo"); if(!q||!go) return;
   const TERM="2027 Spring";   // change each semester
   const col=document.getElementById("classCol"); try{ col.value={laney:"Laney",coa:"Alameda",bcc:"Berkeley",mer:"Merritt"}[campusSel]||"Laney"; }catch(e){}
-  const open=()=>{ const v=q.value.trim(); const u="https://laney.edu/class-scheduling?campus="+encodeURIComponent(col.value||"Laney")+"&strm_descr="+encodeURIComponent(encodeURIComponent(TERM))+(v?"&search="+encodeURIComponent(v):""); window.open(u,"_blank","noopener"); };
+  const open=()=>{ const v=q.value.trim(); const u=(CLSRCH[col.value]||CLSRCH.Laney)+"?campus="+encodeURIComponent(col.value||"Laney")+"&strm_descr="+encodeURIComponent(encodeURIComponent(TERM))+(v?"&search="+encodeURIComponent(v):""); window.open(u,"_blank","noopener"); };
   go.addEventListener("click",open); q.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); open(); } });
 })();
 
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-clgo]"); if(!b) return; const q=document.getElementById("clQ2"), v=q?q.value.trim():""; window.open("https://laney.edu/class-scheduling?campus="+encodeURIComponent(b.dataset.clgo)+"&strm_descr="+encodeURIComponent(encodeURIComponent("2027 Spring"))+(v?"&search="+encodeURIComponent(v):""),"_blank","noopener"); });
+const CLSRCH={Laney:"https://laney.edu/class-scheduling",Berkeley:"https://www.berkeleycitycollege.edu/online-class-schedule",Alameda:"https://alameda.edu/coa-online-schedule",Merritt:"https://merritt.edu/online-schedule"};
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-clgo]"); if(!b) return; const q=document.getElementById("clQ2"), v=q?q.value.trim():""; window.open((CLSRCH[b.dataset.clgo]||CLSRCH.Laney)+"?campus="+encodeURIComponent(b.dataset.clgo)+"&strm_descr="+encodeURIComponent(encodeURIComponent("2027 Spring"))+(v?"&search="+encodeURIComponent(v):""),"_blank","noopener"); });
 /* ---------- UI ---------- */
 const fromSel=document.getElementById("from"), toSel=document.getElementById("to");
 const groupsDef=[["b","Buildings"],["q","Outdoor spots"],["o","Fields & across the channel"],["t","Parking & transit"],["e","Elevators"]];
@@ -5451,7 +5452,7 @@ function renderClasses(){ const cs=campusList(), lan=cs.includes("laney");
     return `${cs.length>1?`<p class="evsemhead">${ic} ${CAMPUS[c].full}</p>`:""}<div class="qitem"><div class="qi">${L.map(r=>clRow(ic,r)).join("")}</div></div>`; }).join("");
   const degBtn=`<div class="btns" style="margin:6px 0 10px"><button type="button" class="btn ghost" data-degopen="1">🎓 Compare degrees & certificates at all four colleges</button></div>`;
   const CN={laney:"Laney",coa:"Alameda",bcc:"Berkeley",mer:"Merritt"};
-  const look=`<div class="qitem"><div class="qi"><span class="qm"><b>Find a class's room and professor</b></span><input id="clQ2" class="q" type="search" placeholder="Class name, class number or professor" autocomplete="off" aria-label="Class name, class number or professor" style="width:100%;margin:6px 0">${cs.map(c=>`<button type="button" class="btn" style="margin:2px 4px 2px 0" data-clgo="${CN[c]}">${CAMP_IC[c]||"🏫"} Look it up at ${CAMPUS[c].full}</button>`).join("")}<span class="qm" style="margin-top:6px">Opens the college's Spring 2027 class schedule with your search filled in. It shows each class's room and professor, and it's updated twice a day, so room changes show up there.</span></div></div>`;
+  const look=`<div class="qitem"><div class="qi"><span class="qm"><b>Find a class's room and professor</b></span><input id="clQ2" class="q" type="search" placeholder="Class name, class number or professor" autocomplete="off" aria-label="Class name, class number or professor" style="width:100%;margin:6px 0">${cs.map(c=>`<button type="button" class="btn" style="margin:2px 4px 2px 0" data-clgo="${CN[c]}">${CAMP_IC[c]||"🏫"} Look it up at ${CAMPUS[c].full}</button>`).join("")}<span class="qm" style="margin-top:6px">Opens the college's Spring 2027 class schedule with your search filled in. It shows each class's room and professor, and it's updated twice a day, so room changes show up there. The classes are further down the page, below the notes. Many classes have new names and numbers this year (California's new common course numbers), so if nothing shows up, try the subject, like Math, or a shorter word.</span></div></div>`;
   return head+degBtn+look+`<p class="qhint">Classes change every semester, so these go straight to each college's own pages. You can take classes at any of the four Peralta colleges.</p>${secs}
   <p class="evsemhead">🏛️ All four colleges (Peralta district)</p><div class="qitem"><div class="qi">${CLASS_DISTRICT.map(r=>clRow("🏛️",r)).join("")}</div></div>
   <div class="qitem"><div class="qi"><span class="qm">Looking for an instructor? <a href="#" data-bk-go="people">Find a person</a>.</span>${lan?`<span class="qm">Not sure which classes to take? <a href="#" data-ofcard="Counseling">Counseling</a> can help you make a plan. New to Laney? Start at the <a href="#" data-ofcard="Laney Welcome Center & Photo ID">Welcome Center</a>.</span>`:`<span class="qm">Not sure which classes to take? Each college's Counseling office can help. See <a href="#" data-bk-go="offices">Offices & buildings</a>.</span>`}<span class="lgap"></span>${reportLink(campNm()+" directions: problem with Classes & programs","What's wrong (for example, a broken link):\n\n")}</div></div>`; }
@@ -7056,7 +7057,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-01T13:47:24";
+const PAGE_VERSION="2027-01-01T14:00:48";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
