@@ -578,7 +578,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Dec 31, 2026, 8:10 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Dec 31, 2026, 8:32 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1092,7 +1092,7 @@ const tsmSeg=(a,b)=>{ const e=tsmEdge(a,b); if(!e) return [TSM_POS(a),TSM_POS(b)
 (()=>{ const box=(c,w,h)=>({d:`M${c[0]-w/2} ${c[1]-h/2} H${c[0]+w/2} V${c[1]+h/2} H${c[0]-w/2} Z`,c:c}); TSM.bld.STP=box(TSM.geo.STP,130,220); TSM.bld.SPK=box(TSM.geo.SPK,130,240); TSM.bld.GNP=box(TSM.geo.GNP,130,200); TSM.bld.BPK=box([-1010,580],120,70); TSM.bld.DO=box(tsmLL(37.7923126,-122.2609558),110,90); })();
 const tsmInv=(K,w)=>{ let i=1; while(i<K.length-1&&w>K[i][1]) i++; const [a,b]=K[i-1],[c,d]=K[i]; return a+(w-b)*(c-a)/(d-b); };
 
-const GFLOOR={"R": [["G203", 0, 97, 33, 121, "room"], ["G202A", 33, 99, 50, 121, "room"], ["G202", 50, 99, 66, 121, "room"], ["G201 Math Lab", 66, 99, 91, 121, "room"], ["Men's restroom", 91, 99, 119, 121, "wc"], ["G204 MESA", 0, 75, 15, 97, "room"], ["G205 MESA Center", 0, 41, 22, 75, "room"], ["G206", 0, 26, 22, 41, "room"], ["G207", 0, 11, 20, 26, "room"], ["G208", 0, 0, 37, 11, "room"], ["G209", 37, 0, 68, 22, "room"], ["G210", 68, 0, 85, 22, "room"], ["G211", 85, 0, 104, 22, "room"], ["G212", 104, 0, 119, 36, "room"], ["G213", 94, 38, 119, 56, "room"], ["G214", 94, 56, 107, 78, "room"], ["G239", 145, 0, 180, 36, "room"], ["G235 Architecture", 180, 0, 242, 36, "room"], ["G241", 242, 0, 264, 36, "room"], ["Women's restroom", 119, 66, 143, 98, "wc"], ["G233", 143, 66, 166, 123, "room"], ["G246", 241, 66, 264, 121, "room"], ["Men's restroom", 264, 66, 291, 98, "wc"], ["Door", 291, 0, 299, 20, "room"], ["All-gender restroom", 299, 0, 322, 20, "wc"], ["G270", 322, 0, 368, 20, "room"], ["G271", 368, 0, 413, 20, "room"], ["G272", 399, 28, 413, 56, "room"], ["G273 CIS Lab", 399, 56, 413, 88, "room"], ["G274", 388, 96, 413, 121, "room"], ["G275", 366, 96, 388, 121, "room"], ["G266", 309, 96, 350, 121, "room"]], "OPEN": [["Open quad", 28, 30, 91, 94], ["Open quad", 309, 28, 391, 88], ["Open area", 153, 64, 257, 121], ["", 107, 58, 119, 78]], "STAIRS": [["Stairs", 119, 0, 145, 11], ["Stairs", 264, 0, 291, 11]], "RAMPS": [["Ramp to elevator", 119, 98, 143, 121], ["Ramp to main quad", 264, 98, 291, 121]], "WATER": [[110, 90], [300, 24]], "MARK": [["stairs down", 41, 98.2]]};
+const GFLOOR={"R": [["G203", 0, 97, 33, 121, "room"], ["G202A", 33, 99, 50, 121, "room"], ["G202", 50, 99, 66, 121, "room"], ["G201 Math Lab", 66, 99, 91, 121, "room"], ["Men's restroom", 91, 99, 119, 121, "wc"], ["G204 MESA", 0, 75, 15, 97, "room"], ["G205 MESA Center", 0, 41, 22, 75, "room"], ["G206", 0, 26, 22, 41, "room"], ["G207", 0, 11, 20, 26, "room"], ["G208", 0, 0, 37, 11, "room"], ["G209", 37, 0, 68, 22, "room"], ["G210", 68, 0, 85, 22, "room"], ["G211", 85, 0, 104, 22, "room"], ["G212", 104, 0, 119, 36, "room"], ["G213", 94, 38, 119, 54, "room"], ["G214", 94, 60, 107, 78, "room"], ["G239", 145, 0, 180, 36, "room"], ["G235 Architecture", 180, 0, 242, 36, "room"], ["G241", 242, 0, 264, 36, "room"], ["Women's restroom", 119, 66, 143, 98, "wc"], ["G233", 143, 66, 166, 123, "room"], ["G246", 241, 66, 264, 121, "room"], ["Men's restroom", 264, 66, 291, 98, "wc"], ["Door", 291, 0, 299, 20, "room"], ["All-gender restroom", 299, 0, 322, 20, "wc"], ["G270", 322, 0, 368, 20, "room"], ["G271", 368, 0, 413, 20, "room"], ["G272", 399, 28, 413, 56, "room"], ["G273 CIS Lab", 399, 56, 413, 88, "room"], ["G274", 388, 96, 413, 121, "room"], ["G275", 366, 96, 388, 121, "room"], ["G266", 309, 96, 350, 121, "room"]], "OPEN": [["Open quad", 28, 30, 91, 94], ["Open quad", 309, 28, 391, 88], ["Open area", 153, 64, 257, 121], ["", 107, 60, 119, 78]], "STAIRS": [["Stairs", 119, 0, 145, 11], ["Stairs", 264, 0, 291, 11]], "RAMPS": [["Ramp to elevator", 119, 98, 143, 121], ["Ramp to main quad", 264, 98, 291, 121]], "WATER": [[110, 90], [300, 24]], "MARK": [["stairs down", 41, 98.2]]};
 function gHiRoom(){ try{ const r=room&&room.to; return r&&r.b==="GCX"?String(r.label).replace("-",""):""; }catch(e){ return ""; } }
 function gIsRoom(name,hi){ if(!hi||!name) return false; const t=name.split(" ")[0]; if(t===hi) return true; const m=/^G(\d+) to G(\d+)$/.exec(name), h=/^G(\d+)$/.exec(hi); return !!(m&&h&&+h[1]>=+m[1]&&+h[1]<+m[2]); }
 function gFloorSvg(k){ const T=(X,Y)=>[-361.4+X*0.98305,-444.8+Y*0.99008]; const poly=(a,b,c,d)=>[T(a,b),T(c,b),T(c,d),T(a,d)].map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
@@ -1139,9 +1139,9 @@ let GD1=null, GD2=null, GD_TMP=null, GD_INNER=0;
 // From Joyce's Dec 17 drawing and Dec 28 walk (marks 1-60): a walkway ring around each open quad, the middle hallway between them,
 // the ramp toward the elevator (between the women's restroom and the men's restroom by the Math Lab, marks 51-56), the ramp toward the main quad
 // (between G-266's back door and the men's restroom across from G-241, marks 43-47), and the walkway toward the theater between G-275 and G-266 (marks 39-42).
-const GNET2={N:{A1:[24,27],A2:[92,27],A3:[92,96],A4:[24,96],C1:[28,14],T2:[101,30],NT:[17,91],ST:[40,96],WE:[40,99],RB:[131,119],RT:[131,101],NR:[113,96],RW:[113,80],H1:[92,60],H1b:[112,64],H2:[132,50],H3:[209,50],H4:[277,50],H4b:[300,50],H5:[305,50],
+const GNET2={N:{A1:[24,27],A2:[92,27],A3:[92,96],A4:[24,96],C1:[28,14],T2:[101,30],NT:[17,91],ST:[40,96],WE:[40,99],RB:[131,119],RT:[131,101],NR:[113,96],RW:[113,80],H1:[92,57],H1b:[119,57],H2:[132,50],H3:[209,50],H4:[277,50],H4b:[300,50],H5:[305,50],
   B1:[305,24],B2:[395,24],B3:[395,92],B4:[305,92],SP1:[358,92],SP2:[358,125],CQ:[300,125],RQ:[300,104],FW:[132,8],FM:[277,8],GE:[395,40],OS:[203,119],OW:[170,100],OE:[236,100]},
- E:[["A1","A2"],["A2","H1"],["H1","A3"],["A3","NR"],["A3","ST"],["ST","A4"],["ST","WE"],["A4","A1"],["A1","C1"],["A2","T2"],["A4","NT"],["RB","RT"],["RT","NR"],["OS","OW"],["OS","OE"],["OW","OE"],["H1b","H2"],["H1b","RW"],["RW","NR"],["H2","H3"],["H3","H4"],["H4","H4b"],["H4b","H5"],["H4b","RQ"],["RQ","CQ"],["CQ","SP2"],["SP2","SP1"],
+ E:[["A1","A2"],["A2","H1"],["H1","A3"],["A3","NR"],["A3","ST"],["ST","A4"],["ST","WE"],["A4","A1"],["A1","C1"],["A2","T2"],["A4","NT"],["RB","RT"],["RT","NR"],["OS","OW"],["OS","OE"],["OW","OE"],["H1","H1b"],["H1b","H2"],["H1b","RW"],["RW","NR"],["H2","H3"],["H3","H4"],["H4","H4b"],["H4b","H5"],["H4b","RQ"],["RQ","CQ"],["CQ","SP2"],["SP2","SP1"],
    ["H5","B1"],["B1","B2"],["B2","GE"],["GE","B3"],["B3","SP1"],["SP1","B4"],["B4","H5"],["H2","FW"],["H4","FM"]],
  DOOR_ON:{G266:["CQ","SP2"],
   // Joyce, Dec 31: G-233 and G-246 open onto the open area, which opens onto the walkway
@@ -1150,9 +1150,11 @@ const GNET2={N:{A1:[24,27],A2:[92,27],A3:[92,96],A4:[24,96],C1:[28,14],T2:[101,3
   G207:["A4","A1"],G208:["A1","C1"],G209:["A1","C1"],G203:["A4","NT"],G204:["A4","NT"],G205:["A4","NT"],G212:["A2","T2"],G213:["A2","T2"],G214:["A3","NR"],G201:["A3","ST"],G202:["A3","ST"],G206:["A4","A1"],G210:["A1","A2"],G211:["A2","T2"],
   G270:["B1","B2"],G271:["B1","B2"],G272:["GE","B3"],G273:["GE","B3"],G274:["B3","SP1"],G275:["B3","SP1"],G235:["H3","H4"],G239:["H2","H3"],G241:["H3","H4"]}};
 // Plain walking words for the 7th St end of the G Building's 2nd floor (Joyce's Dec 31 drawing): turns from the top of the ramp, what you pass, which side the door is on
-const GW_PASS={"NR>A3":["the men's restroom"],"A3>ST":["the Math Lab (G-201)","G-202","G-202A"],"ST>A3":["G-202A","G-202","the Math Lab (G-201)"],"A4>A1":["the MESA Center (G-205)","G-206","G-207"],"A1>A2":["G-209","G-210"],"A2>T2":["G-211"],"A3>H1":["G-214"],"H1>A2":["G-213"],
+const GW_PASS={"NR>A3":["the men's restroom"],"A3>ST":["the Math Lab (G-201)","G-202","G-202A"],"ST>A3":["G-202A","G-202","the Math Lab (G-201)"],"A4>A1":["the MESA Center (G-205)","G-206","G-207"],"A1>A2":["G-209","G-210"],"A2>T2":["G-211"],"A3>H1":["G-214"],"H1>A2":["G-213"],"H1>H1b":["HALL"],
   "A3>NR":["the drinking fountains"],"SP1>B3":["G-275","G-274"],"B3>GE":["the CIS Lab (G-273)"],"GE>B2":["G-272"],"B2>B1":["G-271","G-270","the all-gender restroom"],"SP1>B4":["G-266"],"H4b>H4":["the men's restroom"],"H4>H3":["G-241","G-235"],"H3>H2":["G-239"],"H1b>RW":["G-214"]};
 const GW_END={G203:"Step into the little nook at the end. G-203's door is on your left.",G204:"Step into the little nook at the end. The MESA office (G-204) door is straight ahead.",G205:"Step into the little nook at the end. The MESA Center (G-205) door is on your right.",G208:"G-208's door is straight ahead, in the corner.",G212:"G-212's door is straight ahead, at the end.",G201:"The Math Lab (G-201) door is on your left.",G273:"Walk along the CIS Lab (G-273). Its main door is on your right, at the far end, just before G-272."};
+const gwWalk=pass=>{ const L=x=>x.length>1?x.slice(0,-1).join(", ")+" and "+x[x.length-1]:x[0]; const i=pass.indexOf("HALL"); if(i<0) return pass.length?` and walk past ${L(pass)}`:""; const a=pass.slice(0,i), b=pass.slice(i+1), H="the hallway between G-213 and G-214";
+  return (a.length?` and walk past ${L(a)}, then down ${H}`:` and walk down ${H}`)+(b.length?`, then past ${L(b)}`:""); };
 function gWestWalk(inn,P,sd){ try{ const ks=inn.map(k=>k.replace(/^UG2/,"")); const ENT={RB:{i:"NR",intro:"Take the ramp in.",top:"At the end of the ramp",h:[0,-1]},SP2:{i:"SP1",intro:"Walk in between G-266 and G-275.",top:"At the end",h:[0,-1]},FW:{i:"FW",intro:"",top:"At the top of the stairs",h:[0,1],st:"Walk straight in to the middle hallway."},FM:{i:"FM",intro:"",top:"At the top of the stairs",h:[0,1],st:"Walk straight in to the middle hallway."},GE:{i:"GE",intro:"",top:"At the top",h:[-1,0]},ST:{i:"ST",intro:"",top:"At the top of the stairs",h:[0,-1]}};
   const ek=ks.slice(0,2).find(k=>ENT[k]); if(!ek) return ""; const E=ENT[ek]; const m=/G-?(\d+[A-Z]?)/.exec(P.n||""); if(!m) return ""; const rm="G"+m[1], lab="G-"+m[1];
   const N=GNET2.N, at=k=>k==="DOOR"?null:N[k]; const i0=ks.indexOf(E.i); if(i0<0) return "";
@@ -1165,7 +1167,7 @@ function gWestWalk(inn,P,sd){ try{ const ks=inn.map(k=>k.replace(/^UG2/,"")); co
   let out=E.intro?[E.intro]:[], hold=""; const top=E.top;
   runs.forEach((r,j)=>{ let pass=[]; for(const x of r.pass){ if(x.includes(lab)) break; if(!pass.includes(x)) pass.push(x); }
     if(j===0&&r.t==="straight"&&!pass.length&&E.st){ out.push(E.st); return; } const lead=j===0?(r.t==="straight"?top+", keep going straight":top+", turn "+r.t):"Turn "+r.t;
-    const walk=pass.length?` and walk past ${pass.length>1?pass.slice(0,-1).join(", ")+" and "+pass[pass.length-1]:pass[0]}`:"";
+    const walk=gwWalk(pass);
     if(j===runs.length-1&&!walk&&j>0&&r.t==="straight") return;
     if(!walk&&j<runs.length-1&&runs[j+1].t!=="straight"){ hold=(hold?hold+", then "+r.t:lead); return; }
     if(hold){ out.push(hold+", then "+lead.replace(/^Turn /,"")+walk+"."); hold=""; } else out.push(lead+walk+"."); });
@@ -1198,9 +1200,9 @@ function gFloor2Walk(fromRm,toRm){ try{ const N=Object.assign({},GNET2.N), E=GNE
     const aa=a==="FROM"?(A.de[0]===b?A.de[1]:A.de[0]):a, bb=last?(o||b):b; if(aa!==bb) cur.pass.push(...passOf(aa,bb)); h=h1; }
   const out=[nook?`Come out of ${me} and out of the little nook.`:A?`Come out of ${me}`:"At the top of the stairs"]; let first=!nook, hold="";
   runs.forEach((r,j)=>{ let pass=[]; for(const x of r.pass){ if(x.includes(lab)) break; if(me&&x.includes(me)) { pass=[]; continue; } if(!pass.includes(x)) pass.push(x); }
-    const walk=pass.length?` and walk past ${pass.length>1?pass.slice(0,-1).join(", ")+" and "+pass[pass.length-1]:pass[0]}`:"";
-    let lead=first?(r.t==="straight"?(walk?" and walk straight":(A?" and go straight":", go straight")):`, turn ${r.t}`):`Turn ${r.t}`; if(!first&&r.t==="straight"){ if(!walk) return; lead="Keep going"; out.push("Keep going past"+walk.replace(/^ and walk past/,"")+"."); return; }
-    if(first){ out[0]+=(r.t==="straight"&&walk?lead+walk.replace(/^ and walk past/," past"):lead+walk)+"."; first=false; return; }
+    const walk=gwWalk(pass);
+    let lead=first?(r.t==="straight"?(walk?" and walk straight":(A?" and go straight":", go straight")):`, turn ${r.t}`):`Turn ${r.t}`; if(!first&&r.t==="straight"){ if(!walk) return; lead="Keep going"; out.push("Keep going"+walk.replace(/^ and walk/,"")+"."); return; }
+    if(first){ out[0]+=(r.t==="straight"&&walk?lead+walk.replace(/^ and walk/,""):lead+walk)+"."; first=false; return; }
     if(!walk&&j<runs.length-1&&runs[j+1].t!=="straight"){ hold=hold?hold+", then "+r.t:lead; return; }
     out.push((hold?hold+", then "+lead.replace(/^Turn /,""):lead)+walk+"."); hold=""; });
   const R=rect(toRm); let side="";
@@ -7028,7 +7030,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2026-12-31T20:10:55";
+const PAGE_VERSION="2026-12-31T20:32:32";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
