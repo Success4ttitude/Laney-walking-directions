@@ -586,7 +586,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 1, 2027, 3:51 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 3:58 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1888,15 +1888,19 @@ document.addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.close
 document.addEventListener("keydown",e=>{ if(e.target&&e.target.id==="clQ2"&&e.key==="Enter"){ e.preventDefault(); clUpd2(); const a=document.querySelector("a[data-clgo]"); if(a) a.click(); } });
 /* ---------- Search the app's own copy of the Spring 2027 schedule: partial words work (Joyce, Jan 1, 2027) ---------- */
 let CLIDX=null;
-function clIdx(){ if(CLIDX) return CLIDX; CLIDX=[]; for(const c in RMCL) for(const k in RMCL[c]) RMCL[c][k].forEach(r=>CLIDX.push({c,k,r,t:(r[2]+" "+r[3]+" "+r[4]+" "+r[6]).toLowerCase()})); for(const c in ONLCL) ONLCL[c].forEach(r=>CLIDX.push({c,k:null,r,t:(r[2]+" "+r[3]+" "+r[4]+" "+r[6]).toLowerCase()})); return CLIDX; }
+function clMatch(x,q,words){ const rq=/^[a-z]{1,3}\s*-?\s*\d{2,4}[a-z]?$/.test(q)?q.replace(/[\s\-]/g,""):null;
+  if(rq) return !!x.k&&(x.k.toLowerCase().startsWith(rq)||(/^w/.test(x.k.toLowerCase())&&false));
+  return words.every(w=>x.t.split(/[\s():,\-]+/).some(p=>p.startsWith(w))); }
+
+function clIdx(){ if(CLIDX) return CLIDX; CLIDX=[]; for(const c in RMCL) for(const k in RMCL[c]) RMCL[c][k].forEach(r=>CLIDX.push({c,k,r,t:(r[2]+" "+r[3]+" "+r[4]+" "+r[6]+" "+k+" "+k.replace(/^([A-Z]+)(\d)/,"$1-$2")).toLowerCase()})); for(const c in ONLCL) ONLCL[c].forEach(r=>CLIDX.push({c,k:null,r,t:(r[2]+" "+r[3]+" "+r[4]+" "+r[6]).toLowerCase()})); return CLIDX; }
 function clRoomName(c,k){ if(c==="laney"){ const r=parseRoom(k); return r&&!r.bad?"Room "+r.label.replace(/^([A-Z]+)(\d)/,"$1-$2"):"Room "+k; }
   if(c==="bcc") return /^W/.test(k)?"BCC West, Room "+k.slice(1):"Room "+k;
   if(/^ATL/.test(k)) return "Atlantic, Room "+k.slice(3);
   return "Room "+k.replace(/^([A-Z]+)(\d)/,"$1-$2"); }
 function clLocalHtml(q,camps){ q=(q||"").trim().toLowerCase(); if(q.length<2) return "";
   const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  const words=q.split(/\s+/).filter(Boolean);
-  const hits=clIdx().filter(x=>camps.includes(x.c)&&words.every(w=>x.t.split(/[\s():,\-]+/).some(p=>p.startsWith(w))));
+  const words=q.split(/[\s():,\-]+/).filter(Boolean);
+  const hits=clIdx().filter(x=>camps.includes(x.c)&&clMatch(x,q,words));
   const CNM={laney:"Laney",bcc:"Berkeley",coa:"Alameda",mer:"Merritt"};
   if(!hits.length) return `<p class="qhint" style="margin:6px 0">No Spring 2027 classes in this app's list match “${esc(q)}”. Try a shorter word, or the buttons below.</p>`;
   const show=hits.slice(0,25);
@@ -4523,8 +4527,8 @@ function cmGoRoom(c,k){ if(fromC!==c){ fromC=c; try{ localStorage.setItem("laney
   try{ renderCampDir(); }catch(e){} const L=cmPlacesFor(c); if(!L) return false; const r=cmRoomEntry(c,L,k); if(!r) return false;
   cmSel.to=String(r.i); cmSel.toRoom=r.room||""; renderCampDir(); setTimeout(()=>{ const el=document.getElementById("campDir"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },100); return true; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-cmroom]"); if(!b) return; e.preventDefault(); const [c,k]=b.dataset.cmroom.split("|"); const ov=document.getElementById("rmsheet"); if(ov) ov.remove(); cmGoRoom(c,k); });
-function clCmHits(c,L,q){ q=(q||"").trim().toLowerCase(); if(q.length<3||typeof RMCL==="undefined") return []; const words=q.split(/\s+/).filter(Boolean), out=[];
-  for(const x of clIdx()){ if(x.c!==c||!x.k) continue; if(!words.every(w=>x.t.split(/[\s():,\-]+/).some(p=>p.startsWith(w)))) continue;
+function clCmHits(c,L,q){ q=(q||"").trim().toLowerCase(); if(q.length<3||typeof RMCL==="undefined") return []; const words=q.split(/[\s():,\-]+/).filter(Boolean), out=[];
+  for(const x of clIdx()){ if(x.c!==c||!x.k) continue; if(!clMatch(x,q,words)) continue;
     const e=cmRoomEntry(c,L,x.k); if(!e) continue; const r=x.r;
     out.push({i:e.i,room:e.room,label:`📚 ${r[2]} (${r[3]})`,sub:`Class: ${r[0]||"Days not listed"}${r[1]?" "+r[1]:""} · ${clRoomName(c,x.k)}${r[4]?" · "+r[4]:""} · class #${r[6]}`}); if(out.length>=6) break; }
   return out; }
@@ -5662,7 +5666,8 @@ function rmclHtml(c,keys,labels){ const esc=t=>String(t).replace(/&/g,"&amp;").r
   if(labels&&keys.filter(k=>((RMCL[c]||{})[k]||[]).length).length<2) labels=null;
   const rows=[]; keys.forEach((k,i)=>{ ((RMCL[c]||{})[k]||[]).forEach(r=>rows.push([r,labels&&labels[i]])); });
   const cn={laney:"Laney",bcc:"Berkeley",coa:"Alameda",mer:"Merritt"}[c];
-  if(!rows.length) return `<span class="qm"><b class="flab">📚 Classes in this room this spring:</b> None listed in the Spring 2027 class schedule.<br><i>Last updated: ${RMCL_AS_OF}.</i></span>`;
+  if(!rows.length){ const sub=Object.keys(RMCL[c]||{}).filter(x=>keys.some(k=>x!==k&&x.startsWith(k)&&/^[A-Z]$/.test(x.slice(k.length))));
+    return `<span class="qm"><b class="flab">📚 Classes in this room this spring:</b> None listed in the Spring 2027 class schedule.${sub.length?`<br>Classes are listed in ${sub.map(x=>`<a href="#" data-rmsheet="${c}|${x}">${clRoomName(c,x)}</a> (${RMCL[c][x].length})`).join(", ")}, which may be part of this room or next to it (not confirmed).`:""}<br><i>Last updated: ${RMCL_AS_OF}.</i></span>`; }
   const li=rows.map(([r,lab])=>`<br>• <b>${esc(r[0]||"Days not listed")}${r[1]?" · "+esc(r[1]):""}</b> · ${esc(r[2])} (${esc(r[3])})${r[4]?" · "+esc(r[4]):" · Instructor not listed yet"}${r[5]?" · "+esc(r[5])+" only":""}${lab?" · "+esc(lab):""} · <a href="${clUrl(cn,r[6])}" target="_blank" rel="noopener">class #${esc(r[6])}: see its room today</a>`).join("");
   const note=`<br><i>Last updated: ${RMCL_AS_OF}, from the Spring 2027 class schedule.</i> Rooms can change. Tap a class number to see that class on the college's live schedule, which is updated twice a day.`;
   return `<details class="rmcl"${rows.length<=4?" open":""}><summary>📚 ${rows.length} class${rows.length===1?"":"es"} in this room this spring <span class="rmo">▼ Tap to see ${rows.length===1?"it":"them"}</span><span class="rmc">▲ Tap to hide</span><span style="display:block;font-weight:400;font-size:13px;color:var(--muted)">Last updated: ${RMCL_AS_OF}</span></summary><span class="qm">${li.replace(/^<br>/,"")}${note}</span></details>`; }
@@ -6987,8 +6992,8 @@ function searchFor0(q,all){
   return res.slice(0,8);
 }
 function clDestHits(q){ q=(q||"").trim().toLowerCase(); if(q.length<3||typeof RMCL==="undefined") return [];
-  const words=q.split(/\s+/).filter(Boolean), out=[], seen=new Set();
-  for(const x of clIdx()){ if(x.c!=="laney"||!x.k) continue; if(!words.every(w=>x.t.split(/[\s():,\-]+/).some(p=>p.startsWith(w)))) continue;
+  const words=q.split(/[\s():,\-]+/).filter(Boolean), out=[], seen=new Set();
+  for(const x of clIdx()){ if(x.c!=="laney"||!x.k) continue; if(!clMatch(x,q,words)) continue;
     const r=x.r, key=x.k+"|"+r[6]; if(seen.has(key)) continue; seen.add(key);
     out.push({k:"r",val:x.k,label:`📚 ${r[2]} (${r[3]})`,sub:`Class: ${r[0]||"Days not listed"}${r[1]?" "+r[1]:""} · ${clRoomName("laney",x.k)}${r[4]?" · "+r[4]:""} · class #${r[6]}`});
     if(out.length>=6) break; }
@@ -7158,7 +7163,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-01T15:51:45";
+const PAGE_VERSION="2027-01-01T15:58:13";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
