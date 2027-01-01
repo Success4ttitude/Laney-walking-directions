@@ -578,7 +578,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 1, 2027, 12:17 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 12:23 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1194,14 +1194,14 @@ function gFloor2Walk(fromRm,toRm){ try{ const N=Object.assign({},GNET2.N), E=GNE
   const me=fromRm==="ST"?"":"G-"+fromRm.replace(/^G/,"");
   // heading as you step out of the starting room (or off the stairs, facing the quad)
   const WALL={G266:[1,0],G201:[0,-1],G202:[0,-1],G206:[1,0],G207:[1,0],G208:[0,1],G209:[-1,0],G210:[0,1],G211:[0,1],G212:[-1,0],G213:[0,-1],G214:[0,1]};
-  const nook=/^G20[345]$/.test(fromRm); if(nook){ A.d=N.A4.slice(); N.FROM=A.d; }
-  let h=nook?[1,0]:A?(WALL[fromRm]||hd(A.c,A.d)):[0,-1]; const runs=[]; let cur=null;
+  const nook=/^G20[345]$/.test(fromRm); if(nook){ A.d=N.A4.slice(); N.FROM=A.d; } const g266=fromRm==="G266"; if(g266){ A.d=N.SP2.slice(); N.FROM=A.d; }
+  let h=nook?[1,0]:g266?[0,-1]:A?(WALL[fromRm]||hd(A.c,A.d)):[0,-1]; const runs=[]; let cur=null;
   for(let i=0;i<ks.length-1;i++){ const a=ks[i], b=ks[i+1], last=b==="DOOR"; const o=last?(B.de[0]===a?B.de[1]:B.de[1]===a?B.de[0]:null):null;
     if(last&&Math.hypot(B.d[0]-N[a][0],B.d[1]-N[a][1])<3) continue;
-    const tgt=last?(o?N[o]:N[b]):N[b]; if(!last&&Math.hypot(N[b][0]-N[a][0],N[b][1]-N[a][1])<0.5) continue; const h1=hd(N[a],tgt); const t=(i===0&&A&&!nook)?(Math.abs(h[0]*h1[1]-h[1]*h1[0])<0.5&&h[0]*h1[0]+h[1]*h1[1]>0?"straight":(h[0]*h1[1]-h[1]*h1[0]>0?"right":"left")):turn(h,h1);
+    const tgt=last?(o?N[o]:N[b]):N[b]; if(!last&&Math.hypot(N[b][0]-N[a][0],N[b][1]-N[a][1])<0.5) continue; const h1=hd(N[a],tgt); const t=(i===0&&A&&!nook&&!g266)?(Math.abs(h[0]*h1[1]-h[1]*h1[0])<0.5&&h[0]*h1[0]+h[1]*h1[1]>0?"straight":(h[0]*h1[1]-h[1]*h1[0]>0?"right":"left")):turn(h,h1);
     if(!cur||t!=="straight"){ cur={t,pass:[]}; runs.push(cur); }
     const aa=a==="FROM"?(A.de[0]===b?A.de[1]:A.de[0]):a, bb=last?(o||b):b; if(aa!==bb) cur.pass.push(...passOf(aa,bb)); h=h1; }
-  const out=[nook?`Come out of ${me} and out of the little nook.`:A?`Come out of ${me}`:"At the top of the stairs"]; let first=!nook, hold=""; if(!runs.length&&A&&!nook){ out[0]+="."; first=false; }
+  const out=[nook?`Come out of ${me} and out of the little nook.`:g266?"Come out of G-266 onto the walkway toward the theater and turn left.":A?`Come out of ${me}`:"At the top of the stairs"]; let first=!nook&&!g266, hold=""; if(!runs.length&&A&&!nook){ out[0]+="."; first=false; }
   runs.forEach((r,j)=>{ let pass=[]; for(const x of r.pass){ if(x.includes(lab)) break; if(me&&x.includes(me)) { pass=[]; continue; } if(!pass.includes(x)) pass.push(x); }
     const walk=gwWalk(pass);
     let lead=first?(r.t==="straight"?(walk?" and walk straight":(A?" and go straight":", go straight")):`, turn ${r.t}`):`Turn ${r.t}`; if(!first&&r.t==="straight"){ if(!walk) return; lead="Keep going"; out.push("Keep going"+walk.replace(/^ and walk/,"")+"."); return; }
@@ -7033,7 +7033,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-01T12:17:43";
+const PAGE_VERSION="2027-01-01T12:23:57";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
