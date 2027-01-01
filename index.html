@@ -586,7 +586,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 1, 2027, 3:35 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 3:51 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1911,7 +1911,7 @@ document.addEventListener("change",e=>{ if(e.target&&e.target.id==="classCol") c
 function roomSheet(c,q){ const old=document.getElementById("rmsheet"); if(old) old.remove();
   const keep=rlC; rlC=c; let body=""; try{ body=roomLookupHtml(q); }catch(e){ body=""; } rlC=keep;
   const ov=document.createElement("div"); ov.className="msheet-bg"; ov.id="rmsheet";
-  ov.innerHTML=`<div class="msheet" role="dialog" aria-modal="true" aria-label="Room ${q}"><button type="button" class="btn ghost rmback" style="margin-bottom:8px">‹ Back</button>${body}${c!=="laney"?`<p class="qhint">Walking directions to rooms at ${CAMPUS[c].full} are a work in progress. Pick the college under "Choose a college" at the top of this app for what's there so far.</p>`:""}<button type="button" class="btn ghost rmback" style="margin-top:8px">‹ Back</button></div>`;
+  ov.innerHTML=`<div class="msheet" role="dialog" aria-modal="true" aria-label="Room ${q}"><button type="button" class="btn ghost rmback" style="margin-bottom:8px">‹ Back</button>${body}${c!=="laney"&&!(cmPlacesFor(c)&&cmRoomEntry(c,cmPlacesFor(c),q))?`<p class="qhint">This app can't give directions to this room yet.</p>`:""}<button type="button" class="btn ghost rmback" style="margin-top:8px">‹ Back</button></div>`;
   document.body.appendChild(ov);
   ov.addEventListener("click",e=>{ if(e.target===ov||e.target.closest(".rmback")||e.target.closest("[data-rlgo]")||e.target.closest("[data-cmgo]")) setTimeout(()=>ov.remove(),0); });
 }
@@ -4515,9 +4515,22 @@ function cmRoomWire(el,c,L){ [["from","From"],["to","To"]].forEach(([key,K])=>{ 
     const goT=()=>{ const v=rt.value.trim(); if(!v||!bs.value) return; const i=L.findIndex(x=>x.k===bs.value+"d"&&x.g==="Buildings"); if(i<0) return; cmSel[key]=String(i); cmSel[key+"Room"]=bs.value+"-"+v.toUpperCase().replace(new RegExp("^"+bs.value+"-?"),""); const y=window.scrollY; renderCampDir(); window.scrollTo(0,y); };
     rt.addEventListener("change",goT); rt.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); goT(); } }); }
   else { rn.addEventListener("change",go); rn.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } }); } }); }
+/* Other colleges: turn a room key from the class lists into a spot on that college's directions (Joyce, Jan 1, 2027) */
+function cmRoomEntry(c,L,k){ try{ if(c==="bcc"){ const w=/^W/.test(k), n=w?k.slice(1):k; return cmFind0(c,L,n).filter(e=>e.room).find(e=>{ const x=L[e.i]; return x&&x.b===(w?"W":"M"); })||null; }
+  const m=/^([A-Z]{1,2})(\d{3}[A-Z]?)$/.exec(k); if(!m) return null; return cmFind0(c,L,m[1]+"-"+m[2]).find(e=>e.room)||null; }catch(e){ return null; } }
+function cmPlacesFor(c){ return c==="bcc"?bccPlaces():(CMAP[c]?cmPlaces(c):null); }
+function cmGoRoom(c,k){ if(fromC!==c){ fromC=c; try{ localStorage.setItem("laney_fromc",c); campusOn=new Set([c]); localStorage.setItem("laney_campus",JSON.stringify([c])); }catch(e){} try{ renderQuick(); }catch(e){} }
+  try{ renderCampDir(); }catch(e){} const L=cmPlacesFor(c); if(!L) return false; const r=cmRoomEntry(c,L,k); if(!r) return false;
+  cmSel.to=String(r.i); cmSel.toRoom=r.room||""; renderCampDir(); setTimeout(()=>{ const el=document.getElementById("campDir"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },100); return true; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-cmroom]"); if(!b) return; e.preventDefault(); const [c,k]=b.dataset.cmroom.split("|"); const ov=document.getElementById("rmsheet"); if(ov) ov.remove(); cmGoRoom(c,k); });
+function clCmHits(c,L,q){ q=(q||"").trim().toLowerCase(); if(q.length<3||typeof RMCL==="undefined") return []; const words=q.split(/\s+/).filter(Boolean), out=[];
+  for(const x of clIdx()){ if(x.c!==c||!x.k) continue; if(!words.every(w=>x.t.split(/[\s():,\-]+/).some(p=>p.startsWith(w)))) continue;
+    const e=cmRoomEntry(c,L,x.k); if(!e) continue; const r=x.r;
+    out.push({i:e.i,room:e.room,label:`📚 ${r[2]} (${r[3]})`,sub:`Class: ${r[0]||"Days not listed"}${r[1]?" "+r[1]:""} · ${clRoomName(c,x.k)}${r[4]?" · "+r[4]:""} · class #${r[6]}`}); if(out.length>=6) break; }
+  return out; }
 function cmWire(el,c,L){ [["cmFrom","from"],["cmTo","to"]].forEach(([id,key])=>{ const q=el.querySelector("#"+id+"Q"), box=el.querySelector("#"+id+"Box"); if(!q||!box) return; let res=[];
     if(cmSel[key]!==""&&L[+cmSel[key]]){ const rm=cmSel[key+"Room"]; q.value=(rm?"Room "+rm+", ":"")+L[+cmSel[key]].n; }
-    q.addEventListener("input",()=>{ res=cmFind(c,L,q.value); if(!q.value.trim()){ box.hidden=true; return; } box.innerHTML=res.length?res.map((r,j)=>`<button type="button" class="sopt" data-j="${j}"><b>${r.label}</b>${r.sub?`<span>${r.sub}</span>`:""}</button>`).join(""):`<div class="snone">No match. Try a building letter, an office or a room number.</div>`; box.hidden=false; });
+    q.addEventListener("input",()=>{ res=cmFind(c,L,q.value); if(key==="to"){ try{ res=res.concat(clCmHits(c,L,q.value)); }catch(err){} } if(!q.value.trim()){ box.hidden=true; return; } box.innerHTML=res.length?res.map((r,j)=>`<button type="button" class="sopt" data-j="${j}"><b>${r.label}</b>${r.sub?`<span>${r.sub}</span>`:""}</button>`).join(""):`<div class="snone">No match. Try a building letter, an office or a room number.</div>`; box.hidden=false; });
     const pick=r=>{ if(!r) return; if(r.go){ box.hidden=true; q.value=""; goSearch({k:"g",go:r.go}); return; } if(r.ofc){ box.hidden=true; q.value=""; ofShow(r.ofc[1],r.ofc[0]); return; } cmSel[key]=String(r.i); cmSel[key+"Room"]=r.room||""; renderCampDir(); };
     box.addEventListener("mousedown",ev=>{ const b=ev.target.closest(".sopt"); if(!b) return; ev.preventDefault(); pick(res[+b.dataset.j]); });
     box.addEventListener("click",ev=>{ const b=ev.target.closest(".sopt"); if(!b) return; ev.preventDefault(); pick(res[+b.dataset.j]); });
@@ -5694,9 +5707,10 @@ function roomLookupOther(q,c){ const esc=t=>String(t).replace(/&/g,"&amp;").repl
   h+=`<span class="qm"><b class="flab">Offices and services here:</b> ${offs.length?offs.map(o=>`<br>${esc(o.k)}`).join(""):"None listed in this app."}</span>`;
   h+=`<span class="qm"><b class="flab">People with an office here:</b> Office locations for instructors and staff at ${CAMPUS[c].full} aren't in this app yet.</span>`;
   h+=c==="bcc"?rmclHtml(c,[k,"W"+k],["Main building","BCC West"]):rmclHtml(c,[k]);
-  if(!offs.length&&!fl) h+=`<span class="qm">This app may not have this room yet. If you know what's there, please <a href="mailto:${EMAIL}?subject=${encodeURIComponent(CAMPUS[c].full+": what is in Room "+dash)}">let Joyce know</a>.</span>`;
+  if(!offs.length&&!fl&&!((RMCL[c]||{})[k]||(c==="bcc"&&(RMCL.bcc||{})["W"+k]))) h+=`<span class="qm">This app may not have this room yet. If you know what's there, please <a href="mailto:${EMAIL}?subject=${encodeURIComponent(CAMPUS[c].full+": what is in Room "+dash)}">let Joyce know</a>.</span>`;
   const go=offs.filter(o=>o.grp==="off");
   if(go.length) h+=`<div class="btns" style="margin-top:8px">${go.map(o=>`<button type="button" class="btn" data-cmgo="${c}|${esc(o.k).replace(/"/g,"&quot;")}">Directions to ${esc(o.k)}</button>`).join("")}</div>`;
+  try{ const L=cmPlacesFor(c); if(L&&cmRoomEntry(c,L,k)) h+=`<div class="btns" style="margin-top:8px"><button type="button" class="btn" data-cmroom="${c}|${esc(k)}">Directions to ${esc(clRoomName(c,k))}</button></div><span class="qm">${c==="bcc"?"These directions take you inside the building, to the room.":"These directions take you to the building and floor."} The ${CAMPUS[c].full} map is still a work in progress.</span>`; }catch(e){}
   return h+`</div></div>`; }
 function renderRoomLookup(){ const rc=rlC||fromC; return `<p class="qhint" style="color:var(--ink)"><b>🔎 What's in this room?</b></p><p class="qhint">Pick a building and room, or type a room number, to see what's there and who's there.</p>
   <div class="plsearch"><label for="rlC" class="evdlab">College</label><select id="rlC" class="sin rlSel">${["coa","bcc","laney","mer"].map(c=>`<option value="${c}"${c===rc?" selected":""}>${XC_ICON[c]} ${CAMPUS[c].full}</option>`).join("")}</select></div>
@@ -7144,7 +7158,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-01T15:35:37";
+const PAGE_VERSION="2027-01-01T15:51:45";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
