@@ -368,7 +368,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   .welcome:focus-visible{outline:3px solid #f0dfae;outline-offset:2px}
   .credit{font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;line-height:1.5}
   .upd{font-size:12.5px;margin-top:6px;opacity:.9;line-height:1.4}
-  .upd a{color:#fff;font-weight:700;text-decoration:underline}
+  .upd a{color:#fff!important;font-weight:700;text-decoration:underline}
   .gmaps{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;font-size:14px;line-height:1.4}
   .gmaps .btns{margin-top:8px}
   .navs a{color:var(--green2)}
@@ -416,6 +416,8 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   .homebtn img{border-radius:9px;flex:0 0 auto}
   .homebtn b{display:block;font-size:16px;color:var(--green)}
   .homebtn small{display:block;font-size:13px;color:var(--muted)}
+  @media (prefers-color-scheme: dark){html:not([data-theme="light"]) .homebtn b{color:#9fe0b6}}
+  html[data-theme="dark"] .homebtn b{color:#9fe0b6}
   .hsteps{margin:4px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}
   .hsteps li{margin-bottom:8px}
   .newver{display:block;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border:2px solid #e0b33a;border-radius:14px;background:#fff8e6;color:var(--ink);font-family:inherit;cursor:pointer}
@@ -587,7 +589,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 2, 2027, 9:12 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 2, 2027, 9:22 AM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -1905,7 +1907,7 @@ function clLocalHtml(q,camps){ q=(q||"").trim().toLowerCase(); if(q.length<2) re
   const CNM={laney:"Laney",bcc:"Berkeley",coa:"Alameda",mer:"Merritt"};
   if(!hits.length) return `<p class="qhint" style="margin:6px 0">No Spring 2027 classes in this app's list match “${esc(q)}”. Try a shorter word, or the buttons below.</p>`;
   const show=hits.slice(0,25);
-  return `<div class="qm" style="margin:6px 0"><b>${hits.length} class${hits.length===1?"":"es"} match${hits.length===1?"es":""}</b>${hits.length>25?" (showing the first 25; add a word to narrow it down)":""}:${show.map(({c,k,r})=>`<br>• ${camps.length>1?(XC_ICON[c]||"")+" ":""}<b>${esc(r[2])}</b> (${esc(r[3])}) · ${k||r[1]?esc(r[0]||"Days not listed")+(r[1]?" "+esc(r[1]):"")+" · ":""}${k?`<a href="#" data-rmsheet="${c}|${esc(k)}">${esc(clRoomName(c,k))}</a>${r[7]==="H"?" <i>(hybrid: part online)</i>":""}`:`<i>${esc(r[7])}</i>`} · ${r[4]?esc(r[4]):"Instructor not listed yet"}${r[5]?" · "+esc(r[5])+" only":""} · <a href="${clUrl(CNM[c],r[6])}" target="_blank" rel="noopener">class #${esc(r[6])}: see it live</a>`).join("")}<br><i>Last updated: ${RMCL_AS_OF}. Tap a room for its card and directions.</i></div>`; }
+  return `<div class="qm" style="margin:6px 0"><b>${hits.length} class${hits.length===1?"":"es"} match${hits.length===1?"es":""}</b>${hits.length>25?" (showing the first 25; add a word to narrow it down)":""}:${show.map(({c,k,r})=>`<br>• ${camps.length>1?(XC_ICON[c]||"")+" ":""}<b>${esc(r[2])}</b> (${esc(r[3])}) · ${k||r[1]?esc(r[0]||"Days not listed")+(r[1]?" "+esc(r[1]):"")+" · ":""}${k?`<a href="#" data-rmsheet="${c}|${esc(k)}">${esc(clRoomName(c,k))}</a>${r[7]==="H"?" <i>(hybrid: part online)</i>":""}`:`<i>${esc(r[7])}</i>`} · ${r[4]?esc(r[4]):"Instructor not listed yet"}${r[5]?" · "+esc(r[5])+" only":""} · <a href="${clUrl(CNM[c],r[6])}" target="_blank" rel="noopener">class #${esc(r[6])}: open in the college's schedule</a>`).join("")}<br><i>Last updated: ${RMCL_AS_OF}. Tap a room for its card and directions.</i></div>`; }
 function clLocalUpd(){ const q2=document.getElementById("clQ2"), o2=document.getElementById("clRes2");
   if(q2&&o2){ let cs=["laney","bcc","coa","mer"]; try{ cs=campusList(); }catch(e){} o2.innerHTML=clLocalHtml(q2.value,cs); }
   const q1=document.getElementById("classQ"), o1=document.getElementById("classRes"), col=document.getElementById("classCol");
@@ -2759,10 +2761,10 @@ function pickLong(){
 }
 const hm2=m=>m<60?`${m} min`:`${Math.floor(m/60)} hour${m>=120?"s":""}${m%60?" "+(m%60)+" min":""}`;
 /* Other campuses: a food place close to the walk spot (straight line, about 0.25 miles or less). */
-function fdKind(x){ const n=x.n||"", ic=x.ic||""; if(/🛒/u.test(ic)||/Supermarket|Market\b(?! & Deli)|Safeway|Target|Grocery/i.test(n)) return "a market or grocery store"; if(/truck/i.test(n)) return "a food truck"; if(/🥪/u.test(ic)||/\bDeli\b/i.test(n)) return "a deli"; if(/[🥐🧁🥖]/u.test(ic)||/Bakery|Bakeshop|Breads?\b|Pâtisserie/i.test(n)) return "a bakery"; if(/[☕🧋]/u.test(ic)||/Caf[eéè]|Caff[eè]|Coffee|Tea House|Espresso/i.test(n)) return "a café"; if(/[🍦🥤]/u.test(ic)) return "a dessert or drink shop"; return "a restaurant"; }
-function mealNear(pl){ if(fromC==="laney"||!pl||!pl.ll) return null; if(typeof foodish==="function"&&foodish(pl)&&!/🥕/u.test(pl.ic||"")) return {self:true};
+function fdKind(x){ const n=x.n||"", ic=x.ic||""; if(/🥕/u.test(ic)||/Farmers/i.test(n)){ const d=(x.h&&x.h[0]||"").replace(/<[^>]+>/g,""); return "a farmers market, "+(d?d+" only":"open only on certain days"); } if(/Brew/i.test(n)) return "a brewery; some don't let people under 21 in, so check first"; if(/🛒/u.test(ic)||/Supermarket|Market\b(?! & Deli)|Safeway|Target|Grocery/i.test(n)) return "a market or grocery store"; if(/truck/i.test(n)) return "a food truck"; if(/🥪/u.test(ic)||/\bDeli\b/i.test(n)) return "a deli"; if(/[🥐🧁🥖]/u.test(ic)||/Bakery|Bakeshop|Breads?\b|Pâtisserie/i.test(n)) return "a bakery"; if(/[☕🧋]/u.test(ic)||/Caf[eéè]|Caff[eè]|Coffee|Tea House|Espresso/i.test(n)) return "a café"; if(/[🍦🥤]/u.test(ic)) return "a dessert or drink shop"; return "a restaurant"; }
+function mealNear(pl){ if(fromC==="laney"||!pl||!pl.ll) return null; if(typeof foodish==="function"&&foodish(pl)) return {self:true};
   const R=3958.8, rad=x=>x*Math.PI/180, mi=(a,b)=>{ const dl=rad(b[0]-a[0]), dn=rad(b[1]-a[1]); const q=Math.sin(dl/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(q)); };
-  const ok=x=>!/🥕/u.test(x.ic||"")&&!/Farmers/.test(x.n);
+  const ok=x=>true;
   const pool=FOOD.filter(x=>x.ll).concat(NEARBY.filter(x=>!x.camp&&x.ll&&typeof foodish==="function"&&foodish(x)&&x.n!==pl.n)).filter(ok);
   let best=null,bd=0.25; for(const f of pool){ const d=mi(pl.ll,f.ll); if(d<=bd){ bd=d; best=f; } } if(!best){ bd=0.4; for(const f of pool){ const d=mi(pl.ll,f.ll); if(d<=bd){ bd=d; best=f; } } } return best; }
 function longCard(c){
@@ -7210,7 +7212,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-02T09:12:07";
+const PAGE_VERSION="2027-01-02T09:22:29";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
