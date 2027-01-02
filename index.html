@@ -586,7 +586,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 1, 2027, 10:15 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 10:24 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -2401,6 +2401,7 @@ function qJump(){ if(quick!=="bus") return; const pn=document.getElementById("qp
     bar.querySelectorAll("[data-qk2]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.qk2; if(QJ.has(k)) QJ.delete(k); else QJ.add(k); draw(); })); };
   pn.prepend(bar); draw(); }
 function wireRc(){ document.querySelectorAll("#qpanel .rcSel").forEach(s=>{ if(s._w) return; s._w=1; s.addEventListener("change",()=>{ FOODC=s.value===fromC?"":s.value; renderQuick(); }); }); }
+const STUDY_NEAR={coa:["West End Library (Alameda Free Library)","SIGNAL Coffee Roasters (Webster St)","Wescafe"],bcc:["Berkeley Public Library, Central Library","Kopi Bar and Bakery (at BAMPFA)"],mer:[]};
 function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined") return; const xc=(quick==="water"||quick==="study"||quick==="restroom")?(FOODC||fromC):fromC; if(xc==="laney") return; const pn=document.getElementById("qpanel"); if(!pn) return;
   const lab={restroom:"Restrooms",water:"Water fountains and bottle fillers",study:"Places to study",tables:"Tables and places to sit",bus:xc==="coa"?"Bus, shuttle and water shuttle":"Bus, BART and shuttle"}[quick]; if(!lab) return;
   const nm=CAMPUS[xc].full, d=(CQ[xc]||{})[quick]||{}, it=d.it||[], L=OFFICES_C[xc]||[];
@@ -2422,7 +2423,7 @@ function renderQuickX(){ setH1(); renderQuick0(); if(typeof fromC==="undefined")
   if(quick==="bus"){ const wsx=xc==="coa"?`<div class="app campq"><b>🛥️ Free water shuttle (Alameda Landing to Jack London Square)</b><br>A free boat across the estuary to Jack London Square in Oakland, about a ${SH_RIDE}-minute ride. From Jack London Square, Laney is a walk of about ${shWalk()} minutes.<br>The Alameda dock is at Bohol Circle Immigrant Park, at the end of Fifth St, a walk of about ${Math.round(17*ROUTE_ADJ)} minutes from College of Alameda.<br>No service on New Year's Day (Jan 1).<br><a class="btn ghost" target="_blank" rel="noopener" href="https://www.sfbayferry.com/routes-schedules/oakland-alameda-water-shuttle/">Water shuttle schedule (SF Bay Ferry)</a><div class="btns" style="margin-top:6px"><button type="button" class="btn" data-maps="2901 5th St, Alameda, CA 94501" data-label="the Alameda water shuttle dock">Directions to the dock</button></div></div>`:"";
     const hol=busAC()+(xc==="coa"?busFerry()+busChg("coa"):busBart())+LINE22(); h=h.replace("</b></div>","</b></div>"+WS_HTML()+hol)+wsx; }
   if(quick==="water") h=`<div class="qtabs" role="tablist"><button type="button" role="tab" data-fw="food" aria-selected="false">🍴 Food</button><button type="button" role="tab" data-fw="water" aria-selected="true">💧 ${({coa:"CoA",bcc:"BCC",laney:"Laney",mer:"Merritt"})[xc]} water</button></div>`+h;
-  if(quick==="study"){ const NS={coa:["West End Library (Alameda Free Library)","SIGNAL Coffee Roasters (Webster St)","Wescafe"],bcc:["Berkeley Public Library, Central Library","Kopi Bar and Bakery (at BAMPFA)"],mer:[]}[xc]||[], ALL=[].concat(NEARBY,FOOD);
+  if(quick==="study"){ const NS=STUDY_NEAR[xc]||[], ALL=[].concat(NEARBY,FOOD);
     const sv=fromC; fromC=xc; let nh=""; try{ nh=NS.map(n=>ALL.find(y=>y.n===n)).filter(Boolean).sort((a,b)=>(a.wc[xc]||[0,99])[1]-(b.wc[xc]||[0,99])[1]).map(x=>`<div class="qitem"><div class="qi"><b>${/Library/.test(x.n)?"📖":"☕"} ${paren2(x.n)}</b>${foodBody(x)}${x.off?`<div class="btns" style="margin-top:8px"><button type="button" class="btn" data-maps="${x.off}" data-label="${x.n}">Walking directions</button></div>`:""}</div></div>`).join(""); } finally { fromC=sv; }
     const nearH=`<p class="qhint sechead">Near ${nm}</p>`+(nh?`<p class="qhint">Walk times are estimates, so check your phone's map before you go.</p>`+nh:`<p class="qhint">This app hasn't found a place to study within a 25-minute walk of ${nm} yet. If you know one, please <a href="#suggest" onclick="openSuggest('Places to study near ${nm}');return false;">let Joyce know</a>.</p>`);
     h=foodSiteChips()+(siteSel==="off"?nearH:siteSel==="both"?h+nearH:h); }
@@ -7171,7 +7172,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-01T22:15:13";
+const PAGE_VERSION="2027-01-01T22:24:33";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
@@ -7834,7 +7835,12 @@ function eventHits(q){ const w=words(q); if(!w.length) return []; let L=[]; try{
 function degreeHits(q){ const html=withState([[()=>degQ,v=>degQ=v,q]],()=>degHtml()); if(!html) return [];
   return [...offscreen(html).querySelectorAll(".qitem")].filter(e=>e.id!=="degTop"&&/What it is:/.test(e.textContent)).map(e=>strip((e.querySelector("b")||e).textContent).replace(/^\W+/,"")).filter(Boolean); }
 function foodHits(q){ const w=words(q); try{ return FOOD.filter(x=>(!x.camp||x.camp===fromC)&&wsMatch(strip([x.n,x.d,x.w,x.gf,(x.tg||[]).map(t=>t[1]).join(" ")].join(" ")),q)).map(x=>strip(x.n)); }catch(e){ return []; } }
-function studyHits(q){ const w=words(q); try{ if(fromC==="laney") return STUDY.filter(x=>wsMatch(strip([x.n,x.w,x.d].join(" ")),q)).map(x=>strip(x.n)); return []; }catch(e){ return []; } }
+function studyHits(q){ const w=words(q); try{ if(fromC==="laney") return STUDY.filter(x=>wsMatch(strip([x.n,x.w,x.d].join(" ")),q)).map(x=>strip(x.n));
+  const c=(typeof FOODC!=="undefined"&&FOODC)||fromC; if(c==="laney") return []; const d=(CQ[c]||{}).study||{}, L=OFFICES_C[c]||[], out=[];
+  (d.it||[]).forEach(x=>{ if(wsMatch(strip(x[0]+" "+x[1]),q)) out.push(strip(x[0])); });
+  (d.off||[]).map(k=>L.find(x=>x.k===k)).filter(Boolean).forEach(o=>{ if(wsMatch(strip(o.k+" "+o.where),q)) out.push(strip(o.k)); });
+  const ALL=[].concat(NEARBY,FOOD); (STUDY_NEAR[c]||[]).map(n=>ALL.find(y=>y.n===n)).filter(Boolean).forEach(x=>{ if(wsMatch(strip([x.n,x.w,x.d].join(" ")),q)) out.push(strip(x.n)); });
+  return [...new Set(out)]; }catch(e){ return []; } }
 function placeHits(q){ const sv=[placeGrp,placeQ,plOnly,plFree,plForce]; let L=[]; try{ placeGrp="all"; placeQ=q; plOnly=""; plFree=false; plForce=""; L=placeMatches0(); }catch(e){} [placeGrp,placeQ,plOnly,plFree,plForce]=sv; return L; }
 const camName=()=>CAMPUS[fromC]?CAMPUS[fromC].full:"Laney College";
 function row(ic,title,items,more,act,extra){ if(!items.length&&!extra) return ""; return `<div class="qitem" style="margin-top:8px"><div class="qi"><b>${ic} ${title}</b>${items.slice(0,3).map(it=>`<span class="qm nomark"><a href="#" ${it.a}>${esc(it.t)}</a>${it.s?`<span class="qhint" style="display:block;margin:0">${esc(it.s)}</span>`:""}</span>`).join("")}${extra||""}${more?`<span class="qm nomark"><a href="#" ${act}><b>${more}</b></a></span>`:""}</div></div>`; }
