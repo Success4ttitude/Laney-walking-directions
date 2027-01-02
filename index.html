@@ -586,7 +586,7 @@ var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=functio
   <h1 id="appH1">Laney College Walking Directions</h1>
   <p>Walking directions between campus buildings, with the floor and room for where you're going</p>
   <div style="display:flex;flex-wrap:wrap;column-gap:8px;align-items:center"><button type="button" id="usTop" hidden style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer">⚙️ Your settings</button><button type="button" id="asTop" style="margin:8px 0 2px;font:inherit;font-weight:700;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 14px;cursor:pointer" aria-label="Search the whole app">🔎 Search the app</button></div>
-  <div class="upd">Last updated: Jan 1, 2027, 10:24 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
+  <div class="upd">Last updated: Jan 1, 2027, 10:35 PM Pacific. If something looks out of date, <a id="refresh" href="#" onclick="location.reload();return false;">tap to refresh</a>.</div>
 </header>
 <main>
   <button type="button" class="newver" id="newVer" hidden>
@@ -4539,7 +4539,7 @@ function clCmHits(c,L,q){ q=(q||"").trim().toLowerCase(); if(q.length<3||typeof 
   return out; }
 function cmWire(el,c,L){ [["cmFrom","from"],["cmTo","to"]].forEach(([id,key])=>{ const q=el.querySelector("#"+id+"Q"), box=el.querySelector("#"+id+"Box"); if(!q||!box) return; let res=[];
     if(cmSel[key]!==""&&L[+cmSel[key]]){ const rm=cmSel[key+"Room"]; q.value=(rm?"Room "+rm+", ":"")+L[+cmSel[key]].n; }
-    q.addEventListener("input",()=>{ res=cmFind(c,L,q.value); if(key==="to"){ try{ res=res.concat(clCmHits(c,L,q.value)); }catch(err){} } if(!q.value.trim()){ box.hidden=true; return; } box.innerHTML=res.length?res.map((r,j)=>`<button type="button" class="sopt" data-j="${j}"><b>${r.label}</b>${r.sub?`<span>${r.sub}</span>`:""}</button>`).join(""):`<div class="snone">No match. Try a building letter, an office or a room number.</div>`; box.hidden=false; });
+    q.addEventListener("input",()=>{ res=cmFind(c,L,q.value); if(key==="to"){ try{ res=res.concat(clCmHits(c,L,q.value)); }catch(err){} try{ res=res.concat(offHits(q.value)); }catch(err){} } if(!q.value.trim()){ box.hidden=true; return; } box.innerHTML=res.length?res.map((r,j)=>`<button type="button" class="sopt" data-j="${j}"><b>${r.label}</b>${r.sub?`<span>${r.sub}</span>`:""}</button>`).join(""):`<div class="snone">No match. Try a building letter, an office or a room number.</div>`; box.hidden=false; });
     const pick=r=>{ if(!r) return; if(r.go){ box.hidden=true; q.value=""; goSearch({k:"g",go:r.go}); return; } if(r.ofc){ box.hidden=true; q.value=""; ofShow(r.ofc[1],r.ofc[0]); return; } cmSel[key]=String(r.i); cmSel[key+"Room"]=r.room||""; renderCampDir(); };
     box.addEventListener("mousedown",ev=>{ const b=ev.target.closest(".sopt"); if(!b) return; ev.preventDefault(); pick(res[+b.dataset.j]); });
     box.addEventListener("click",ev=>{ const b=ev.target.closest(".sopt"); if(!b) return; ev.preventDefault(); pick(res[+b.dataset.j]); });
@@ -5832,6 +5832,17 @@ function plScore(x,G){ const f=plFields(x); let sc=0; for(const alts of G){ let 
 const PL_WORSHIP=["worship","place of worship","places of worship","place to pray","faith","faiths","religion","religions","religious","pray","prayer"];
 function plFaithAsk(q){ const k=plFold(q); if(!k) return null; const G=plQueryGroups(q); const any=PL_WORSHIP.some(w=>plRe(w).test(k));
   const f=x=>{ const t=plFold([x.n,x.faith,x.den,x.lmFaith].filter(v=>typeof v==="string").join(" ")); if(any) return true; return G.every(alts=>alts.some(a=>plRe(a).test(t))); }; f.all=any; return f; }
+// Off-campus places for the directions boxes: listed after the campus results, and they open the place's card.
+function offHits(q){ q=(q||"").trim(); if(q.length<3) return []; const sv=[placeGrp,placeQ,plOnly,plFree,plForce]; let L=[];
+  try{ placeGrp="all"; placeQ=q; plOnly=""; plFree=false; plForce=""; L=placeMatches0()||[]; }catch(e){ L=[]; } finally { [placeGrp,placeQ,plOnly,plFree,plForce]=sv; }
+  const nz=t=>String(t||"").replace(/<[^>]*>/g," ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’'.]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+  const ws=nz(q).split(" ").filter(w=>w.length>=2&&!SQ_STOP.has(w)); if(!ws.length) return [];
+  // Match the place's own name, or another name its card gives ("Also called ...", "used to be called ...", "named it the ...").
+  const names=x=>{ const a=[x.n]; String(x.d||"").replace(/<[^>]*>/g," ").replace(/(?:[Aa]lso called|used to be called|named it(?: the)?|[Ff]ormerly(?: known as| called)?|previously)\s+([A-Z][^.,;:()]{2,60})/g,(m,g)=>{ a.push(g); return m; }); return nz(a.join(" ")); };
+  const wk=x=>{ try{ const m=plWalk(x); return m==null?999:m; }catch(e){ return 999; } };
+  return L.filter(x=>!x.person&&wk(x)>=2&&ws.every(w=>(" "+names(x)+" ").includes(" "+w)))
+    .sort((a,b)=>wk(a)-wk(b)).slice(0,2)
+    .map(x=>({k:"g",go:"psh:"+x.n,label:"📍 "+String(x.n).replace(/<[^>]*>/g," ").trim().replace(/^\W+/,"")+" is off campus",sub:"See its card for how to get there"})); }
 function placeMatches0(){ if(plOnly){ const o=NEARBY.find(x=>x.n===plOnly); if(o) return [o]; } const q=placeQ.trim().toLowerCase(); const FQ=q?plFaithAsk(q):null; let L=NEARBY.filter(x=>(placeGrp==="lm"&&(x.lm||x.lmAlso||x.alaLm||x.bkm))||(FQ&&(x.faith||x.lmFaith)&&FQ(x))||(!(x.faith&&x.n!==plForce&&(!US.fPlaces||!usFaithOk(x.faith)))&&!(x.lmFaith&&!US.fPlaces)))
     .filter(x=>placeGroup(x)!=="go"&&(placeGrp==="all"?(placeGroup(x)!=="mh"||!!q)&&(placeGroup(x)!=="lm"||!!q):placeGrp==="lm"?(placeGroup(x)==="lm"||x.lmAlso||x.alaLm||x.bkm):placeGrp==="faith"?(placeGroup(x)==="faith"||(x.lm&&x.faith)):placeGrp==="pc"?!!x.pc:placeGroup(x)===placeGrp));
   if(placeGrp==="lm"&&lmKind!=="all") L=L.filter(lmKindOk);
@@ -6924,7 +6935,7 @@ if(typeof STAFF!=="undefined") STAFF.forEach(x=>{ const r=x[1][0]; SEARCH.push({
 if(typeof STAFF_C!=="undefined") Object.keys(STAFF_C).forEach(c=>(STAFF_C[c]||[]).forEach(x=>{ if(!x[0].includes(",")) return; const r=x[1][0]||[]; SEARCH.push({k:"person",camp:c,label:"👥 "+psName(x[0]),sub:[r[0],r[1],CAMPUS[c].sh].filter(Boolean).join(" · "),name:x[0],txt:norm(x[0]+" "+psName(x[0]))}); }));
 function goSearch(e){ if(e.k==="person"){ if(e.camp&&typeof campusOn!=="undefined"){ campusOn.add(e.camp); try{ campusSave(); }catch(x){} } const pr=!e.camp&&PEOPLE_ROOMS[e.name]; if(pr&&parseRoom(pr.room)&&!parseRoom(pr.room).bad){ clearRoom("to"); document.getElementById("toRoom").value=pr.room; setRoom("to"); update(); showNext(); return; }
     backHere(); quick="campus"; breakKind="people"; psQ=e.name.split(",")[0].trim(); psDept=""; renderQuick(); setTimeout(()=>{ psFilter(); const c=[...document.querySelectorAll(".pscard")].find(el=>!el.hidden); const box=document.getElementById("qpanel"); (c||box).scrollIntoView({behavior:"smooth",block:"start"}); },300); return; }
-  const g=e.go; if(g.startsWith("oc:")){ ofShow(g.slice(3)); return; } if(g==="deg"){ backHere(); quick="campus"; breakKind="degrees"; renderQuick(); setTimeout(()=>{ const t=document.getElementById("degTop"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); },200); return; }
+  const g=e.go; if(g.startsWith("psh:")){ const x=NEARBY.find(y=>y.n===g.slice(4)); if(x){ placeSheet(x); return; } } if(g.startsWith("oc:")){ ofShow(g.slice(3)); return; } if(g==="deg"){ backHere(); quick="campus"; breakKind="degrees"; renderQuick(); setTimeout(()=>{ const t=document.getElementById("degTop"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); },200); return; }
   if(g.startsWith("lmq:")){ backHere(); breakKind="places"; plForce=""; plOnly=""; plFree=false; placeGrp="lm"; placeQ=g.slice(4); { const ex=NEARBY.find(x=>x.n===placeQ||x.n.startsWith(placeQ+",")); if(ex) plOnly=ex.n; } const b=document.querySelector('[data-q="apps"]'); if(b&&b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ document.getElementById("qpanel").scrollIntoView({behavior:"smooth",block:"start"}); },250); return; } if(g.startsWith("pps:")){ backHere(); breakKind="places"; plForce=""; plOnly=""; plFree=false; placeGrp="pp"; placeQ=""; ppKind="s:"+g.slice(4); const b=document.querySelector('[data-q="apps"]'); if(b&&b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ document.getElementById("qpanel").scrollIntoView({behavior:"smooth",block:"start"}); },250); return; } if(g.startsWith("ppq:")){ backHere(); breakKind="places"; plForce=""; plOnly=""; plFree=false; placeGrp="pp"; placeQ=g.slice(4); { const ex=NEARBY.find(x=>x.n===placeQ||x.n.startsWith(placeQ+",")); if(ex) plOnly=ex.n; } const b=document.querySelector('[data-q="apps"]'); if(b&&b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ document.getElementById("qpanel").scrollIntoView({behavior:"smooth",block:"start"}); },250); return; } if(g.startsWith("pcq:")){ backHere(); breakKind="places"; plForce=""; plOnly=""; plFree=false; placeGrp="pc"; placeQ=g.slice(4); const b=document.querySelector('[data-q="apps"]'); if(b&&b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ document.getElementById("qpanel").scrollIntoView({behavior:"smooth",block:"start"}); },250); return; }
   if(g.startsWith("pqx:")){ backHere(); breakKind="places"; plForce=""; plOnly=""; plFree=false; placeGrp="all"; placeQ=g.slice(4); { const ex=NEARBY.find(x=>x.n===placeQ||x.n.startsWith(placeQ+",")); if(ex) plOnly=ex.n; } const b=document.querySelector('[data-q="apps"]'); if(b&&b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ document.getElementById("qpanel").scrollIntoView({behavior:"smooth",block:"start"}); },250); return; }
   if(g.startsWith("pg:")||g.startsWith("pq:")){ backHere(); breakKind="places"; plForce=""; plOnly=""; plFree=false; placeGrp=g.startsWith("pg:")?g.slice(3):"all"; placeQ=g.startsWith("pq:")?g.slice(3):""; const b=document.querySelector('[data-q="apps"]'); if(b&&b.getAttribute("aria-expanded")!=="true") b.click(); else renderQuick(); setTimeout(()=>{ document.getElementById("qpanel").scrollIntoView({behavior:"smooth",block:"start"}); },250); return; }
@@ -7030,7 +7041,7 @@ function currentLabel(w){
   };
   const draw=()=>{
     res=searchFor(q.value,w==="to"); act=0;
-    if(w==="to"){ try{ res=res.concat(clDestHits(q.value)); }catch(err){} }
+    if(w==="to"){ try{ res=res.concat(clDestHits(q.value)); }catch(err){} try{ res=res.concat(offHits(q.value)); }catch(err){} }
     if(!q.value.trim()){ close(); return; }
     box.innerHTML = res.length ? res.map((e,i)=>`<button type="button" class="sopt${i===0?" act":""}" role="option" data-i="${i}"><b>${e.label}</b>${e.sub?`<span>${e.sub}</span>`:""}</button>`).join("")
       : `<div class="snone">No matches. Try another word, or <a href="#suggest" onclick="openSuggest();return false;">suggest a location</a>.</div>`;
@@ -7172,7 +7183,7 @@ setMode("type",false);
 
 /* ---------- Newer version check ---------- */
 // version.json is updated with every change; if it differs from this page's version, offer a reload.
-const PAGE_VERSION="2027-01-01T22:24:33";
+const PAGE_VERSION="2027-01-01T22:35:41";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
